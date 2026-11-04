@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MJP Property Management — Owner Report</title>
+<title>KAIA Property Management — Owner Report</title>
 <style>
   :root{
     --paper:#FBFBFA; --paper-raised:#FFFFFF; --ink:#1C1C1A; --ink-soft:#8C8C86; --muted:#8C8C86;
@@ -38,12 +38,12 @@
   // Firestore security rules, not by hiding this.
   // ============================================================================
   var FIREBASE_CONFIG = {
-    apiKey: "PASTE_YOUR_API_KEY_HERE",
-    authDomain: "PASTE_YOUR_AUTH_DOMAIN_HERE",
-    projectId: "PASTE_YOUR_PROJECT_ID_HERE",
-    storageBucket: "PASTE_YOUR_STORAGE_BUCKET_HERE",
-    messagingSenderId: "PASTE_YOUR_SENDER_ID_HERE",
-    appId: "PASTE_YOUR_APP_ID_HERE"
+    apiKey: "AIzaSyBA4qQcF7GKV5fN05JFJWL1_G9i0FKaXw4",
+    authDomain: "airbnb-dashboard-a6590.firebaseapp.com",
+    projectId: "airbnb-dashboard-a6590",
+    storageBucket: "airbnb-dashboard-a6590.firebasestorage.app",
+    messagingSenderId: "857589911303",
+    appId: "1:857589911303:web:309e24e2878e1e2bb0ffa2"
   };
   // ============================================================================
 
@@ -82,7 +82,7 @@
   function renderLogin(prefill, errorMsg){
     app.innerHTML='';
     var wrap=el('div',{style:'max-width:380px;margin:60px auto;'});
-    wrap.appendChild(el('div',{style:'font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px'},['MJP Property Management']));
+    wrap.appendChild(el('div',{style:'font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px'},['KAIA Property Management']));
     wrap.appendChild(el('div',{style:'font-family:Georgia,serif;font-size:22px;margin-bottom:4px'},['Owner Report']));
     wrap.appendChild(el('div',{style:'font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.5'},['Enter the username and PIN given to you by your property manager.']));
     var userInp=el('input',{placeholder:'Username',value:(prefill&&prefill.u)||''});
@@ -115,7 +115,7 @@
     var data=months.find(function(m){return m.month===selectedMonth;}) || months[0];
     var r=data.report||{};
     var wrap=el('div',{});
-    wrap.appendChild(el('div',{style:'font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px'},['MJP Property Management \u00b7 Owner report']));
+    wrap.appendChild(el('div',{style:'font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px'},['KAIA Property Management \u00b7 Owner report']));
     wrap.appendChild(el('div',{style:'font-family:Georgia,serif;font-size:20px;margin-bottom:2px'},[data.label||data.ownerName||'Owner report']));
 
     if(months.length>1){
@@ -151,6 +151,7 @@
     card.appendChild(line('Condo dues', -(r.condoDues||0)));
     card.appendChild(line('Other expenses', -(r.other||0)));
     card.appendChild(line('Cleaning & laundry fee', -(r.cleaningLaundry||0)));
+    if(r.designOwner) card.appendChild(line('Room design fees (your share'+(r.designCount?', '+r.designCount+' design'+(r.designCount>1?'s':''):'')+')', r.designOwner));
     var netRow=el('div',{style:'display:flex;justify-content:space-between;padding:12px 0 0'});
     netRow.appendChild(el('div',{style:'font-weight:600;font-size:14px'},['Net payout to you']));
     netRow.appendChild(el('div',{class:'mono',style:'font-weight:600;font-size:18px;color:'+((r.netOwner||0)<0?'var(--rust)':'var(--green)')},[fmt(r.netOwner)]));
