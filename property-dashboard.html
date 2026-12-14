@@ -2325,7 +2325,10 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       buckets[bucketFor(e.category)] += Number(e.amount||0);
     });
 
-    var totalExp = cleaningLaundry + buckets.maintenance + buckets.replacement + buckets.toiletries + buckets.electricity + buckets.water + buckets.internet + buckets.condoDues + buckets.other;
+    // Staff costs that belong to the property (e.g. Balai Haraya): guest supervision per booking + fixed weekly staff pay
+    var staffSupervision = supervisionPaidInMonth(mk,propertyId);
+    var staffFixed = fixedPaidInMonth(mk,propertyId);
+    var totalExp = cleaningLaundry + buckets.maintenance + buckets.replacement + buckets.toiletries + buckets.electricity + buckets.water + buckets.internet + buckets.condoDues + buckets.other + staffSupervision + staffFixed;
     var desT = designsInMonth(mk,function(pid){return scopeMatchesProperty(propertyId,pid);});
     var designOwner = desT.reduce(function(s4,t){return s4+t.ownerShare;},0), designCount = desT.reduce(function(s4,t){return s4+t.count;},0);
     var netOwner = gross - mgmtFee - totalExp + designOwner;
@@ -2333,6 +2336,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     return {gross:gross, mgmtFee:mgmtFee, maintenance:buckets.maintenance, replacement:buckets.replacement,
       toiletries:buckets.toiletries, electricity:buckets.electricity, water:buckets.water, internet:buckets.internet, condoDues:buckets.condoDues, other:buckets.other,
       cleaningLaundry:cleaningLaundry, totalExp:totalExp, netOwner:netOwner, designOwner:designOwner, designCount:designCount,
+      staffSupervision:staffSupervision, staffFixed:staffFixed, staffSupervisionPct:pct(staffSupervision), staffFixedPct:pct(staffFixed),
       mgmtPct:pct(mgmtFee), maintenancePct:pct(buckets.maintenance), replacementPct:pct(buckets.replacement),
       toiletriesPct:pct(buckets.toiletries), electricityPct:pct(buckets.electricity), waterPct:pct(buckets.water), internetPct:pct(buckets.internet), condoDuesPct:pct(buckets.condoDues),
       otherPct:pct(buckets.other), cleaningLaundryPct:pct(cleaningLaundry), totalExpPct:pct(totalExp)};
@@ -2380,8 +2384,8 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       turnoverPaid+=task.pay;
     });
 
-    var supervisionPaid = supervisionPaidInMonth(mk,propertyId);
-    var fixedStaffPaid = fixedPaidInMonth(mk,propertyId);
+    var supervisionPaid = 0; // paid by the property (shown as an expense in its owner report)
+    var fixedStaffPaid = propertyId==='ALL' ? fixedPaidInMonth(mk,'UNASSIGNED') : 0; // only staff not linked to a property
     var myEarnings = mgmtFee + cleaningLaundry + replacementMargin + maintenanceMargin + toiletriesMargin - turnoverPaid - supervisionPaid - fixedStaffPaid - ownExpenseTotal;
     return {gross:gross, mgmtFee:mgmtFee, cleaningLaundry:cleaningLaundry,
       ownExpenseTotal:ownExpenseTotal, ownExpenseByItem:ownExpenseByItem,
@@ -2455,6 +2459,8 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     card.appendChild(line('Condo dues', -r.condoDues, r.condoDuesPct));
     card.appendChild(line('Other expenses', -r.other, r.otherPct));
     card.appendChild(line('Cleaning & laundry fee', -r.cleaningLaundry, r.cleaningLaundryPct));
+    if(r.staffSupervision) card.appendChild(line('Guest supervision (staff)', -r.staffSupervision, r.staffSupervisionPct));
+    if(r.staffFixed) card.appendChild(line('Fixed weekly staff pay', -r.staffFixed, r.staffFixedPct));
     if(r.designOwner) card.appendChild(line('Room design fees (owner share, '+r.designCount+' \u00d7 \u20B1'+designRates().owner+')', r.designOwner, r.gross>0?r.designOwner/r.gross*100:0));
 
     var netRow=el('div',{style:'display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 0'});
@@ -2532,6 +2538,8 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       csv+='Condo dues,'+(-r.condoDues).toFixed(2)+','+r.condoDuesPct.toFixed(1)+'\n';
       csv+='Other expenses,'+(-r.other).toFixed(2)+','+r.otherPct.toFixed(1)+'\n';
       csv+='Cleaning & laundry fee,'+(-r.cleaningLaundry).toFixed(2)+','+r.cleaningLaundryPct.toFixed(1)+'\n';
+      if(r.staffSupervision) csv+='Guest supervision (staff),'+(-r.staffSupervision).toFixed(2)+','+r.staffSupervisionPct.toFixed(1)+'\n';
+      if(r.staffFixed) csv+='Fixed weekly staff pay,'+(-r.staffFixed).toFixed(2)+','+r.staffFixedPct.toFixed(1)+'\n';
       if(r.designOwner) csv+='Room design fees (owner share),'+r.designOwner.toFixed(2)+',\n';
       csv+='Net payout to owner,'+r.netOwner.toFixed(2)+',\n';
       csv+='\n';
@@ -2741,7 +2749,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     card.appendChild(line('Toiletries margin', r.toiletriesMargin, '(\u20B1'+r.toiletriesBilled.toFixed(0)+' billed \u2212 \u20B1'+r.toiletriesActual.toFixed(0)+' paid)', false));
     card.appendChild(line('Less: turnover pay to cleaners', -r.turnoverPaid, null, false));
     if(r.supervisionPaid) card.appendChild(line('Less: guest supervision pay', -r.supervisionPaid, '(per booking, by check-in date)', false));
-    if(r.fixedStaffPaid) card.appendChild(line('Less: fixed weekly staff pay', -r.fixedStaffPaid, '(weekly rate \u00d7 pay weeks starting this month)', false));
+    if(r.fixedStaffPaid) card.appendChild(line('Less: fixed weekly staff pay', -r.fixedStaffPaid, '(staff not linked to a property)', false));
     card.appendChild(line('Less: your own supply costs', -r.ownExpenseTotal, null, false));
 
     var netRow=el('div',{style:'display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 0'});
@@ -2888,7 +2896,8 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     var first=mk+'-01', d=saturdayOnOrBefore(first); if(d<first) d=addDays(d,7);
     var weeks=0; while(monthKey(d)===mk){ weeks++; d=addDays(d,7); }
     var sum=0;
-    cleaners.forEach(function(n,idx){ var f=fixedFor(idx); if(f && (propertyId==='ALL'||f.propertyId===propertyId)) sum+=f.amount*weeks; });
+    cleaners.forEach(function(n,idx){ var f=fixedFor(idx); if(!f) return;
+      if(propertyId==='UNASSIGNED' ? !f.propertyId : (f.propertyId && scopeMatchesProperty(propertyId,f.propertyId))) sum+=f.amount*weeks; });
     return sum;
   }
   // Remove a staff name and keep every assignment pointing at the right person.
@@ -3023,7 +3032,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       .sort(function(a,b){return a.date.localeCompare(b.date);});
   }
   function supervisionPaidInMonth(mk,propertyId){
-    return bookings.filter(function(b){return monthKey(b.checkIn)===mk && (propertyId==='ALL'||b.propertyId===propertyId);})
+    return bookings.filter(function(b){return monthKey(b.checkIn)===mk && scopeMatchesProperty(propertyId,b.propertyId);})
       .reduce(function(sum,b){ var t=buildSupervisionTask(b); return sum+(t?t.pay:0); },0);
   }
 
