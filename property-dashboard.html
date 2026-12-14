@@ -365,7 +365,8 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
   };
 
   function getSavedFirebaseConfig(){
-    try{ var raw=localStorage.getItem('pmDashboard:firebaseConfig'); return raw?JSON.parse(raw):null; }catch(e){ return null; }
+    try{ var raw=localStorage.getItem('pmDashboard:firebaseConfig'); var c=raw?JSON.parse(raw):null; if(c && c.apiKey && c.projectId) return c; }catch(e){}
+    return BUILT_IN_FIREBASE_CONFIG; // no setup needed on new devices
   }
   function saveFirebaseConfig(cfg){
     try{ localStorage.setItem('pmDashboard:firebaseConfig', JSON.stringify(cfg)); }catch(e){}
@@ -403,6 +404,16 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     return e;
   }
 
+  // Your Firebase settings are built in, so any new phone, iPad or computer just signs in.
+  // (Not a secret: access is protected by your Firebase sign-in and security rules.)
+  var BUILT_IN_FIREBASE_CONFIG={
+    apiKey:"AIzaSyBA4qQcF7GKV5fN05JFJWL1_G9i0FKaXw4",
+    authDomain:"airbnb-dashboard-a6590.firebaseapp.com",
+    projectId:"airbnb-dashboard-a6590",
+    storageBucket:"airbnb-dashboard-a6590.firebasestorage.app",
+    messagingSenderId:"857589911303",
+    appId:"1:857589911303:web:309e24e2878e1e2bb0ffa2"
+  };
   function renderConfigGate(){
     var app=document.getElementById('app');
     var body=document.createElement('div');
@@ -433,19 +444,37 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     var body=document.createElement('div');
     var emailInp=gInput('Email','email');
     var passInp=gInput('Password','password');
+    try{ var re=sessionStorage.getItem('pmDashboard:retryEmail'); if(re){ emailInp.value=re; sessionStorage.removeItem('pmDashboard:retryEmail'); } }catch(x){}
     body.appendChild(emailInp); body.appendChild(passInp);
     var errBox=document.createElement('div');
+    function resetCfgBtn(label){
+      var b=document.createElement('button'); b.type='button'; b.textContent=label;
+      b.style.cssText='width:100%;font-size:12px;padding:8px;border:none;background:transparent;color:#8C8C86;text-decoration:underline;cursor:pointer;margin-top:4px';
+      b.addEventListener('click',function(){ try{ localStorage.removeItem('pmDashboard:firebaseConfig'); }catch(e){} try{ firebase.apps.forEach(function(a){ a.delete(); }); }catch(e){} location.reload(); });
+      return b;
+    }
+    function authErr(e,fallback){
+      var msg=(e&&e.message)||fallback;
+      if(/api-key-not-valid|invalid-api-key|API key not valid/i.test(msg)){
+        var saved=null; try{ saved=JSON.parse(localStorage.getItem('pmDashboard:firebaseConfig')||'null'); }catch(x){}
+        if(saved && saved.apiKey!==BUILT_IN_FIREBASE_CONFIG.apiKey){
+          try{ localStorage.removeItem('pmDashboard:firebaseConfig'); sessionStorage.setItem('pmDashboard:retryEmail',emailInp.value.trim()); }catch(x){}
+          errBox.appendChild(gError('Fixing this device\u2019s settings\u2026 one moment, then tap Sign in again.'));
+          setTimeout(function(){ location.reload(); },900);
+          return;
+        }
+        errBox.appendChild(gError('This device has a wrong Firebase key saved (one character was probably changed when pasting). Tap the button below, then paste the settings again \u2014 copied straight from the Firebase Console.'));
+        errBox.appendChild(resetCfgBtn('Re-enter Firebase settings on this device'));
+        errBox.lastChild.style.cssText+=';background:#1C1C1A;color:#fff;text-decoration:none;border-radius:6px;padding:11px;font-size:14px';
+      } else errBox.appendChild(gError(msg));
+    }
     var signInBtn=gButton('Sign in',function(){
       errBox.innerHTML='';
-      auth.signInWithEmailAndPassword(emailInp.value.trim(),passInp.value).catch(function(e){
-        errBox.appendChild(gError(e.message||'Could not sign in.'));
-      });
+      auth.signInWithEmailAndPassword(emailInp.value.trim(),passInp.value).catch(function(e){ authErr(e,'Could not sign in.'); });
     });
     var signUpBtn=gButton('Create account (first time only)',function(){
       errBox.innerHTML='';
-      auth.createUserWithEmailAndPassword(emailInp.value.trim(),passInp.value).catch(function(e){
-        errBox.appendChild(gError(e.message||'Could not create account.'));
-      });
+      auth.createUserWithEmailAndPassword(emailInp.value.trim(),passInp.value).catch(function(e){ authErr(e,'Could not create account.'); });
     });
     signUpBtn.style.background='#fff'; signUpBtn.style.color='#1C1C1A';
     var forgotBtn=document.createElement('button');
@@ -470,7 +499,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       });
     });
     body.appendChild(signInBtn); body.appendChild(signUpBtn); body.appendChild(errBox);
-    body.appendChild(forgotBtn); body.appendChild(forgotStatus);
+    body.appendChild(forgotBtn); body.appendChild(forgotStatus); body.appendChild(resetCfgBtn("Change this device's Firebase settings"));
     app.innerHTML='';
     app.appendChild(gateShell('Sign in to KAIA Property Management','Use the same email and password on every device to see the same data everywhere. If you already created an account on another device, use "Sign in" here — do not press "Create account" again, or you’ll start a second, empty account. Not sure which email you used the first time? Check the Account section on your original, working device — it now shows the exact email that device is signed in with.',body));
   }
@@ -772,6 +801,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       var guest=pick(r,['guest','guest name']);
       var phone=pick(r,['phone','phone number','contact number','mobile']);
       var email=pick(r,['email','email address']);
+      var code=String(pick(r,['confirmation code','reservation code','confirmation number','booking number','reservation number','reservation id'])||'').trim();
       var channel=(channelOverride && channelOverride!=='auto') ? channelOverride : pick(r,['channel','platform','source']);
       if(!channel){
         if(r['service fee']!==undefined || r['gross earnings']!==undefined) channel='Airbnb';
@@ -779,7 +809,13 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
         else channel='Other';
       }
       var status='ok', reason='';
+      var sameCode = code && propertyId ? bookings.find(function(b){return b.propertyId===propertyId && b.icalCode===code;}) : null;
       if(!checkIn||!checkOut){ status='invalid'; reason='Missing check-in/check-out'; }
+      else if(sameCode && sameCode.checkIn===checkIn && sameCode.checkOut===checkOut && Number(sameCode.amount)===amount){ status='duplicate'; reason='Same reservation ('+code+') already on file'; }
+      else if(sameCode){
+        reason='Updates the existing reservation '+code+' (was '+sameCode.checkIn.slice(5)+'\u2192'+sameCode.checkOut.slice(5)+', \u20B1'+Number(sameCode.amount||0).toFixed(0)+') \u2014 e.g. an extension';
+        var replaceId=sameCode.id;
+      }
       else if(!propertyId){ status='invalid'; reason='No matching property (add \u201c'+(propRaw||'\u2014')+'\u201d as a property or shortcut first)'; }
       else if(bookings.some(function(b){return b.source==='ical' && b.propertyId===propertyId && b.checkIn===checkIn && b.checkOut===checkOut;})){
         var ph=bookings.find(function(b){return b.source==='ical' && b.propertyId===propertyId && b.checkIn===checkIn && b.checkOut===checkOut;});
@@ -799,7 +835,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       candidates.push({
         propertyId:propertyId, propertyLabel:propertyId?propShort(propertyId):(propRaw||'\u2014'),
         propRaw:propRaw, missingProperty:(!propertyId && !!checkIn && !!checkOut),
-        guest:guest||'Guest', phone:phone, email:email, channel:channel,
+        guest:guest||'Guest', phone:phone, email:email, channel:channel, code:code,
         checkIn:checkIn, checkOut:checkOut, amount:amount,
         status:status, reason:reason, selected:(status==='ok'), replaceId:replaceId||null
       });
@@ -815,9 +851,9 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     toAdd.forEach(function(c){
       if(c.replaceId){
         var ph=bookings.find(function(b){return b.id===c.replaceId;});
-        if(ph){ ph.guest=c.guest; ph.phone=c.phone||ph.phone; ph.email=c.email; ph.channel=c.channel||ph.channel; ph.amount=c.amount; delete ph.source; return; }
+        if(ph){ ph.guest=c.guest; ph.phone=c.phone||ph.phone; ph.email=c.email||ph.email; ph.channel=c.channel||ph.channel; ph.amount=c.amount; ph.checkIn=c.checkIn; ph.checkOut=c.checkOut; if(c.code) ph.icalCode=c.code; ph.amountCheck=false; delete ph.source; return; }
       }
-      bookings.push({id:uid(),propertyId:c.propertyId,guest:c.guest,phone:c.phone,email:c.email,channel:c.channel,checkIn:c.checkIn,checkOut:c.checkOut,amount:c.amount,checkedIn:false,checkedOut:false});
+      bookings.push({id:uid(),propertyId:c.propertyId,guest:c.guest,phone:c.phone,email:c.email,channel:c.channel,checkIn:c.checkIn,checkOut:c.checkOut,amount:c.amount,checkedIn:false,checkedOut:false,icalCode:c.code||''});
     });
     save('bookings',bookings);
     return toAdd.length;
@@ -1006,6 +1042,8 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     var items=[];
     var t=today();
 
+    if(calSync.lastSync){ var chg=calDateChanges().length; if(chg>0) items.push({type:'calendar', tone:'amber', text:chg+' booking'+(chg===1?'':'s')+' changed dates on Airbnb/Booking.com (extension or early check-out) \u2014 tap to update'}); }
+    bookings.filter(function(b){return b.amountCheck && b.checkOut>=addDays(today(),-30);}).forEach(function(b){ items.push({type:'calendar', tone:'amber', text:(b.guest||'Guest')+' at '+propShort(b.propertyId)+' now stays '+b.checkIn.slice(5)+'\u2192'+b.checkOut.slice(5)+' \u2014 update the total payment for the new dates'}); });
     if(calSync.lastSync){ var calPend=calItemsNeedingBooking().length; if(calPend>0) items.push({type:'calendar', tone:'amber', text:calPend+' reservation'+(calPend===1?'':'s')+' on your Airbnb/Booking.com calendars not yet in Bookings (Calendar sync tab)'}); }
     if(calSync.sheet && calSync.sheet.lastFetch){ var shPend=sheetDiff().length; if(shPend>0) items.push({type:'sheet', tone:'amber', text:shPend+' update'+(shPend===1?'':'s')+' from your website bookings sheet waiting for approval (Calendar sync tab)'}); }
     var pendTotal=0; props.forEach(function(p){ pendTotal+=pendingUpdates(p.id,14); });
@@ -2589,9 +2627,9 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
         function doPublish(proofUrl){
           var monthPayload={
             ownerName:ownerKey, label:label, month:reportMonth, report:r, reservations:reservations,
-            proofUrl: proofUrl!==undefined ? proofUrl : null,
-            publishedAt:new Date().toISOString(), sentAt:null
+            publishedAt:new Date().toISOString()
           };
+          if(proofUrl){ monthPayload.proofUrl=proofUrl; monthPayload.sentAt=null; }
           var parentPayload={ ownerName:ownerKey, username:userInp.value.trim(), latestMonth:reportMonth, updatedAt:new Date().toISOString() };
           Promise.all([
             fsDb.collection('ownerPortal').doc(token).set(parentPayload,{merge:true}),
@@ -2611,6 +2649,39 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
         }
       });
       btnRow.appendChild(publishBtn);
+
+      // Publish every month of the year so the owner can browse past reports and see the year summary
+      var yearBtn = el('button',{class:'ghost',type:'button'},['Publish every month of '+reportMonth.slice(0,4)]);
+      yearBtn.addEventListener('click', function(){
+        if(!userInp.value.trim() || !pinInp.value.trim()){ publishStatus.textContent='Set a username and PIN first, then try again.'; return; }
+        if(!fsReady || !fsDb){ publishStatus.textContent='Sync must be connected on this device to publish.'; return; }
+        saveAcct();
+        var yr=reportMonth.slice(0,4), lastM = yr===thisMonth().slice(0,4) ? thisMonth() : yr+'-12';
+        var token = ownerPortalToken(userInp.value.trim(), pinInp.value.trim());
+        var scopeProps = reportScopeProps(reportPropertyId), months=[];
+        for(var mi=1; mi<=12; mi++){
+          var mk=yr+'-'+(mi<10?'0':'')+mi; if(mk>lastM) break;
+          var rr=computeOwnerReport(reportPropertyId,mk);
+          if(!(rr.gross>0 || rr.totalExp>0)) continue; // nothing happened that month
+          var res=[];
+          scopeProps.forEach(function(p){
+            bookings.filter(function(b){return b.propertyId===p.id && monthKey(b.checkIn)===mk;})
+              .sort(function(a,b){return a.checkIn.localeCompare(b.checkIn);})
+              .forEach(function(b){ var nights=Math.round((new Date(b.checkOut)-new Date(b.checkIn))/86400000); var pi=payInfo(b);
+                res.push({property:propShort(p.id), guest:b.guest, checkIn:b.checkIn, checkOut:b.checkOut, nights:nights, pax:b.pax||'', channel:b.channel||'', amount:pi.total, paid:pi.paid, due:pi.due}); });
+          });
+          months.push({ownerName:ownerKey, label:label, month:mk, report:rr, reservations:res, publishedAt:new Date().toISOString()});
+        }
+        if(!months.length){ publishStatus.textContent='No bookings or expenses in '+yr+' yet for this owner.'; return; }
+        if(!confirm('Publish '+months.length+' monthly report'+(months.length>1?'s':'')+' for '+yr+' ('+months.map(function(m){return m.month.slice(5);}).join(', ')+') to '+ownerKey+'\u2019s portal?\n\nProof-of-payment photos you already attached stay as they are.')) return;
+        publishStatus.textContent='Publishing '+months.length+' months\u2026';
+        var batch=fsDb.batch(), parent=fsDb.collection('ownerPortal').doc(token);
+        batch.set(parent,{ ownerName:ownerKey, username:userInp.value.trim(), latestMonth:months[months.length-1].month, updatedAt:new Date().toISOString() },{merge:true});
+        months.forEach(function(m){ batch.set(parent.collection('months').doc(m.month), m, {merge:true}); });
+        batch.commit().then(function(){ publishStatus.textContent='Published '+months.length+' months of '+yr+'. '+ownerKey+' can now pick any month and see the '+yr+' summary.'; })
+          .catch(function(e){ publishStatus.textContent='Could not publish: '+(e.message||e); });
+      });
+      btnRow.appendChild(yearBtn);
 
       var emailBtn = el('button',{class:'ghost',type:'button'},['Email owner — opens your Mail app']);
       emailBtn.addEventListener('click', function(){
@@ -3628,7 +3699,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
 
   function normalizeCalSync(c){
     c=c||{};
-    return {proxyUrl:c.proxyUrl||'',proxyKey:c.proxyKey||'',feeds:c.feeds||{},events:c.events||{},lastSync:c.lastSync||'',lastErrors:c.lastErrors||{},dismissed:c.dismissed||{},blocks:c.blocks||[],feedToken:c.feedToken||'',includeChannelBookings:c.includeChannelBookings||{},lastPublish:c.lastPublish||'',sheet:c.sheet||{},market:c.market||{rows:[],requests:[],lastFetch:''}};
+    return {proxyUrl:c.proxyUrl||'',proxyKey:c.proxyKey||'',feeds:c.feeds||{},events:c.events||{},lastSync:c.lastSync||'',lastErrors:c.lastErrors||{},dismissed:c.dismissed||{},blocks:c.blocks||[],feedToken:c.feedToken||'',includeChannelBookings:c.includeChannelBookings||{},lastPublish:c.lastPublish||'',sheet:c.sheet||{},market:c.market||{rows:[],requests:[],lastFetch:''},changeLog:c.changeLog||[],dismissedChanges:c.dismissedChanges||{}};
   }
   function saveCalSync(){ return save('calSync',calSync); }
   function randomKey(){ var a='abcdefghjkmnpqrstuvwxyz23456789',k=''; for(var i=0;i<20;i++) k+=a[Math.floor(Math.random()*a.length)]; return k; }
@@ -3694,7 +3765,9 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     function next(){
       if(i>=jobs.length) return Promise.resolve();
       var j=jobs[i++];
-      return fetchFeed(j.url).then(function(ics){
+      // Google sometimes refuses a call when several arrive at once: wait and try again (2 retries)
+      function attempt(n){ return fetchFeed(j.url).catch(function(err){ if(n>=2 || !/Could not reach|did not answer/.test(err.message)) throw err; return new Promise(function(r){setTimeout(r,1500*(n+1));}).then(function(){ return attempt(n+1); }); }); }
+      return attempt(0).then(function(ics){
         var evs=parseICS(ics).filter(function(e){return e.end>=from && e.start<=to;}).map(function(e){return classifyEvent(j.feed,e);});
         results[j.pid]=(results[j.pid]||[]).filter(function(e){return e.feed!==j.feed;}).concat(evs);
       },function(err){
@@ -3704,12 +3777,12 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
         results[j.pid]=(results[j.pid]||[]).concat(old);
       }).then(next);
     }
-    return Promise.all([next(),next(),next(),next()]).then(function(){
+    return Promise.all([next(),next()]).then(function(){
       calSync.events=results; calSync.lastErrors=errors; calSync.lastSync=new Date().toISOString();
       calSyncBusy=false;
       var nErr=Object.keys(errors).length;
       calSyncMsg=nErr?('Synced with '+nErr+' problem'+(nErr>1?'s':'')+' — see below.'):'Synced just now.';
-      return saveCalSync();
+      return saveCalSync().then(autoApplyCalChanges).then(function(n){ if(n) calSyncMsg+=' '+n+' booking'+(n>1?'s':'')+' updated for changed dates.'; });
     }).then(function(){ return syncSheet(true); }).then(function(){ return syncMarket(true); }).then(function(){ render(); return publishFeeds(); });
   }
   function maybeAutoSyncCalendars(){
@@ -3740,9 +3813,67 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     });
     return out.sort(function(a,b){return a.ev.start.localeCompare(b.ev.start);});
   }
+  // ---- reservations whose dates changed on Airbnb / Booking.com (extensions, early check-outs) ----
+  function bookingMatchesFeed(b,ev){ var ch=String(b.channel||'').toLowerCase(); return !ch || ch.indexOf(ev.feed==='airbnb'?'airbnb':'booking')>-1; }
+  function calDateChanges(){
+    var out=[], used={}, from=addDays(today(),-30);
+    Object.keys(calSync.events||{}).forEach(function(pid){
+      var evs=(calSync.events[pid]||[]).filter(function(e){return e.kind==='reserved' && e.end>=from;});
+      var joined={}; bookings.forEach(function(b){ if(b.propertyId===pid) (b.extraUids||[]).forEach(function(u){joined[u]=b;}); });
+      evs.forEach(function(ev){
+        // part of a stay you already joined together (guest booked the extra nights separately)
+        if(joined[ev.uid]) return;
+        if(bookings.some(function(b){return b.propertyId===pid && (b.extraUids||[]).length && ev.start===b.checkIn && ev.end<b.checkOut && (b.extraUids||[]).some(function(u){ return evs.some(function(o){return o.uid===u && o.start===ev.end;}); });})) return;
+        // already exactly in the dashboard? nothing changed
+        if(bookings.some(function(b){return b.propertyId===pid && b.checkIn===ev.start && b.checkOut===ev.end;})) return;
+        var strong=null, weak=null;
+        bookings.forEach(function(b){
+          if(b.propertyId!==pid || used[b.id]) return;
+          if((b.icalUid && b.icalUid===ev.uid) || (ev.code && (b.icalCode===ev.code || String(b.guest||'').indexOf(ev.code)>-1 || String(b.note||'').indexOf(ev.code)>-1))){ strong=strong||b; return; }
+          if(overlaps(b.checkIn,b.checkOut,ev.start,ev.end) && bookingMatchesFeed(b,ev) && (b.checkIn===ev.start || b.checkOut===ev.end)){
+            // the booking must not itself be an exact copy of another calendar reservation
+            var exactOther=evs.some(function(o){return o!==ev && o.start===b.checkIn && o.end===b.checkOut;});
+            if(!exactOther) weak=weak||b;
+          }
+        });
+        var b=strong||weak; if(!b) return;
+        var key=b.id+'|'+ev.start+'|'+ev.end;
+        if((calSync.dismissedChanges||{})[key]) return;
+        used[b.id]=1;
+        out.push({pid:pid, ev:ev, b:b, strong:!!strong, key:key, oldIn:b.checkIn, oldOut:b.checkOut,
+          deltaNights: daysBetween(ev.start,ev.end)-daysBetween(b.checkIn,b.checkOut)});
+      });
+    });
+    return out;
+  }
+  function describeChange(c){
+    var d=c.deltaNights, what = c.ev.start===c.oldIn && c.ev.end>c.oldOut ? 'extended' : (c.ev.start===c.oldIn && c.ev.end<c.oldOut ? 'shortened' : 'changed');
+    return (c.b.guest||'Guest')+' at '+propShort(c.pid)+' '+what+': '+c.oldIn.slice(5)+'\u2192'+c.oldOut.slice(5)+' is now '+c.ev.start.slice(5)+'\u2192'+c.ev.end.slice(5)+(d?' ('+(d>0?'+':'')+d+' night'+(Math.abs(d)===1?'':'s')+')':'');
+  }
+  function applyDateChange(c){
+    var b=c.b;
+    b.datesChangedFrom={checkIn:c.oldIn, checkOut:c.oldOut, at:new Date().toISOString(), feed:c.ev.feed};
+    b.checkIn=c.ev.start; b.checkOut=c.ev.end; b.amountCheck=true;
+    if(!b.icalUid) b.icalUid=c.ev.uid; if(c.ev.code && !b.icalCode) b.icalCode=c.ev.code;
+    calSync.changeLog=(calSync.changeLog||[]).concat([{at:new Date().toISOString(), bookingId:b.id, text:describeChange(c)}]).slice(-30);
+  }
+  // Same reservation (matched by its Airbnb ID / code) -> update automatically after every sync.
+  function autoApplyCalChanges(){
+    var ch=calDateChanges().filter(function(c){return c.strong;});
+    if(!ch.length) return Promise.resolve(0);
+    ch.forEach(applyDateChange);
+    return Promise.all([save('bookings',bookings), saveCalSync()]).then(function(){ return ch.length; });
+  }
+  function extendBookingWith(b,ev){
+    b.datesChangedFrom={checkIn:b.checkIn, checkOut:b.checkOut, at:new Date().toISOString(), feed:ev.feed};
+    calSync.changeLog=(calSync.changeLog||[]).concat([{at:new Date().toISOString(), bookingId:b.id, text:(b.guest||'Guest')+' at '+propShort(b.propertyId)+' extended to '+ev.end.slice(5)+' (+'+daysBetween(ev.start,ev.end)+' night'+(daysBetween(ev.start,ev.end)===1?'':'s')+', separate '+feedLabel(ev.feed)+' reservation)'}]).slice(-30);
+    b.checkOut=ev.end; b.amountCheck=true;
+    b.extraUids=(b.extraUids||[]).concat([ev.uid]);
+    calSync.dismissed[ev.uid]=true;
+  }
   function addBookingFromCal(pid,ev){
     var guest=ev.feed==='airbnb'?('Airbnb guest'+(ev.code?' '+ev.code:'')):'Booking.com guest';
-    bookings.push({id:uid(),propertyId:pid,guest:guest,phone:ev.phone4?('…'+ev.phone4):'',email:'',channel:feedLabel(ev.feed),checkIn:ev.start,checkOut:ev.end,amount:0,checkedIn:false,checkedOut:false,source:'ical',icalUid:ev.uid});
+    bookings.push({id:uid(),propertyId:pid,guest:guest,phone:ev.phone4?('…'+ev.phone4):'',email:'',channel:feedLabel(ev.feed),checkIn:ev.start,checkOut:ev.end,amount:0,checkedIn:false,checkedOut:false,source:'ical',icalUid:ev.uid,icalCode:ev.code||''});
   }
 
   var SCRIPT_VERSION=5;
@@ -4391,6 +4522,37 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     renderBlocksSection(panel);
     renderSheetSection(panel);
 
+    // dates changed on the channel
+    var changes=calDateChanges();
+    var recent=(calSync.changeLog||[]).filter(function(x){return Date.now()-new Date(x.at).getTime()<14*86400000;}).slice().reverse();
+    if(changes.length || recent.length){
+      var cbx=box([],'background:var(--amber-l);border-color:var(--amber)');
+      if(changes.length){
+        cbx.appendChild(el('div',{style:'font-weight:600;font-size:13px;margin-bottom:6px;color:var(--amber)'},['Dates changed on Airbnb / Booking.com ('+changes.length+')']));
+        cbx.appendChild(small('A guest extended, shortened or moved their stay. Update the booking so cleaning, pricing and reports follow the new dates, then fix the total payment.'));
+        changes.forEach(function(c){
+          cbx.appendChild(el('div',{style:'display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-top:1px solid rgba(0,0,0,.06)'},[
+            el('div',{style:'font-size:13px;font-weight:500'},[describeChange(c)]),
+            el('div',{style:'display:flex;gap:6px'},[
+              el('button',{class:'small',type:'button',onclick:function(){ pushUndoSnapshot(); applyDateChange(c); Promise.all([save('bookings',bookings),saveCalSync()]).then(render); }},['Update dates']),
+              el('button',{class:'small ghost',type:'button',onclick:function(){ calSync.dismissedChanges=calSync.dismissedChanges||{}; calSync.dismissedChanges[c.key]=true; saveCalSync().then(render); }},['Ignore'])
+            ])
+          ]));
+        });
+      }
+      if(recent.length){
+        cbx.appendChild(el('div',{style:'font-weight:600;font-size:13px;margin:'+(changes.length?'12px':'0')+' 0 4px'},['Recently updated (last 14 days)']));
+        recent.forEach(function(x){
+          var b=bookings.find(function(bb){return bb.id===x.bookingId;});
+          cbx.appendChild(el('div',{style:'font-size:12.5px;padding:5px 0;border-top:1px solid rgba(0,0,0,.06);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap'},[
+            el('span',{},[x.text]),
+            b&&b.amountCheck?el('button',{class:'small ghost',type:'button',onclick:function(){ b.amountCheck=false; save('bookings',bookings).then(render); }},['Amount updated \u2713']):el('span',{style:'color:var(--green)'},['\u2713'])
+          ]));
+        });
+      }
+      panel.appendChild(cbx);
+    }
+
     // needs booking
     var pending=calItemsNeedingBooking();
     if(calSync.lastSync){
@@ -4405,8 +4567,10 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
               el('div',{style:'font-weight:500'},[propShort(it.pid)+' · '+weekdayShort(ev.start)+' '+ev.start.slice(5)+' → '+weekdayShort(ev.end)+' '+ev.end.slice(5)+' ('+n+' night'+(n>1?'s':'')+')']),
               el('div',{style:'font-size:12px;color:var(--ink-soft)'},[calEventLabel(ev)+(ev.phone4?' · phone …'+ev.phone4:'')])
             ]),
-            el('div',{style:'display:flex;gap:6px'},[
-              el('button',{class:'small',type:'button',onclick:function(){ pushUndoSnapshot(); addBookingFromCal(it.pid,ev); save('bookings',bookings).then(render); }},['Add']),
+            el('div',{style:'display:flex;gap:6px;flex-wrap:wrap'},[
+              (function(){ var prev=ev.kind==='reserved' && bookings.find(function(b){return b.propertyId===it.pid && b.checkOut===ev.start && bookingMatchesFeed(b,ev);});
+                return prev ? el('button',{class:'small',type:'button',title:'Same guest stayed on? Join this to their booking',onclick:function(){ pushUndoSnapshot(); extendBookingWith(prev,ev); Promise.all([save('bookings',bookings),saveCalSync()]).then(render); }},['Extend '+(prev.guest||'guest')+'\u2019s stay']) : null; })(),
+              el('button',{class:'small',type:'button',onclick:function(){ pushUndoSnapshot(); addBookingFromCal(it.pid,ev); save('bookings',bookings).then(render); }},['Add as new']),
               el('button',{class:'small ghost',type:'button',onclick:function(){ calSync.dismissed[ev.uid]=true; saveCalSync().then(render); }},['Ignore'])
             ])
           ]));
@@ -4435,7 +4599,12 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
         if(f[fd[0]]) inp.value=f[fd[0]];
         inp.addEventListener('change',function(){ calSync.feeds[p.id]=calSync.feeds[p.id]||{}; calSync.feeds[p.id][fd[0]]=inp.value.trim(); saveCalSync(); });
         var err=calSync.lastErrors[p.id+'|'+fd[0]];
-        cells.push(el('td',{},[inp, err?el('div',{style:'font-size:11px;color:var(--rust);margin-top:3px;max-width:260px'},[err]):null]));
+        var link=(f[fd[0]]||'').trim();
+        var badLink = link && fd[0]==='airbnb' && !/\/calendar\/ical\//i.test(link) ? 'This isn\u2019t an Airbnb calendar link. In Airbnb: Calendar \u2192 this listing \u2192 Availability \u2192 Connect calendars \u2192 Connect to another website \u2192 copy the link ending in .ics' : (link && fd[0]==='booking' && !/ical\.booking\.com|\.ics/i.test(link) ? 'This doesn\u2019t look like a Booking.com calendar export link (it usually starts with https://ical.booking.com/).' : '');
+        var testBtn = (err && link && calSync.proxyUrl) ? el('a',{href:calSync.proxyUrl+(calSync.proxyUrl.indexOf('?')>-1?'&':'?')+'key='+encodeURIComponent(calSync.proxyKey)+'&url='+encodeURIComponent(link),target:'_blank',rel:'noopener',style:'font-size:11.5px;display:inline-block;margin-top:4px'},['Test this link \u2197']) : null;
+        cells.push(el('td',{},[inp,
+          badLink?el('div',{style:'font-size:11px;color:var(--amber);margin-top:3px;max-width:260px'},[badLink]):null,
+          err?el('div',{style:'font-size:11px;color:var(--rust);margin-top:3px;max-width:260px'},[err+' (showing the last good copy)']):null, testBtn]));
       });
       var up=(calSync.events[p.id]||[]).filter(function(e){return e.end>today();});
       var res=up.filter(function(e){return e.kind==='reserved';}).length;
