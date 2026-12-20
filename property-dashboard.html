@@ -318,6 +318,73 @@ details.staffbox[open]>summary{border-bottom:1px solid var(--line-soft);margin-b
 details.staffbox .row{border:none!important;padding:0!important;background:transparent!important}
 .tgrid{align-items:start}
 @media (max-width:820px){ table.cardify td::before{font-family:'Inter',sans-serif;font-weight:400} }
+
+/* Cleaning: segmented tabs + phone-first pay */
+.segtabs{display:flex;background:var(--line-soft);border-radius:10px;padding:3px;margin:0 0 16px;max-width:420px}
+.segtabs button{flex:1;background:transparent;color:var(--ink-soft);border:none;border-radius:8px;min-height:38px;font-size:14px;font-weight:500;padding:6px 10px}
+.segtabs button.on{background:var(--paper-raised);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.paywk{display:flex;align-items:center;gap:8px;margin-bottom:12px;max-width:640px}
+.paywk button{min-width:44px;min-height:44px;font-size:22px;line-height:1;padding:0}
+.paywk .mid{flex:1;text-align:center;display:flex;flex-direction:column}
+.paywk .mid b{font-size:15px}.paywk .mid span{font-size:12px;color:var(--ink-soft)}
+.paysum,.paycard,.paymonth{background:var(--paper-raised);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;max-width:640px}
+.paysum .l{font-size:12px;color:var(--ink-soft)}
+.paysum .v{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:600;margin:2px 0 4px;letter-spacing:-.02em}
+.paysum .s{font-size:12.5px;color:var(--ink-soft);margin-top:4px}
+.paysum .bar{height:8px;background:var(--line-soft);border-radius:6px;overflow:hidden;margin-top:12px}
+.paysum .bar i{display:block;height:100%;background:var(--green)}
+.warnline{margin-top:10px;font-size:12.5px;color:var(--amber);background:var(--amber-l);border-radius:8px;padding:8px 10px;cursor:pointer}
+.payacts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.payacts button{flex:1;min-height:42px;min-width:120px}
+.paycard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.paycard .nm{font-size:16px;font-weight:600}
+.paycard .bits{font-size:12.5px;color:var(--ink-soft);margin-top:3px;line-height:1.45}
+.paycard .amt{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;white-space:nowrap}
+.paycard.paid{border-color:var(--green);background:linear-gradient(0deg,rgba(62,98,89,.05),rgba(62,98,89,.05)),var(--paper-raised)}
+.paycard.paid .amt{color:var(--green)}
+.paycard details.jobs{margin-top:10px}
+.paycard details.jobs summary{cursor:pointer;font-size:13px;color:var(--accent);list-style:none}
+.paycard details.jobs summary::-webkit-details-marker{display:none}
+.paycard .job{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line-soft);font-size:13px}
+.paycard .job b{display:block;font-weight:500}.paycard .job span{font-size:12px;color:var(--ink-soft)}
+.paymonth .h{font-weight:600;font-size:13.5px;margin-bottom:6px}
+.paymonth .row2{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line-soft);font-size:13.5px}
+details.paydetails{margin-top:18px}
+details.paydetails>summary{cursor:pointer;color:var(--accent);font-size:13.5px;padding:10px 0}
+details.staffbox.open-flat>summary{display:none}
+@media (max-width:820px){ .segtabs{max-width:none} .paysum .v{font-size:30px} }
+
+.sdbadge{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:600;color:var(--amber);background:var(--amber-l);border-radius:6px;padding:1px 6px;vertical-align:1px}
+.adjbox{margin-top:6px}
+.adjform{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.adjform select,.adjform input{flex:1;min-width:110px;width:auto}
+.adjform button{min-height:40px}
+.perf{display:grid;gap:10px;max-width:760px}
+.perf .pc{background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.perf .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.perf .rk{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);margin-right:8px}
+.perf .amt{font-weight:600;font-size:16px}
+.perf .bar{height:6px;background:var(--line-soft);border-radius:4px;margin:8px 0;overflow:hidden}.perf .bar i{display:block;height:100%;background:var(--accent)}
+.perf .stats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-soft)}
+.perf .stats .low{color:var(--amber);font-weight:600}.perf .stats .high{color:var(--green);font-weight:600}
+.perf .stats .up{color:var(--green)}.perf .stats .down{color:var(--rust)}
+.sup{display:grid;gap:8px;max-width:640px}
+.srow{display:flex;align-items:center;gap:10px;background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.hchip{display:inline-block;font-size:11.5px;font-weight:500;color:#5B6B2E;background:#EEF1E2;border-radius:6px;padding:2px 7px}
+.cchip{display:inline-block;font-size:11.5px;font-weight:500;color:var(--ink-soft);background:var(--line-soft);border-radius:6px;padding:2px 7px}
+.hkpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.hkpis .k{background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.hkpis .k span{display:block;font-size:12px;color:var(--ink-soft)}.hkpis .k b{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600}
+.hsec{background:var(--paper-raised);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.hsec h3{font-size:15px;font-weight:600;margin:0 0 8px}
+.hrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line-soft);font-size:13.5px}.hrow:first-of-type{border-top:none}
+.hrow .sub{display:block;font-size:12px;color:var(--ink-soft)}
+@media (max-width:820px){ .hkpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.srow.low{border-color:var(--amber);background:var(--amber-l)}
+.srow .nm{flex:1;min-width:0}.srow .nm b{display:block;font-size:14px;font-weight:500}.srow .nm span{font-size:12px;color:var(--ink-soft)}
+.srow .ctl{display:flex;align-items:center;gap:8px}.srow .ctl button{min-width:40px;min-height:40px;font-size:18px;padding:0}
+.srow .q{min-width:28px;text-align:center;font-size:16px;font-weight:600}
+.srow details.jobs summary{font-size:18px;color:var(--ink-soft);padding:0 4px}
 @media print{ .bnav,.nav2,.hdr2 .tools{display:none!important} }
 
 @media print{
@@ -534,7 +601,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       cleaningOverrides:cleaningOverrides, cleaningPayOverrides:cleaningPayOverrides,
       cleaningFeeOverrides:cleaningFeeOverrides, cleaningDone:cleaningDone,
       dismissedConflicts:dismissedConflicts, maintenanceIntervals:maintenanceIntervals,
-      pricing:pricing, calSync:calSync, staffPay:staffPay, supervisionOverrides:supervisionOverrides, designs:designs
+      pricing:pricing, calSync:calSync, staffPay:staffPay, supervisionOverrides:supervisionOverrides, designs:designs, supplies:supplies, stockroom:stockroom, supplyLog:supplyLog, issues:issues
     };
     fsDb.collection('dashboards').doc(fsUid).collection('backups').doc(periodKey).set(backupDoc).then(function(){
       try{ localStorage.setItem(lastKey,periodKey); }catch(e){}
@@ -577,6 +644,11 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
   var staffPay={rates:{}, seeded:false};
   var supervisionOverrides={}; // bookingId -> {pay, personIndex}
   var designs={}; // bookingId -> {count, personIndex}  (room design / decoration set-ups)
+  var supplies={}; // propertyId -> [{id,name,qty,min}]
+  var pushState={seen:{}}; // per cleaner: job keys already announced by push
+  var stockroom=[]; // central stockroom: [{id,name,qty,min}]
+  var supplyLog=[]; // movements: {id,at,by,kind:'take'|'restock'|'count',name,qty,propertyId,note}
+  var issues=[];   // problems reported by cleaners: {id,propertyId,text,by,at,status,token,reportId,hasPhoto}
   var undoStack=[], redoStack=[];
   var UNDO_LIMIT=20;
 
@@ -586,7 +658,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       cleaningOverrides:cleaningOverrides, cleaningPayOverrides:cleaningPayOverrides,
       cleaningFeeOverrides:cleaningFeeOverrides, cleaningDone:cleaningDone,
       dismissedConflicts:dismissedConflicts, maintenanceIntervals:maintenanceIntervals,
-      pricing:pricing, calSync:calSync, staffPay:staffPay, supervisionOverrides:supervisionOverrides, designs:designs
+      pricing:pricing, calSync:calSync, staffPay:staffPay, supervisionOverrides:supervisionOverrides, designs:designs, supplies:supplies, stockroom:stockroom, supplyLog:supplyLog, issues:issues
     });
   }
   function pushUndoSnapshot(){
@@ -602,8 +674,8 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     dismissedConflicts=s.dismissedConflicts; maintenanceIntervals=s.maintenanceIntervals;
     if(s.pricing) pricing=normalizePricing(s.pricing);
     if(s.calSync) calSync=normalizeCalSync(s.calSync);
-    if(s.staffPay) staffPay=s.staffPay; if(s.supervisionOverrides) supervisionOverrides=s.supervisionOverrides; if(s.designs) designs=s.designs;
-    return Promise.all([ save('designs',designs),
+    if(s.staffPay) staffPay=s.staffPay; if(s.supervisionOverrides) supervisionOverrides=s.supervisionOverrides; if(s.designs) designs=s.designs; if(s.supplies) supplies=s.supplies; if(s.stockroom) stockroom=s.stockroom; if(s.supplyLog) supplyLog=s.supplyLog; if(s.issues) issues=s.issues;
+    return Promise.all([ save('designs',designs), save('supplies',supplies), save('stockroom',stockroom), save('supplyLog',supplyLog), save('issues',issues),
       save('pricing',pricing), save('calSync',calSync), save('staffPay',staffPay), save('supervisionOverrides',supervisionOverrides),
       save('properties',props), save('bookings',bookings), save('expenses',expenses), save('cleaners',cleaners),
       save('cleaningOverrides',cleaningOverrides), save('cleaningPayOverrides',cleaningPayOverrides),
@@ -677,15 +749,23 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     try{var r14=await storage.get('staffPay');staffPay=r14?JSON.parse(r14.value):{rates:{},seeded:false};}catch(e){staffPay={rates:{},seeded:false};}
     try{var r15=await storage.get('supervisionOverrides');supervisionOverrides=r15?JSON.parse(r15.value):{};}catch(e){supervisionOverrides={};}
     try{var r16=await storage.get('designs');designs=r16?JSON.parse(r16.value):{};}catch(e){designs={};}
-    seedStaffPay(); seedStaffPay2();
+    try{var r17=await storage.get('supplies');supplies=r17?JSON.parse(r17.value):{};}catch(e){supplies={};}
+    try{var r19=await storage.get('stockroom');stockroom=r19?JSON.parse(r19.value):[];}catch(e){stockroom=[];}
+    try{var r20=await storage.get('supplyLog');supplyLog=r20?JSON.parse(r20.value):[];}catch(e){supplyLog=[];}
+    try{var r21=await storage.get('pushState');pushState=r21?JSON.parse(r21.value):{seen:{}};}catch(e){pushState={seen:{}};}
+    try{var r18=await storage.get('issues');issues=r18?JSON.parse(r18.value):[];}catch(e){issues=[];}
+    seedStaffPay(); seedStaffPay2(); linkFixedStaffToHaraya();
     loaded=true; render();
     setTimeout(function(){ pushPayroll(false); },6000);
+    setTimeout(function(){ importCleanerReports(); publishCleanerPortals().catch(function(){}).then(function(){ return syncPush(); }); },3000);
+    if(!window.__kaiaRepTimer) window.__kaiaRepTimer=setInterval(function(){ try{ if(document.visibilityState==='visible') importCleanerReports(); }catch(e){} },120000);
     if(fsReady) maybeAutoBackup();
     maybeAutoSyncCalendars();
   }
   async function save(key,val){
     try{await storage.set(key,JSON.stringify(val));}catch(e){console.error('save failed',key,e);}
-    if(PAYROLL_KEYS[key]) schedulePayrollPush();
+    if(PAYROLL_KEYS[key]){ schedulePayrollPush(); scheduleCleanerPush(); }
+    else if(key==='stockroom'){ scheduleCleanerPush(); }
   }
   var PAYROLL_KEYS={designs:1,bookings:1,properties:1,cleaners:1,cleaningOverrides:1,cleaningPayOverrides:1,cleaningDone:1,staffPay:1,supervisionOverrides:1};
   var payrollPushTimer=null;
@@ -1049,6 +1129,12 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     var pendTotal=0; props.forEach(function(p){ pendTotal+=pendingUpdates(p.id,14); });
     if(pendTotal>0) items.push({type:'pricing', tone:'amber', text:pendTotal+' price change'+(pendTotal===1?'':'s')+' in the next 14 days not yet updated on Airbnb / Booking.com (Pricing tab)'});
 
+    bookings.filter(function(b){ return (b.checkOut===t || b.checkOut===addDays(t,1)) && !cleaningDone[b.id] && isSameDayTurnover(b); }).forEach(function(b){
+      items.push({type:'cleaning', tone:'amber', text:'\u26a1 Same-day turnover at '+propShort(b.propertyId)+' '+(b.checkOut===t?'today':'tomorrow')+': next guest checks in the same day \u2014 clean first'});
+    });
+    Object.keys(supplies||{}).forEach(function(pid){ var low=(supplies[pid]||[]).filter(function(x){return Number(x.qty)<=Number(x.min||0);}); if(low.length && props.some(function(p){return p.id===pid;})) items.push({type:'supplies', tone:'amber', text:'Low supplies at '+propShort(pid)+': '+low.map(function(x){return x.name;}).join(', ')}); });
+    var stLow=(stockroom||[]).filter(function(x){return Number(x.qty)<=Number(x.min||0);}); if(stLow.length) items.push({type:'supplies', tone:'amber', text:'Stockroom running low: '+stLow.map(function(x){return x.name+' ('+x.qty+')';}).join(', ')+' \u2014 time to buy'});
+    (issues||[]).filter(function(x){return x.status!=='resolved';}).forEach(function(x){ items.push({type:'issue', tone:'red', text:'Problem reported at '+propShort(x.propertyId)+(x.by?' by '+x.by:'')+': '+String(x.text||'').slice(0,90)}); });
     upcomingVacancies(14).forEach(function(p){
       items.push({type:'vacancy', tone:'amber', text:propShort(p.id)+' has no bookings in the next 14 days'});
     });
@@ -1156,6 +1242,9 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     owner:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     earnings:'<path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/>',
     expenses:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    performance:'<path d="M4 20V14M10 20V8M16 20V11M22 20V4"/>',
+    supplies:'<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
+    haraya:'<path d="M3 20h18"/><path d="M5 20V11l7-6 7 6v9"/><path d="M12 20v-5"/><path d="M17 4c0 2-1.5 3-3 3 0-2 1.5-3 3-3z"/>',
     maintenance:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
     overview:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     properties:'<path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/>',
@@ -1165,11 +1254,14 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
   function svgIcon(name){ var w=document.createElement('span'); w.style.display='inline-flex'; w.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||'')+'</svg>'; return w.firstChild; }
   var PRIMARY_TABS=[['today','Today'],['bookings','Bookings'],['cleaning','Cleaning'],['pricing','Prices'],['more','More']];
   var MORE_ITEMS=[
+    ['haraya','Balai Haraya','Farm stay in Balamban: guests, staff, expenses and owner report in one place'],
     ['calsync','Calendars & blocking','Sync Airbnb / Booking.com, block dates, website bookings sheet'],
     ['owner','Owner reports','Monthly report per owner, publish to the owner portal'],
     ['earnings','My earnings','Your management fees and margins'],
     ['expenses','Expenses','Bills, repairs, supplies per unit'],
-    ['maintenance','Maintenance','Aircon, grease trap and other schedules'],
+    ['maintenance','Maintenance & problems','Schedules, plus problems reported by cleaners'],
+    ['performance','Unit performance','Rank units by income, occupancy and nightly rate'],
+    ['supplies','Supplies','Stockroom, supplies per unit, who took what'],
     ['overview','Summary','Revenue, occupancy and net per unit'],
     ['properties','Properties','Units, owners, fees, cleaners, supervision'],
     ['backup','Backup & account','Restore, export, sign out']
@@ -1207,6 +1299,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     panel.appendChild(g);
   }
   function renderToday(panel){
+    importCleanerReports();
     var t=today(), now=new Date(), hr=now.getHours();
     var hi=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', Aika';
     panel.appendChild(el('div',{class:'today-hi'},[hi]));
@@ -1221,7 +1314,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     }
     var items=computeAttentionItems();
     if(items.length){
-      var TAB_FOR={calendar:'calsync',sheet:'calsync',pricing:'pricing',vacancy:'pricing',maintenance:'maintenance',cleaning:'cleaning'};
+      var TAB_FOR={calendar:'calsync',sheet:'calsync',pricing:'pricing',vacancy:'pricing',maintenance:'maintenance',cleaning:'cleaning',supplies:'supplies',issue:'maintenance'};
       var ab=el('details',{class:'alerts'},[el('summary',{},['To do ('+items.length+') \u25be'])]);
       items.slice(0,40).forEach(function(it){ ab.appendChild(el('div',{class:'al',onclick:function(){goTab(TAB_FOR[it.type]||'overview');}},[el('span',{},[it.text.replace(/\s*\((Calendar sync|Pricing) tab\)/,'')]),el('span',{class:'go'},['Open \u203a'])])); });
       panel.appendChild(ab);
@@ -1255,7 +1348,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       sel.addEventListener('change',function(){ cleaningOverrides[b.id]=Number(sel.value); save('cleaningOverrides',cleaningOverrides); render(); });
       var done=el('input',{type:'checkbox',title:'Cleaning done',style:'width:20px;height:20px'}); done.checked=task.done;
       done.addEventListener('change',function(){ cleaningDone[b.id]=done.checked; save('cleaningDone',cleaningDone); render(); });
-      c2.appendChild(el('div',{class:'tline'},[el('div',{},[el('b',{},[propShort(b.propertyId)]),el('div',{class:'sub'},[(b.guest||'')+' \u00b7 '+fmt(task.pay)])]),el('div',{style:'display:flex;gap:8px;align-items:center'},[sel,el('label',{style:'display:flex;gap:4px;align-items:center;font-size:12px;color:var(--ink-soft)'},[done,'Done'])])]));
+      c2.appendChild(el('div',{class:'tline'},[el('div',{},[el('b',{},[propShort(b.propertyId)]),task.sameDay?el('span',{class:'sdbadge'},['\u26a1 same-day']):null,el('div',{class:'sub'},[(b.guest||'')+' \u00b7 '+fmt(task.pay)])]),el('div',{style:'display:flex;gap:8px;align-items:center'},[sel,el('label',{style:'display:flex;gap:4px;align-items:center;font-size:12px;color:var(--ink-soft)'},[done,'Done'])])]));
     });
     var c3=el('div',{class:'tcard'},[el('h3',{},['Next 7 days',el('span',{class:'n'},[''])])]);
     var nxt=bookings.filter(function(b){return b.checkIn>t && b.checkIn<=addDays(t,7);}).sort(function(a,b){return a.checkIn.localeCompare(b.checkIn);});
@@ -2155,7 +2248,13 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     ]));
     form.appendChild(el('button',{type:'submit'},['Add expense']));
     panel.appendChild(form);
-    panel.appendChild(el('div',{style:'font-size:12px;color:var(--muted);margin:-10px 0 16px'},[
+
+    if(expensePrefill){ (function(pf){ setTimeout(function(){
+      var f=form; var ps=f.querySelector('[name=propertyId]'); if(ps&&pf.propertyId) ps.value=pf.propertyId;
+      var cs=f.querySelector('[name=category]'); if(cs && pf.category){ var opt=[].find.call(cs.options,function(o){return /repair/i.test(o.value);}); if(opt) cs.value=opt.value; }
+      var n=f.querySelector('[name=note]'); if(n) n.value=pf.note||''; var d=f.querySelector('[name=date]'); if(d && !d.value) d.value=today();
+      var det=f.closest('details'); if(det) det.open=true; f.scrollIntoView({block:'center'});
+    },60); })(expensePrefill); expensePrefill=null; }    panel.appendChild(el('div',{style:'font-size:12px;color:var(--muted);margin:-10px 0 16px'},[
       'For Repairs, Replacement item, and Toiletries: \u201cAmount\u201d is what shows on the owner report; \u201cActual cost\u201d (what you actually paid) is used to calculate your own margin on the My Earnings tab. Check \u201cI paid this myself\u201d for supplies you cover out of pocket for a property (like your own toiletries) \u2014 those skip the owner report entirely and are deducted straight from My Earnings instead. Check \u201cReceipt on file\u201d so you have a quick record of which expenses you can back up if an owner ever asks. Cleaning & laundry fees don\u2019t need to be logged here anymore \u2014 they\u2019re calculated automatically per checkout on the Cleaning Schedule tab.'
     ]));
 
@@ -2328,6 +2427,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     // Staff costs that belong to the property (e.g. Balai Haraya): guest supervision per booking + fixed weekly staff pay
     var staffSupervision = supervisionPaidInMonth(mk,propertyId);
     var staffFixed = fixedPaidInMonth(mk,propertyId);
+    var staffFixedNames = cleaners.filter(function(n,idx){ var f=fixedFor(idx); return f && f.propertyId && scopeMatchesProperty(propertyId,f.propertyId); }).join(', ');
     var totalExp = cleaningLaundry + buckets.maintenance + buckets.replacement + buckets.toiletries + buckets.electricity + buckets.water + buckets.internet + buckets.condoDues + buckets.other + staffSupervision + staffFixed;
     var desT = designsInMonth(mk,function(pid){return scopeMatchesProperty(propertyId,pid);});
     var designOwner = desT.reduce(function(s4,t){return s4+t.ownerShare;},0), designCount = desT.reduce(function(s4,t){return s4+t.count;},0);
@@ -2336,7 +2436,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     return {gross:gross, mgmtFee:mgmtFee, maintenance:buckets.maintenance, replacement:buckets.replacement,
       toiletries:buckets.toiletries, electricity:buckets.electricity, water:buckets.water, internet:buckets.internet, condoDues:buckets.condoDues, other:buckets.other,
       cleaningLaundry:cleaningLaundry, totalExp:totalExp, netOwner:netOwner, designOwner:designOwner, designCount:designCount,
-      staffSupervision:staffSupervision, staffFixed:staffFixed, staffSupervisionPct:pct(staffSupervision), staffFixedPct:pct(staffFixed),
+      staffSupervision:staffSupervision, staffFixed:staffFixed, staffFixedNames:staffFixedNames, staffSupervisionPct:pct(staffSupervision), staffFixedPct:pct(staffFixed),
       mgmtPct:pct(mgmtFee), maintenancePct:pct(buckets.maintenance), replacementPct:pct(buckets.replacement),
       toiletriesPct:pct(buckets.toiletries), electricityPct:pct(buckets.electricity), waterPct:pct(buckets.water), internetPct:pct(buckets.internet), condoDuesPct:pct(buckets.condoDues),
       otherPct:pct(buckets.other), cleaningLaundryPct:pct(cleaningLaundry), totalExpPct:pct(totalExp)};
@@ -2397,6 +2497,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
 
   function renderOwnerReport(panel){
     panel.appendChild(el('div',{class:'section-title'},['Owner report']));
+    renderAllOwnersBox(panel, reportMonth);
     var controls=el('div',{class:'row',style:'display:flex;gap:12px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px'});
     var pSel=el('select',{});
     pSel.appendChild(el('option',{value:'ALL'},['All properties']));
@@ -2460,7 +2561,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     card.appendChild(line('Other expenses', -r.other, r.otherPct));
     card.appendChild(line('Cleaning & laundry fee', -r.cleaningLaundry, r.cleaningLaundryPct));
     if(r.staffSupervision) card.appendChild(line('Guest supervision (staff)', -r.staffSupervision, r.staffSupervisionPct));
-    if(r.staffFixed) card.appendChild(line('Fixed weekly staff pay', -r.staffFixed, r.staffFixedPct));
+    if(r.staffFixed) card.appendChild(line('Fixed weekly staff pay'+(r.staffFixedNames?' ('+r.staffFixedNames+')':''), -r.staffFixed, r.staffFixedPct));
     if(r.designOwner) card.appendChild(line('Room design fees (owner share, '+r.designCount+' \u00d7 \u20B1'+designRates().owner+')', r.designOwner, r.gross>0?r.designOwner/r.gross*100:0));
 
     var netRow=el('div',{style:'display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 0'});
@@ -2539,7 +2640,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       csv+='Other expenses,'+(-r.other).toFixed(2)+','+r.otherPct.toFixed(1)+'\n';
       csv+='Cleaning & laundry fee,'+(-r.cleaningLaundry).toFixed(2)+','+r.cleaningLaundryPct.toFixed(1)+'\n';
       if(r.staffSupervision) csv+='Guest supervision (staff),'+(-r.staffSupervision).toFixed(2)+','+r.staffSupervisionPct.toFixed(1)+'\n';
-      if(r.staffFixed) csv+='Fixed weekly staff pay,'+(-r.staffFixed).toFixed(2)+','+r.staffFixedPct.toFixed(1)+'\n';
+      if(r.staffFixed) csv+='Fixed weekly staff pay'+(r.staffFixedNames?' ('+r.staffFixedNames.replace(/,/g,' /')+')':'')+','+(-r.staffFixed).toFixed(2)+','+r.staffFixedPct.toFixed(1)+'\n';
       if(r.designOwner) csv+='Room design fees (owner share),'+r.designOwner.toFixed(2)+',\n';
       csv+='Net payout to owner,'+r.netOwner.toFixed(2)+',\n';
       csv+='\n';
@@ -2879,6 +2980,19 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     staffPay.seeded2=true;
     save('staffPay',staffPay);
   }
+  // Marmar's fixed weekly pay belongs to Balai Haraya: attach it if it was saved without a property.
+  function linkFixedStaffToHaraya(){
+    if(!staffPay.fixed) return;
+    var hp=props.find(function(p){return /haraya|balamban|erico/i.test(p.name+' '+(p.shortcut||''));});
+    if(!hp) return;
+    var changed=false;
+    Object.keys(staffPay.fixed).forEach(function(k){
+      var f=staffPay.fixed[k];
+      var bad = !f.propertyId || !props.some(function(p){return p.id===f.propertyId;});
+      if(staffKey(k).indexOf('marmar')===0 && bad){ f.propertyId=hp.id; changed=true; }
+    });
+    if(changed) save('staffPay',staffPay);
+  }
   function fixedFor(idx){
     var name=cleaners[idx]; if(name===undefined||!staffPay.fixed) return null;
     var k=Object.keys(staffPay.fixed).find(function(x){return staffKey(x)===staffKey(name);});
@@ -2919,10 +3033,11 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
   var payrollPushStatus={state:'', msg:'', at:''};
   function payrollWeekSnapshot(weekStart){
     var pr=computePayroll(weekStart);
-    var staff=pr.filter(function(p){return p.pay>0;}).map(function(p){
+    var staff=pr.filter(function(p){return p.gross>0 || (p.adj||[]).length;}).map(function(p){
       var jobs=p.cleanJobs.map(function(t){return {kind:'clean',date:t.date,property:t.property,guest:t.guest||'',pay:t.pay,done:!!t.done};})
         .concat(p.supJobs.map(function(t){return {kind:'sup',date:t.date,property:t.property,guest:t.guest||'',pay:t.pay};}))
         .concat(p.desJobs.map(function(t){return {kind:'design',date:t.date,property:t.property,guest:(t.guest||'')+(t.count>1?' \u00d7'+t.count:''),pay:t.pay};}))
+        .concat((p.adj||[]).map(function(a){return {kind:'adj',date:String(a.at||weekStart).slice(0,10),property:ADJ_LABEL[a.kind]||a.kind,guest:a.note||'',pay:(a.kind==='bonus'?1:-1)*Number(a.amount||0),done:true};}))
         .sort(function(a,b){return a.date.localeCompare(b.date);});
       return {name:p.name,cleanings:p.jobs,cleanPay:p.cleanPay,supervisions:p.supervisions,supPay:p.supPay,designs:p.designs,designPay:p.designPay,fixedPay:p.fixedPay,fixedFor:p.fixedProp?propShort(p.fixedProp):'',total:p.pay,jobs:jobs};
     });
@@ -3036,6 +3151,8 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       .reduce(function(sum,b){ var t=buildSupervisionTask(b); return sum+(t?t.pay:0); },0);
   }
 
+  // Next guest arrives the same day this guest leaves: clean before check-in time
+  function isSameDayTurnover(b){ return bookings.some(function(o){ return o.id!==b.id && o.propertyId===b.propertyId && o.checkIn===b.checkOut; }); }
   function buildCleaningTask(b,i){
     var p=props.find(function(x){return x.id===b.propertyId;});
     var defaultIdx = defaultCleanerIndexFor(p,b.checkOut,i);
@@ -3048,6 +3165,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     return {
       id:b.id, date:b.checkOut, propertyId:b.propertyId, property:propShort(b.propertyId),
       guest:b.guest, type: 'Turnover', pay: pay, ownerFee: ownerFee, done: !!cleaningDone[b.id],
+      sameDay: isSameDayTurnover(b),
       cleanerIndex: cleaningOverrides[b.id]!==undefined ? cleaningOverrides[b.id] : defaultIdx
     };
   }
@@ -3082,9 +3200,11 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       var mySup=sup.filter(function(t){return t.personIndex===idx;});
       var supPay=mySup.reduce(function(s,t){return s+t.pay;},0);
       var fx=fixedFor(idx), fixedPay=fx?fx.amount:0;
+      var myAdj=adjustmentsFor(weekStart,name);
+      var adjTotal=myAdj.reduce(function(s5,a){return s5+(a.kind==='bonus'?1:-1)*Number(a.amount||0);},0);
       var myDes=desTasks.filter(function(t){return t.personIndex===idx;});
       var desPay=myDes.reduce(function(s3,t){return s3+t.pay;},0), desCount=myDes.reduce(function(s3,t){return s3+t.count;},0);
-      return {name:name,idx:idx,jobs:mine.length,cleanPay:cleanPay,supervisions:mySup.length,supPay:supPay,fixedPay:fixedPay,fixedProp:fx?fx.propertyId:'',designs:desCount,designPay:desPay,pay:cleanPay+supPay+fixedPay+desPay,
+      return {name:name,idx:idx,jobs:mine.length,cleanPay:cleanPay,supervisions:mySup.length,supPay:supPay,fixedPay:fixedPay,fixedProp:fx?fx.propertyId:'',designs:desCount,designPay:desPay,gross:cleanPay+supPay+fixedPay+desPay,adj:myAdj,adjTotal:adjTotal,pay:cleanPay+supPay+fixedPay+desPay+adjTotal,
         cleanJobs:mine, supJobs:mySup, desJobs:myDes};
     });
   }
@@ -3137,8 +3257,726 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     });
   }
 
+
+
+  // ================= (3) Unit performance =================
+  var perfMonth=thisMonth();
+  function nightsInMonth(b,mk){
+    var start=mk+'-01', end=addDays(start, new Date(Number(mk.slice(0,4)),Number(mk.slice(5,7)),0).getDate());
+    var a=b.checkIn>start?b.checkIn:start, z=b.checkOut<end?b.checkOut:end;
+    return a<z ? daysBetween(a,z) : 0;
+  }
+  function unitStats(pid,mk){
+    var dim=new Date(Number(mk.slice(0,4)),Number(mk.slice(5,7)),0).getDate();
+    var bk=bookings.filter(function(b){return b.propertyId===pid;});
+    var nights=bk.reduce(function(s2,b){return s2+nightsInMonth(b,mk);},0);
+    var arrivals=bk.filter(function(b){return monthKey(b.checkIn)===mk;});
+    var revenue=arrivals.reduce(function(s2,b){return s2+Number(b.amount||0);},0);
+    var soldNights=arrivals.reduce(function(s2,b){return s2+daysBetween(b.checkIn,b.checkOut);},0);
+    var r=computeOwnerReport(pid,mk);
+    return {nights:nights, occ:Math.min(100,Math.round(nights/dim*100)), revenue:revenue, adr:soldNights?revenue/soldNights:0, stays:arrivals.length, net:r.netOwner, exp:r.totalExp, mgmt:r.mgmtFee};
+  }
+  function renderPerformance(panel){
+    panel.appendChild(el('div',{class:'section-title'},['Unit performance']));
+    var mi=el('input',{type:'month',value:perfMonth}); mi.addEventListener('change',function(){ perfMonth=mi.value||thisMonth(); render(); });
+    panel.appendChild(el('div',{class:'row',style:'display:flex;gap:10px;align-items:flex-end;margin-bottom:14px'},[el('div',{class:'field'},[el('label',{},['Month']),mi])]));
+    var prevMk=(function(){ var y=Number(perfMonth.slice(0,4)), m=Number(perfMonth.slice(5,7))-1; if(m<1){m=12;y--;} return y+'-'+(m<10?'0':'')+m; })();
+    var rows=props.map(function(p){ var a=unitStats(p.id,perfMonth), b=unitStats(p.id,prevMk); return {p:p,a:a,b:b}; });
+    rows.sort(function(x,y){return y.a.revenue-x.a.revenue;});
+    var tot={rev:0,nights:0,net:0,mgmt:0}; rows.forEach(function(x){tot.rev+=x.a.revenue;tot.nights+=x.a.nights;tot.net+=x.a.net;tot.mgmt+=x.a.mgmt;});
+    var dim=new Date(Number(perfMonth.slice(0,4)),Number(perfMonth.slice(5,7)),0).getDate();
+    var m=el('div',{class:'money'});
+    [['Total income',fmt(tot.rev)],['Average occupancy',(props.length?Math.round(tot.nights/(dim*props.length)*100):0)+'%'],['Net to owners',fmt(tot.net)],['Your management fees',fmt(tot.mgmt)]].forEach(function(x){ m.appendChild(el('div',{class:'m'},[el('div',{class:'l'},[x[0]]),el('div',{class:'v'},[x[1]])])); });
+    panel.appendChild(m);
+    var maxRev=Math.max.apply(null,rows.map(function(x){return x.a.revenue;}).concat([1]));
+    var list=el('div',{class:'perf'});
+    rows.forEach(function(x,i){
+      var ch = x.b.revenue>0 ? Math.round((x.a.revenue-x.b.revenue)/x.b.revenue*100) : null;
+      var flag = x.a.occ<40 ? 'low' : (x.a.occ>=80?'high':'');
+      list.appendChild(el('div',{class:'pc'},[
+        el('div',{class:'top'},[el('div',{},[el('span',{class:'rk'},['#'+(i+1)]),el('b',{},[propShort(x.p.id)])]),el('div',{class:'mono amt'},[fmt(x.a.revenue)])]),
+        el('div',{class:'bar'},[el('i',{style:'width:'+Math.round(x.a.revenue/maxRev*100)+'%'})]),
+        el('div',{class:'stats'},[
+          el('span',{class:flag},['Occupancy '+x.a.occ+'%']),
+          el('span',{},['Nightly '+fmt(x.a.adr)]),
+          el('span',{},[x.a.stays+' stay'+(x.a.stays===1?'':'s')]),
+          el('span',{},['Net to owner '+fmt(x.a.net)]),
+          ch===null?null:el('span',{class:ch>=0?'up':'down'},[(ch>=0?'\u25b2 ':'\u25bc ')+Math.abs(ch)+'% vs last month'])
+        ])
+      ]));
+    });
+    panel.appendChild(list);
+    panel.appendChild(el('div',{style:'font-size:12px;color:var(--muted);margin-top:8px'},['Income and nightly rate use bookings that check in this month (same as owner reports). Occupancy counts nights stayed within the month. Units under 40% occupancy are marked in amber.']));
+  }
+
+  // ================= (5) Supplies =================
+  var SUPPLY_TEMPLATE=[['Toilet paper',4,2],['Shampoo',2,1],['Body wash / soap',2,1],['Toothbrush & paste kits',4,2],['Coffee & sugar sachets',10,4],['Drinking water (gallon)',2,1],['Trash bags',10,4],['Dishwashing liquid',1,1],['Bath towels',4,2],['Bed sheet sets',2,1]];
+  var supplyProp='';
+  var supplyView='stock', logUnit='', logMonth='';
+  var STOCK_TEMPLATE=[['Toilet paper',40,12],['Shampoo',20,6],['Body wash / soap',20,6],['Toothbrush & paste kits',30,10],['Coffee & sugar sachets',100,30],['Drinking water (gallon)',10,4],['Trash bags',100,30],['Dishwashing liquid',6,2]];
+  function normName(n){ return String(n||'').trim().toLowerCase(); }
+  function stockItem(name){ var k=normName(name); return (stockroom||[]).filter(function(x){return normName(x.name)===k;})[0]; }
+  function logSupply(e){ e.id=uid(); e.at=e.at||new Date().toISOString(); supplyLog.push(e); if(supplyLog.length>1500) supplyLog=supplyLog.slice(-1500); }
+  // cleaner (or you) took items from the stockroom and placed them in a unit
+  function applySupplyMove(m){
+    (m.items||[]).forEach(function(it){
+      var q=Math.max(0,Math.round(Number(it.qty)||0)); if(!q||!it.name) return;
+      var st=stockItem(it.name); if(st) st.qty=Math.max(0,Number(st.qty||0)-q);
+      var list=supplies[m.propertyId]=supplies[m.propertyId]||[];
+      var u=list.filter(function(x){return normName(x.name)===normName(it.name);})[0];
+      if(u) u.qty=Number(u.qty||0)+q; else list.push({id:uid(),name:st?st.name:String(it.name).slice(0,60),qty:q,min:1});
+      logSupply({kind:'take',by:m.by||'You',name:st?st.name:String(it.name).slice(0,60),qty:q,propertyId:m.propertyId,at:m.at,note:m.note||''});
+    });
+  }
+  function renderSupplies(panel){
+    panel.appendChild(el('div',{class:'section-title'},['Supplies']));
+    if(!props.length){ panel.appendChild(el('div',{class:'empty'},['Add a property first.'])); return; }
+    var seg=el('div',{class:'segtabs'});
+    [['stock','Stockroom'],['units','Units'],['log','History']].forEach(function(v){ seg.appendChild(el('button',{type:'button',class:supplyView===v[0]?'on':'',onclick:function(){ supplyView=v[0]; render(); }},[v[1]])); });
+    panel.appendChild(seg);
+    if(supplyView==='stock'){ renderStockroom(panel); return; }
+    if(supplyView==='log'){ renderSupplyLog(panel); return; }
+    var low=[]; props.forEach(function(p){ (supplies[p.id]||[]).forEach(function(x){ if(Number(x.qty)<=Number(x.min||0)) low.push(propShort(p.id)+': '+x.name+' ('+x.qty+' left)'); }); });
+    if(low.length){ var lb=el('details',{class:'alerts',open:'open'},[el('summary',{},['Low stock ('+low.length+')'])]); low.forEach(function(t){ lb.appendChild(el('div',{class:'al'},[t])); });
+      lb.appendChild(el('div',{class:'al',onclick:function(){ shareText('Shopping list:\n'+low.map(function(t){return '\u2022 '+t;}).join('\n')); }},[el('b',{},['Share as shopping list \u203a'])]));
+      panel.appendChild(lb); }
+    if(!supplyProp || !props.some(function(p){return p.id===supplyProp;})) supplyProp=props[0].id;
+    var sel=el('select',{},props.map(function(p){ var n=(supplies[p.id]||[]).filter(function(x){return Number(x.qty)<=Number(x.min||0);}).length; return el('option',{value:p.id},[propShort(p.id)+(n?' \u2014 '+n+' low':'')]); }));
+    sel.value=supplyProp; sel.addEventListener('change',function(){ supplyProp=sel.value; render(); });
+    panel.appendChild(el('div',{class:'field',style:'max-width:420px;margin-bottom:12px'},[el('label',{},['Unit']),sel]));
+    var list=supplies[supplyProp]||[];
+    if(!list.length){
+      panel.appendChild(el('div',{class:'empty'},['No supplies listed for this unit yet.']));
+      panel.appendChild(el('button',{type:'button',onclick:function(){ supplies[supplyProp]=SUPPLY_TEMPLATE.map(function(t){return {id:uid(),name:t[0],qty:t[1],min:t[2]};}); save('supplies',supplies); render(); }},['Start with a standard list']));
+    }
+    var box=el('div',{class:'sup'});
+    list.forEach(function(x){
+      var isLow=Number(x.qty)<=Number(x.min||0);
+      var minI=el('input',{type:'number',min:'0',value:x.min||0,style:'width:64px',title:'Alert when at or below'}); minI.addEventListener('change',function(){ x.min=Number(minI.value||0); save('supplies',supplies); render(); });
+      box.appendChild(el('div',{class:'srow'+(isLow?' low':'')},[
+        el('div',{class:'nm'},[el('b',{},[x.name]),el('span',{},[isLow?'Low \u2014 restock':'Alert at '+(x.min||0)])]),
+        el('div',{class:'ctl'},[
+          el('button',{type:'button',class:'ghost',onclick:function(){ x.qty=Math.max(0,Number(x.qty||0)-1); save('supplies',supplies); render(); }},['\u2212']),
+          el('span',{class:'mono q'},[String(x.qty||0)]),
+          el('button',{type:'button',class:'ghost',onclick:function(){ x.qty=Number(x.qty||0)+1; save('supplies',supplies); render(); }},['+'])
+        ]),
+        el('details',{class:'jobs'},[el('summary',{},['\u22ef']),el('div',{style:'display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px'},['Alert at',minI,el('button',{type:'button',class:'small ghost',onclick:function(){ supplies[supplyProp]=list.filter(function(y){return y!==x;}); save('supplies',supplies); render(); }},['Remove'])])])
+      ]));
+    });
+    panel.appendChild(box);
+    var nI=el('input',{placeholder:'Add an item, e.g. Hand soap'}), qI=el('input',{type:'number',min:'0',placeholder:'Qty',style:'width:80px'});
+    panel.appendChild(el('div',{class:'adjform',style:'max-width:560px;margin-top:12px'},[nI,qI,el('button',{type:'button',onclick:function(){ if(!nI.value.trim()) return; (supplies[supplyProp]=supplies[supplyProp]||[]).push({id:uid(),name:nI.value.trim(),qty:Number(qI.value||0),min:1}); save('supplies',supplies); render(); }},['Add item'])]));
+    if(list.length) panel.appendChild(el('button',{type:'button',class:'ghost',style:'margin-top:12px',onclick:function(){
+      if(!confirm('Copy this item list (names and alert levels) to every unit that has no list yet?')) return;
+      props.forEach(function(p){ if(!(supplies[p.id]||[]).length) supplies[p.id]=list.map(function(x){return {id:uid(),name:x.name,qty:x.qty,min:x.min};}); });
+      save('supplies',supplies); render();
+    }},['Copy this list to units without one']));
+  }
+
+  function renderStockroom(panel){
+    var low=(stockroom||[]).filter(function(x){return Number(x.qty)<=Number(x.min||0);});
+    if(low.length){ var lb=el('details',{class:'alerts',open:'open'},[el('summary',{},['Stockroom low ('+low.length+')'])]);
+      low.forEach(function(x){ lb.appendChild(el('div',{class:'al'},[x.name+' \u2014 '+x.qty+' left'])); });
+      lb.appendChild(el('div',{class:'al',onclick:function(){ shareText('Stockroom shopping list:\n'+low.map(function(x){return '\u2022 '+x.name+' (only '+x.qty+' left)';}).join('\n')); }},[el('b',{},['Share as shopping list \u203a'])]));
+      panel.appendChild(lb); }
+    panel.appendChild(el('div',{class:'note',style:'margin-bottom:12px'},['Cleaners record what they take from the stockroom and which unit it goes to, from their phone link (Supplies tab). Each entry is taken out of the stockroom here and added to that unit.']));
+    if(!stockroom.length){
+      panel.appendChild(el('div',{class:'empty'},['No stockroom items yet.']));
+      panel.appendChild(el('button',{type:'button',onclick:function(){ stockroom=STOCK_TEMPLATE.map(function(t){return {id:uid(),name:t[0],qty:t[1],min:t[2]};}); save('stockroom',stockroom); render(); }},['Start with a standard list']));
+    }
+    var box=el('div',{class:'sup'});
+    stockroom.forEach(function(x){
+      var isLow=Number(x.qty)<=Number(x.min||0);
+      var rI=el('input',{type:'number',min:'1',placeholder:'Qty bought',style:'width:110px'});
+      var minI=el('input',{type:'number',min:'0',value:x.min||0,style:'width:64px'}); minI.addEventListener('change',function(){ x.min=Number(minI.value||0); save('stockroom',stockroom); render(); });
+      var cI=el('input',{type:'number',min:'0',value:x.qty,style:'width:80px'});
+      box.appendChild(el('div',{class:'srow'+(isLow?' low':''),style:'flex-wrap:wrap'},[
+        el('div',{class:'nm'},[el('b',{},[x.name]),el('span',{},[isLow?'Low \u2014 alert at '+(x.min||0):'Alert at '+(x.min||0)])]),
+        el('div',{class:'sq mono',style:'font-size:18px;font-weight:600;min-width:48px;text-align:right'},[String(x.qty)]),
+        el('details',{class:'jobs',style:'flex-basis:100%'},[el('summary',{style:'font-size:13px;color:var(--accent)'},['Restock / adjust']),
+          el('div',{style:'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12.5px'},[
+            rI, el('button',{type:'button',class:'small',onclick:function(){ var q=Math.round(Number(rI.value)||0); if(q<=0) return; x.qty=Number(x.qty||0)+q; logSupply({kind:'restock',by:'You',name:x.name,qty:q}); save('stockroom',stockroom); save('supplyLog',supplyLog); render(); }},['+ Add bought']),
+          ]),
+          el('div',{style:'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12.5px'},[
+            'Actual count', cI, el('button',{type:'button',class:'small ghost',onclick:function(){ var q=Math.max(0,Math.round(Number(cI.value)||0)); if(q===Number(x.qty)) return; logSupply({kind:'count',by:'You',name:x.name,qty:q-Number(x.qty||0)}); x.qty=q; save('stockroom',stockroom); save('supplyLog',supplyLog); render(); }},['Set count']),
+            'Alert at', minI,
+            el('button',{type:'button',class:'small ghost',onclick:function(){ if(!confirm('Remove '+x.name+' from the stockroom?')) return; stockroom=stockroom.filter(function(y){return y!==x;}); save('stockroom',stockroom); render(); }},['Remove'])
+          ])])
+      ]));
+    });
+    panel.appendChild(box);
+    var nI=el('input',{placeholder:'New stockroom item, e.g. Hand soap'}), qI=el('input',{type:'number',min:'0',placeholder:'Qty',style:'width:80px'});
+    panel.appendChild(el('div',{class:'adjform',style:'max-width:560px;margin-top:12px'},[nI,qI,el('button',{type:'button',onclick:function(){ var n=nI.value.trim(); if(!n) return; if(stockItem(n)){ alert(n+' is already in the stockroom.'); return; } stockroom.push({id:uid(),name:n,qty:Number(qI.value||0),min:2}); save('stockroom',stockroom); render(); }},['Add item'])]));
+    if(stockroom.length){
+      var uS=el('select',{},props.map(function(p){return el('option',{value:p.id},[propShort(p.id)]);}));
+      var iS=el('select',{},stockroom.map(function(x){return el('option',{value:x.name},[x.name+' ('+x.qty+')']);}));
+      var mq=el('input',{type:'number',min:'1',value:'1',style:'width:80px'});
+      panel.appendChild(el('details',{class:'paydetails',style:'margin-top:16px;max-width:560px'},[el('summary',{},['Record a move yourself (stockroom \u2192 unit)']),
+        el('div',{class:'adjform',style:'margin-top:10px'},[iS,mq,uS,el('button',{type:'button',onclick:function(){ var q=Math.round(Number(mq.value)||0); if(q<=0) return; applySupplyMove({by:'You',propertyId:uS.value,items:[{name:iS.value,qty:q}]}); save('stockroom',stockroom); save('supplies',supplies); save('supplyLog',supplyLog); render(); }},['Move'])])]));
+    }
+  }
+  function renderSupplyLog(panel){
+    if(!logMonth) logMonth=today().slice(0,7);
+    var mI=el('input',{type:'month',value:logMonth}); mI.addEventListener('change',function(){ logMonth=mI.value||today().slice(0,7); render(); });
+    var uS=el('select',{},[el('option',{value:''},['All units'])].concat(props.map(function(p){return el('option',{value:p.id},[propShort(p.id)]);}))); uS.value=logUnit; uS.addEventListener('change',function(){ logUnit=uS.value; render(); });
+    panel.appendChild(el('div',{style:'display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px'},[el('div',{class:'field',style:'flex:1;min-width:150px'},[el('label',{},['Month']),mI]),el('div',{class:'field',style:'flex:1;min-width:150px'},[el('label',{},['Unit']),uS])]));
+    var rows=(supplyLog||[]).filter(function(e){ return String(e.at||'').slice(0,7)===logMonth && (!logUnit || e.propertyId===logUnit); });
+    // per-unit totals of items placed this month
+    var takes=rows.filter(function(e){return e.kind==='take';});
+    if(takes.length){
+      var per={}; takes.forEach(function(e){ var k=e.propertyId; per[k]=per[k]||{}; per[k][e.name]=(per[k][e.name]||0)+Number(e.qty||0); });
+      var sum=el('div',{class:'card',style:'margin-bottom:12px'},[el('b',{},['Placed in units this month'])]);
+      Object.keys(per).forEach(function(pid){ sum.appendChild(el('div',{class:'prow',style:'display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line-soft);font-size:13.5px'},[el('span',{style:'font-weight:500'},[propShort(pid)]),el('span',{style:'text-align:right;color:var(--ink-soft)'},[Object.keys(per[pid]).map(function(n){return per[pid][n]+' '+n;}).join(' \u00b7 ')])])); });
+      sum.appendChild(el('button',{type:'button',class:'small ghost',style:'margin-top:8px',onclick:function(){ var lines=['Date,By,Item,Qty,Unit,Note']; takes.forEach(function(e){ lines.push([String(e.at).slice(0,10),e.by,e.name,e.qty,propShort(e.propertyId),e.note||''].map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',')); }); var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'})); a.download='supplies-'+logMonth+'.csv'; a.click(); }},['Download CSV']));
+      panel.appendChild(sum);
+    }
+    if(!rows.length){ panel.appendChild(el('div',{class:'empty'},['Nothing recorded for this month yet.'])); return; }
+    var list=el('div',{class:'card'});
+    rows.slice().reverse().slice(0,300).forEach(function(e){
+      var when=new Date(e.at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+      var txt = e.kind==='take' ? (e.by+' took '+e.qty+' '+e.name+' \u2192 '+propShort(e.propertyId)) : e.kind==='restock' ? ('Restocked +'+e.qty+' '+e.name) : ('Count corrected '+(e.qty>0?'+':'')+e.qty+' '+e.name);
+      list.appendChild(el('div',{style:'display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line-soft);font-size:13.5px'},[el('span',{},[txt,e.note?el('div',{style:'font-size:12px;color:var(--ink-soft)'},[e.note]):null]),el('span',{style:'color:var(--ink-soft);white-space:nowrap;font-size:12px'},[when])]));
+    });
+    list.firstChild && (list.firstChild.style.borderTop='none');
+    panel.appendChild(list);
+  }
+
+  // ================= Balai Haraya (farm stay) =================
+  function harayaProp(){ return props.find(function(p){return /haraya|balamban|erico/i.test(p.name+' '+(p.shortcut||''));}); }
+  function isHaraya(pid){ var h=harayaProp(); return !!h && h.id===pid; }
+  function harayaSplit(p){
+    var h=0;
+    (p.cleanJobs||[]).forEach(function(t){ if(isHaraya(t.propertyId)) h+=Number(t.pay||0); });
+    (p.supJobs||[]).forEach(function(t){ if(isHaraya(t.propertyId)) h+=Number(t.pay||0); });
+    (p.desJobs||[]).forEach(function(t){ if(isHaraya(t.propertyId)) h+=Number(t.pay||0); });
+    if(p.fixedPay && isHaraya(p.fixedProp)) h+=Number(p.fixedPay||0);
+    return {h:h, c:Math.max(0,Number(p.gross||0)-h)};
+  }
+  var harayaMonth='', harayaWeek='';
+  function renderHaraya(panel){
+    var hp=harayaProp();
+    panel.appendChild(el('div',{class:'section-title'},['Balai Haraya']));
+    if(!hp){ panel.appendChild(el('div',{class:'empty'},['No Balai Haraya property found. Add it in Properties (a name with “Haraya” or “Balamban”).'])); return; }
+    if(!harayaMonth) harayaMonth=thisMonth();
+    var cur=saturdayOnOrBefore(today()); if(!harayaWeek) harayaWeek=cur;
+    var mi=el('input',{type:'month',value:harayaMonth}); mi.addEventListener('change',function(){ harayaMonth=mi.value||thisMonth(); render(); });
+    panel.appendChild(el('div',{style:'display:flex;gap:10px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap'},[el('div',{class:'field'},[el('label',{},['Month']),mi]),el('div',{style:'font-size:12.5px;color:var(--ink-soft);padding-bottom:10px'},[hp.name])]));
+    var st=unitStats(hp.id,harayaMonth), r=computeOwnerReport(hp.id,harayaMonth);
+    panel.appendChild(el('div',{class:'hkpis'},[
+      el('div',{class:'k'},[el('span',{},['Income']),el('b',{},[peso0(st.revenue)])]),
+      el('div',{class:'k'},[el('span',{},['Stays \u00b7 occupancy']),el('b',{},[st.stays+' \u00b7 '+st.occ+'%'])]),
+      el('div',{class:'k'},[el('span',{},['Expenses incl. staff']),el('b',{},[peso0(r.totalExp)])]),
+      el('div',{class:'k'},[el('span',{},['Net to owner']),el('b',{},[peso0(r.netOwner)])])
+    ]));
+
+    // 1) upcoming guests
+    var t=today();
+    var up=bookings.filter(function(b){return b.propertyId===hp.id && b.checkOut>=t && b.checkIn<=addDays(t,60);}).sort(function(a,b){return a.checkIn.localeCompare(b.checkIn);});
+    var g=el('div',{class:'hsec'},[el('h3',{},['Guests \u2014 next 60 days'+(up.length?' ('+up.length+')':'')])]);
+    if(!up.length) g.appendChild(el('div',{style:'font-size:13px;color:var(--ink-soft)'},['No upcoming guests.']));
+    var supT={}; computeSupervisionTasks(t,61).forEach(function(x){ supT[x.id]=x; });
+    var clT={}; computeCleaningTasks(t,61).forEach(function(x){ clT[x.id]=x; });
+    up.forEach(function(b){
+      var n=daysBetween(b.checkIn,b.checkOut), sv=supT[b.id], cl=clT[b.id];
+      var who=[]; if(sv&&sv.personIndex!=null&&cleaners[sv.personIndex]) who.push('Supervise: '+cleaners[sv.personIndex]); if(cl&&cl.cleanerIndex!=null&&cleaners[cl.cleanerIndex]) who.push('Clean: '+cleaners[cl.cleanerIndex]);
+      var now=b.checkIn<=t && b.checkOut>t;
+      g.appendChild(el('div',{class:'hrow'},[
+        el('span',{},[el('b',{style:'font-weight:500'},[niceDay(b.checkIn)+' \u2192 '+niceDay(b.checkOut)+' \u00b7 '+n+' night'+(n>1?'s':'')]),now?el('span',{class:'hchip',style:'margin-left:6px'},['staying now']):null,isSameDayTurnover(b)?el('span',{class:'sdbadge',style:'margin-left:6px'},['\u26a1 same-day']):null,el('span',{class:'sub'},[(b.guest||'Guest')+(who.length?' \u00b7 '+who.join(' \u00b7 '):'')])]),
+        el('span',{class:'mono'},[b.amount?peso0(b.amount):''])
+      ]));
+    });
+    panel.appendChild(g);
+
+    // 2) Haraya payroll for a week
+    var pr=computePayroll(harayaWeek), wEnd=addDays(harayaWeek,6);
+    var pay=el('div',{class:'hsec'});
+    pay.appendChild(el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px'},[
+      el('h3',{style:'margin:0'},['Haraya staff pay']),
+      el('div',{style:'display:flex;gap:6px;align-items:center;font-size:12.5px'},[
+        el('button',{type:'button',class:'small ghost',onclick:function(){harayaWeek=addDays(harayaWeek,-7);render();}},['\u2039']),
+        el('span',{},[niceDay(harayaWeek)+' \u2013 '+niceDay(wEnd)]),
+        el('button',{type:'button',class:'small ghost',onclick:function(){harayaWeek=addDays(harayaWeek,7);render();}},['\u203a'])])
+    ]));
+    var hTot=0;
+    pr.forEach(function(p){
+      var cj=(p.cleanJobs||[]).filter(function(x){return isHaraya(x.propertyId);}), sj=(p.supJobs||[]).filter(function(x){return isHaraya(x.propertyId);}), dj=(p.desJobs||[]).filter(function(x){return isHaraya(x.propertyId);});
+      var fx=(p.fixedPay && isHaraya(p.fixedProp))?Number(p.fixedPay):0;
+      var sum=function(a){return a.reduce(function(s2,x){return s2+Number(x.pay||0);},0);};
+      var tot=sum(cj)+sum(sj)+sum(dj)+fx; if(!tot) return; hTot+=tot;
+      var bits=[]; if(cj.length) bits.push(cj.length+' cleaning'+(cj.length>1?'s':'')+' '+peso0(sum(cj))); if(sj.length) bits.push(sj.length+' supervision'+(sj.length>1?'s':'')+' '+peso0(sum(sj))); if(dj.length) bits.push('design '+peso0(sum(dj))); if(fx) bits.push('fixed weekly '+peso0(fx));
+      var rec=paidRecord(harayaWeek,p.name);
+      pay.appendChild(el('div',{class:'hrow'},[el('span',{},[el('b',{style:'font-weight:500'},[p.name]),rec?el('span',{class:'hchip',style:'margin-left:6px'},['paid']):null,el('span',{class:'sub'},[bits.join(' \u00b7 ')])]),el('span',{class:'mono'},[peso0(tot)])]));
+    });
+    if(!hTot) pay.appendChild(el('div',{style:'font-size:13px;color:var(--ink-soft)'},['No Haraya staff pay this week.']));
+    else pay.appendChild(el('div',{class:'hrow',style:'font-weight:600'},[el('span',{},['Total Balai Haraya']),el('span',{class:'mono'},[peso0(hTot)])]));
+    pay.appendChild(el('div',{style:'font-size:12px;color:var(--ink-soft);margin-top:6px'},['Mark people as paid in Cleaning \u2192 Pay (one payment per person covers Haraya and condo work).']));
+    pay.appendChild(el('button',{type:'button',class:'small ghost',style:'margin-top:8px',onclick:function(){ payrollWeekStart=harayaWeek; cleaningView='pay'; goTab('cleaning'); }},['Open payroll \u203a']));
+    panel.appendChild(pay);
+
+    // 3) owner report summary
+    var ow=el('div',{class:'hsec'},[el('h3',{},['Owner report \u2014 '+harayaMonth+(hp.ownerName?' \u00b7 '+hp.ownerName:'')])]);
+    function line(l,v,strong){ ow.appendChild(el('div',{class:'hrow',style:strong?'font-weight:600':''},[el('span',{},[l]),el('span',{class:'mono'},[(v<0?'\u2212':'')+peso0(Math.abs(v))])])); }
+    line('Booking income',r.gross);
+    if(r.mgmtFee) line('Management fee',-r.mgmtFee);
+    if(r.cleaningLaundry) line('Cleaning & laundry',-r.cleaningLaundry);
+    if(r.staffSupervision) line('Guest supervision (staff)',-r.staffSupervision);
+    if(r.staffFixed) line('Fixed weekly staff pay'+(r.staffFixedNames?' ('+r.staffFixedNames+')':''),-r.staffFixed);
+    var otherExp=r.totalExp-(r.cleaningLaundry||0)-(r.staffSupervision||0)-(r.staffFixed||0);
+    if(otherExp) line('Bills, repairs & supplies',-otherExp);
+    if(r.designOwner) line('Room design (owner share)',r.designOwner);
+    line('Net to owner',r.netOwner,true);
+    ow.appendChild(el('button',{type:'button',class:'small',style:'margin-top:10px',onclick:function(){ reportPropertyId=hp.id; reportMonth=harayaMonth; goTab('owner'); }},['Open Haraya owner report \u203a']));
+    panel.appendChild(ow);
+
+    // 4) expenses this month
+    var ex=expenses.filter(function(e){return e.propertyId===hp.id && monthKey(e.date)===harayaMonth;}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+    var es=el('div',{class:'hsec'},[el('h3',{},['Expenses \u2014 '+harayaMonth+(ex.length?' ('+ex.length+')':'')])]);
+    if(!ex.length) es.appendChild(el('div',{style:'font-size:13px;color:var(--ink-soft)'},['No expenses logged this month.']));
+    ex.slice(0,12).forEach(function(e){ es.appendChild(el('div',{class:'hrow'},[el('span',{},[e.item||e.category||'Expense',el('span',{class:'sub'},[niceDay(e.date)+(e.category?' \u00b7 '+e.category:'')+(e.note?' \u00b7 '+String(e.note).slice(0,60):'')])]),el('span',{class:'mono'},[peso0(e.amount)])])); });
+    es.appendChild(el('button',{type:'button',class:'small ghost',style:'margin-top:8px',onclick:function(){ expensePrefill={propertyId:hp.id,category:'',note:''}; goTab('expenses'); }},['+ Add Haraya expense']));
+    panel.appendChild(es);
+
+    // 5) supplies + problems
+    var low=(supplies[hp.id]||[]).filter(function(x){return Number(x.qty)<=Number(x.min||0);});
+    var opn=(issues||[]).filter(function(x){return x.propertyId===hp.id && x.type!=='photo' && x.status!=='resolved';});
+    var sp=el('div',{class:'hsec'},[el('h3',{},['Supplies & problems'])]);
+    sp.appendChild(el('div',{class:'hrow'},[el('span',{},[low.length?'Low: '+low.map(function(x){return x.name+' ('+x.qty+')';}).join(', '):'Supplies OK']),el('span',{},[el('button',{type:'button',class:'small ghost',onclick:function(){ supplyView='units'; supplyProp=hp.id; goTab('supplies'); }},['Supplies \u203a'])])]));
+    sp.appendChild(el('div',{class:'hrow'},[el('span',{},[opn.length?opn.length+' open problem'+(opn.length>1?'s':'')+': '+opn.map(function(x){return String(x.text||'').slice(0,40);}).join('; '):'No open problems']),el('span',{},[el('button',{type:'button',class:'small ghost',onclick:function(){ goTab('maintenance'); }},['Problems \u203a'])])]));
+    panel.appendChild(sp);
+  }
+
+  // ================= Push notifications to cleaners =================
+  function pushCfg(){ staffPay.push=staffPay.push||{}; return staffPay.push; }
+  function scriptPost(obj){
+    if(!calSync.proxyUrl||!calSync.proxyKey) return Promise.reject(new Error('Connect your Google script first (More \u2192 Calendars & blocking).'));
+    obj.key=calSync.proxyKey;
+    return fetch(calSync.proxyUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj),redirect:'follow'})
+      .then(function(r){return r.text();}).then(function(t){ var d; try{d=JSON.parse(t);}catch(e){throw new Error('Your Google script did not answer. Update it to version '+SCRIPT_VERSION+'.');} if(!d.version||d.version<6) throw new Error('Update your Google script to version '+SCRIPT_VERSION+' first (Calendars & blocking \u2192 copy the code \u2192 paste \u2192 Deploy \u2192 New version).'); if(!d.ok) throw new Error(d.error||'error'); return d; });
+  }
+  var pushTokens={}; // name -> [tokens]
+  function loadPushTokens(){
+    if(!fsReady||!fsDb||!staffPay.links) return Promise.resolve(pushTokens);
+    var names=Object.keys(staffPay.links).filter(function(n){return staffPay.links[n]&&staffPay.links[n].token;});
+    return Promise.all(names.map(function(n){
+      return fsDb.collection('cleanerPortal').doc(staffPay.links[n].token).collection('devices').get().then(function(qs){ pushTokens[n]=qs.docs.map(function(d){return (d.data()||{}).token;}).filter(Boolean); }).catch(function(){});
+    })).then(function(){ return pushTokens; });
+  }
+  function dropBadTokens(name,bad){
+    if(!bad||!bad.length||!staffPay.links[name]) return;
+    var col=fsDb.collection('cleanerPortal').doc(staffPay.links[name].token).collection('devices');
+    bad.forEach(function(tk){ col.doc(tk).delete().catch(function(){}); });
+    pushTokens[name]=(pushTokens[name]||[]).filter(function(x){return bad.indexOf(x)<0;});
+  }
+  function pushJobsFor(idx,days){
+    var t=today(), out=[];
+    computeCleaningTasks(t,days).filter(function(x){return x.cleanerIndex===idx;}).forEach(function(x){ out.push({key:'c|'+x.id+'|'+x.date+'|'+x.propertyId,kind:'clean',date:x.date,property:propShort(x.propertyId),sameDay:!!x.sameDay}); });
+    computeSupervisionTasks(t,days).filter(function(x){return x.personIndex===idx;}).forEach(function(x){ out.push({key:'s|'+x.id+'|'+x.date+'|'+x.propertyId,kind:'sup',date:x.date,property:propShort(x.propertyId),sameDay:false}); });
+    return out.sort(function(a,b){return a.date.localeCompare(b.date);});
+  }
+  function jobLine(j){ return (j.kind==='clean'?'Cleaning':'Guest arrival')+' \u00b7 '+j.property+' \u00b7 '+niceDay(j.date)+(j.sameDay?' \u26a1 same-day':''); }
+  if(window.__KAIA_TEST) window.__kaia={syncPush:function(){return syncPush();}, addBooking:function(b){ bookings.push(b); save('bookings',bookings); }, scriptCode:function(){return scriptCode();}};
+  var pushBusy=false;
+  function syncPush(){
+    var pc=pushCfg(); if(!pc.connected||pushBusy) return Promise.resolve();
+    pushBusy=true;
+    return loadPushTokens().then(function(){
+      var people=[], instant=[]; pushState.seen=pushState.seen||{};
+      cleaners.forEach(function(name,idx){
+        var l=(staffPay.links||{})[name]; if(!l||!l.token) return;
+        var jobs=pushJobsFor(idx,15), toks=pushTokens[name]||[];
+        people.push({name:name,tokens:toks,link:cleanerLink(name),jobs:jobs.filter(function(j){return j.date<=addDays(today(),3);}).map(function(j){return {kind:j.kind,date:j.date,property:j.property,sameDay:j.sameDay};})});
+        var keys=jobs.map(function(j){return j.key;}), seen=pushState.seen[name];
+        if(seen){ var fresh=jobs.filter(function(j){return !seen[j.key];}); if(fresh.length && toks.length) instant.push({name:name,tokens:toks,link:cleanerLink(name),title:fresh.length>1?fresh.length+' new jobs for you':(fresh[0].sameDay?'\u26a1 Same-day cleaning added':'New job for you'),body:fresh.slice(0,4).map(jobLine).join('\n'),urgent:fresh.some(function(j){return j.sameDay;})}); }
+        var ns={}; keys.forEach(function(k){ns[k]=1;}); pushState.seen[name]=ns;
+      });
+      save('pushState',pushState);
+      var jobs=[scriptPost({pushSchedule:{people:people,updatedAt:new Date().toISOString()}}).catch(function(e){ pc.lastError=e.message; })];
+      instant.forEach(function(m){ jobs.push(scriptPost({pushNow:m}).then(function(d){ dropBadTokens(m.name,d.bad); }).catch(function(e){ pc.lastError=e.message; })); });
+      return Promise.all(jobs);
+    }).then(function(){ pushBusy=false; },function(){ pushBusy=false; });
+  }
+  function renderPushBox(panel){
+    var pc=pushCfg();
+    var box=el('div',{class:'hsec',style:'max-width:640px;margin-top:16px'});
+    box.appendChild(el('div',{style:'font-weight:600;font-size:15px;margin-bottom:4px'},['\uD83D\uDD14 Phone notifications for cleaners']));
+    box.appendChild(el('div',{style:'font-size:13px;color:var(--ink-soft);margin-bottom:10px'},['Cleaners get a notification at 6 PM for tomorrow\u2019s jobs, and right away when a new booking or date change gives them a job.']));
+    var stat=el('div',{style:'font-size:13px;margin-bottom:10px;color:'+(pc.connected?'var(--accent)':'var(--amber)')},[pc.connected?'\u2713 Connected'+(pc.projectId?' ('+pc.projectId+')':'')+' \u2014 6 PM reminders are on':'Not set up yet \u2014 follow the 3 steps below (about 15 minutes, once).']);
+    box.appendChild(stat);
+    if(pc.lastError) box.appendChild(el('div',{style:'font-size:12.5px;color:var(--rust);margin-bottom:8px'},['Last problem: '+pc.lastError]));
+    var det=el('details',{class:'paydetails'},[el('summary',{},[pc.connected?'Setup steps':'Set it up (3 steps)'])]);
+    if(!pc.connected) det.setAttribute('open','open');
+    var vI=el('input',{placeholder:'Paste the Web Push key here (starts with B\u2026)',value:pc.vapid||''});
+    det.appendChild(el('div',{style:'font-size:13px;margin:10px 0 6px'},[el('b',{},['Step 1. ']),'Open console.firebase.google.com \u2192 your project \u2192 \u2699 Project settings \u2192 ',el('b',{},['Cloud Messaging']),' tab. Under ',el('b',{},['Web Push certificates']),' tap ',el('b',{},['Generate key pair']),', then copy the long key and paste it here.']));
+    det.appendChild(el('div',{class:'adjform'},[vI,el('button',{type:'button',onclick:function(ev){ var v=vI.value.trim(); if(!/^B[A-Za-z0-9_-]{60,}$/.test(v)){ alert('That doesn\u2019t look like the Web Push key. It is one long line starting with B.'); return; } pc.vapid=v; save('staffPay',staffPay); ev.currentTarget.textContent='\u2713 Saved'; }},['Save'])]));
+    var ta=el('textarea',{placeholder:'Paste the whole content of the downloaded .json file here',style:'width:100%;min-height:90px;font-family:monospace;font-size:12px'});
+    det.appendChild(el('div',{style:'font-size:13px;margin:14px 0 6px'},[el('b',{},['Step 2. ']),'Same Project settings page \u2192 ',el('b',{},['Service accounts']),' tab \u2192 ',el('b',{},['Generate new private key']),'. A .json file downloads. Open it, copy everything, paste below, tap Connect. It goes straight to your own Google script and is not saved in the dashboard. This is a secret key: don\u2019t send it to anyone, and delete the file after.']));
+    det.appendChild(ta);
+    var cb=el('button',{type:'button',style:'margin-top:8px'},['Connect']);
+    cb.addEventListener('click',function(){
+      var j; try{ j=JSON.parse(ta.value); }catch(e){ alert('Paste the whole .json file content (it starts with { and ends with }).'); return; }
+      if(!j.private_key||!j.client_email||!j.project_id){ alert('That file is missing the private key. Use Service accounts \u2192 Generate new private key.'); return; }
+      cb.disabled=true; cb.textContent='Connecting\u2026';
+      scriptPost({pushSetup:{sa:j}}).then(function(d){ ta.value=''; pc.connected=true; pc.projectId=d.projectId||j.project_id; pc.lastError=''; save('staffPay',staffPay); render(); publishCleanerPortals().catch(function(){}).then(function(){ return syncPush(); }); })
+        .catch(function(e){ cb.disabled=false; cb.textContent='Connect'; alert(e.message); });
+    });
+    det.appendChild(cb);
+    det.appendChild(el('div',{style:'font-size:13px;margin:14px 0 4px'},[el('b',{},['Step 3. ']),'Send each cleaner her link (list above). She opens it and taps ',el('b',{},['Turn on notifications']),'. ',el('b',{},['iPhone: ']),'she must first tap Share \u2192 ',el('b',{},['Add to Home Screen']),', open KAIA from the home screen, then turn on notifications. Android works straight from Chrome.']));
+    det.appendChild(el('div',{style:'font-size:12px;color:var(--ink-soft);margin-top:8px'},['Needs your Google script version '+SCRIPT_VERSION+' (Calendars & blocking \u2192 copy code \u2192 paste \u2192 Deploy \u2192 Manage deployments \u2192 New version).']));
+    box.appendChild(det);
+    if(pc.connected){
+      var list=el('div',{style:'margin-top:10px'});
+      cleaners.forEach(function(name){
+        var l=(staffPay.links||{})[name]; if(!l||!l.token) return;
+        var n=(pushTokens[name]||[]).length;
+        var tb=el('button',{type:'button',class:'small ghost',disabled:n?null:true},['Send test']);
+        tb.addEventListener('click',function(){ tb.textContent='Sending\u2026'; scriptPost({pushNow:{tokens:pushTokens[name],title:'Test from KAIA',body:'Hi '+name.split(' ')[0]+'! Notifications are working.',link:cleanerLink(name)}}).then(function(d){ dropBadTokens(name,d.bad); tb.textContent=d.sent?'\u2713 Sent':'Not delivered'; }).catch(function(e){ tb.textContent='Failed'; alert(e.message); }); });
+        list.appendChild(el('div',{class:'hrow'},[el('span',{},[el('b',{style:'font-weight:500'},[name]),el('span',{class:'sub'},[n?'\uD83D\uDD14 On ('+n+' phone'+(n>1?'s':'')+')':'Not turned on yet on her phone'])]),tb]));
+      });
+      box.appendChild(list);
+      if(!Object.keys(pushTokens).length) loadPushTokens().then(function(){ if(activeTab==='cleaning') render(); });
+    }
+    panel.appendChild(box);
+  }
+
+  // ================= (1)(6) Cleaner links, done marks and problem reports =================
+  function randToken(){ var a='abcdefghjkmnpqrstuvwxyz23456789', t=''; for(var i=0;i<14;i++) t+=a[Math.floor(Math.random()*a.length)]; return t; }
+  function cleanerLink(name){ var l=(staffPay.links||{})[name]; return l&&l.token ? location.href.replace(/[^\/]*$/,'')+'cleaner.html?t='+l.token : ''; }
+  function cleanerPayload(idx){
+    var name=cleaners[idx], t=today(), from=addDays(t,-7), to=addDays(t,21);
+    var jobs=[];
+    computeCleaningTasks(from,28).filter(function(x){return x.cleanerIndex===idx;}).forEach(function(x){ jobs.push({id:x.id,kind:'clean',date:x.date,property:propName(x.propertyId),pid:x.propertyId,guest:String(x.guest||'').split(' ')[0],pay:x.pay,done:x.done,sameDay:!!x.sameDay}); });
+    computeSupervisionTasks(from,28).filter(function(x){return x.personIndex===idx;}).forEach(function(x){ jobs.push({id:x.id,kind:'sup',date:x.date,property:propName(x.propertyId),pid:x.propertyId,guest:String(x.guest||'').split(' ')[0],pay:x.pay}); });
+    bookings.filter(function(b){return b.checkIn>=from && b.checkIn<to;}).map(buildDesignTask).filter(function(x){return x && x.personIndex===idx;}).forEach(function(x){ jobs.push({id:x.id,kind:'design',date:x.date,property:propName(x.propertyId),pid:x.propertyId,count:x.count,pay:x.pay}); });
+    jobs.sort(function(a,b){return a.date.localeCompare(b.date);});
+    var cur=saturdayOnOrBefore(t), weeks=[];
+    [cur,addDays(cur,-7)].forEach(function(w){
+      var p=computePayroll(w)[idx]; if(!p) return; var rec=paidRecord(w,name);
+      weeks.push({week:w,end:addDays(w,6),payday:addDays(w,7),cleanings:p.jobs,cleanPay:p.cleanPay,supervisions:p.supervisions,supPay:p.supPay,designs:p.designs,designPay:p.designPay,fixedPay:p.fixedPay,adj:(p.adj||[]).map(function(a){return {kind:a.kind,amount:a.amount,note:a.note||''};}),gross:p.gross,total:p.pay,paid:rec?{amount:rec.amount,at:rec.at}:null});
+    });
+    var unitIds={}; jobs.forEach(function(j){unitIds[j.pid]=1;}); props.forEach(function(p){ if(p.cleanerIndex===idx) unitIds[p.id]=1; });
+    var mine=Object.keys(unitIds);
+    var allUnits=mine.map(function(id){return {id:id,name:propName(id)};}).concat(props.filter(function(p){return !unitIds[p.id];}).map(function(p){return {id:p.id,name:propName(p.id)};}));
+    return {name:name, updatedAt:new Date().toISOString(), jobs:jobs, weeks:weeks, units:mine.map(function(id){return {id:id,name:propName(id)};}), allUnits:allUnits, stock:(stockroom||[]).map(function(x){return {name:x.name};}), vapidKey:(staffPay.push&&staffPay.push.connected&&staffPay.push.vapid)||''};
+  }
+  var cleanerPushTimer=null;
+  function publishCleanerPortals(only){
+    if(!fsReady||!fsDb||!staffPay.links) return Promise.resolve(0);
+    var jobs=[];
+    cleaners.forEach(function(name,idx){ var l=staffPay.links[name]; if(!l||!l.token) return; if(only!==undefined && only!==idx) return;
+      jobs.push(fsDb.collection('cleanerPortal').doc(l.token).set(cleanerPayload(idx))); });
+    return Promise.all(jobs).then(function(){ return jobs.length; });
+  }
+  function scheduleCleanerPush(){ if(!loaded) return; clearTimeout(cleanerPushTimer); cleanerPushTimer=setTimeout(function(){ publishCleanerPortals().catch(function(){}).then(function(){ return syncPush(); }); },5000); }
+  var lastReportImport=0;
+  function importCleanerReports(force){
+    if(!fsReady||!fsDb||!staffPay.links) return Promise.resolve(0);
+    if(!force && Date.now()-lastReportImport<60000) return Promise.resolve(0);
+    lastReportImport=Date.now();
+    var tokens=Object.keys(staffPay.links).map(function(n){return {name:n,token:staffPay.links[n].token};}).filter(function(x){return x.token;});
+    var changed=0;
+    return Promise.all(tokens.map(function(x){
+      return fsDb.collection('cleanerPortal').doc(x.token).collection('reports').where('imported','==',false).get().then(function(qs){
+        var ups=[];
+        qs.docs.forEach(function(d){
+          var r=d.data()||{};
+          if(r.kind==='done' && r.bookingId){ cleaningDone[r.bookingId]=true; changed++; if(r.hasPhoto){ issues.push({id:uid(),type:'photo',propertyId:r.propertyId||'',text:'Cleaning photo',by:x.name,at:r.at||new Date().toISOString(),status:'resolved',token:x.token,reportId:d.id,hasPhoto:true,bookingId:r.bookingId}); } }
+          else if(r.kind==='supply' && r.propertyId && Array.isArray(r.items)){ applySupplyMove({by:x.name, propertyId:r.propertyId, items:r.items, at:r.at, note:r.note||''}); changed++; }
+          else if(r.kind==='issue'){ issues.push({id:uid(),type:'issue',propertyId:r.propertyId||'',text:String(r.text||'').slice(0,600),by:x.name,at:r.at||new Date().toISOString(),status:'open',token:x.token,reportId:d.id,hasPhoto:!!r.hasPhoto}); changed++; }
+          ups.push(d.ref.update({imported:true}).catch(function(){}));
+        });
+        return Promise.all(ups);
+      }).catch(function(){});
+    })).then(function(){
+      if(changed){ issues=issues.slice(-200); return Promise.all([save('cleaningDone',cleaningDone),save('issues',issues),save('stockroom',stockroom),save('supplies',supplies),save('supplyLog',supplyLog)]).then(function(){ render(); return changed; }); }
+      return 0;
+    });
+  }
+  function loadReportPhoto(issue,imgEl){
+    if(!fsDb||!issue.token||!issue.reportId) return;
+    fsDb.collection('cleanerPortal').doc(issue.token).collection('reports').doc(issue.reportId).get().then(function(d){ var r=d.exists?d.data():null; if(r&&r.photo){ imgEl.src=r.photo; imgEl.style.display='block'; } }).catch(function(){});
+  }
+  function renderIssues(panel){
+    importCleanerReports();
+    var open=issues.filter(function(x){return x.type!=='photo' && x.status!=='resolved';}).slice().reverse();
+    var done=issues.filter(function(x){return x.type!=='photo' && x.status==='resolved';}).slice(-10).reverse();
+    panel.appendChild(el('div',{class:'section-title'},['Problems reported'+(open.length?' ('+open.length+')':'')]));
+    panel.appendChild(el('button',{type:'button',class:'small ghost',style:'margin-bottom:10px',onclick:function(ev){ var b=ev.currentTarget; b.textContent='Checking\u2026'; importCleanerReports(true).then(function(n){ b.textContent=n?('\u2713 '+n+' new'):'No new reports'; }); }},['Check for new reports']));
+    if(!open.length) panel.appendChild(el('div',{class:'empty',style:'margin-bottom:16px'},['No open problems. Cleaners can report one from their link.']));
+    function card(x,isOpen){
+      var img=el('img',{alt:'Photo',style:'display:none;max-width:100%;max-height:260px;border-radius:8px;margin-top:8px'});
+      if(x.hasPhoto) loadReportPhoto(x,img);
+      var c=el('div',{class:'paycard',style:isOpen?'':'opacity:.65'},[
+        el('div',{class:'top'},[el('div',{},[el('div',{class:'nm'},[propShort(x.propertyId)||'Unit']),el('div',{class:'bits'},[(x.by?x.by+' \u00b7 ':'')+new Date(x.at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})])]), isOpen?el('span',{class:'sdbadge',style:'background:var(--rust-l);color:var(--rust)'},['Open']):el('span',{class:'sdbadge'},['\u2713 Fixed'])]),
+        el('div',{style:'font-size:14px;margin-top:8px;white-space:pre-line'},[x.text||'']), img
+      ]);
+      if(isOpen) c.appendChild(el('div',{class:'payacts'},[
+        el('button',{type:'button',onclick:function(){ x.status='resolved'; x.resolvedAt=new Date().toISOString(); save('issues',issues).then(render); }},['Mark fixed']),
+        el('button',{type:'button',class:'ghost',onclick:function(){ activeTab='expenses'; expensePrefill={propertyId:x.propertyId,category:'Maintenance',note:String(x.text||'').slice(0,80)}; render(); }},['Add repair expense'])
+      ]));
+      return c;
+    }
+    open.forEach(function(x){ panel.appendChild(card(x,true)); });
+    if(done.length){ var d=el('details',{class:'paydetails'},[el('summary',{},['Recently fixed ('+done.length+')'])]); done.forEach(function(x){ d.appendChild(card(x,false)); }); panel.appendChild(d); }
+    panel.appendChild(el('div',{style:'height:18px'}));
+  }
+  var expensePrefill=null;
+  function renderCleanerLinks(panel){
+    var box=el('div',{style:'margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;max-width:720px'});
+    box.appendChild(el('div',{style:'font-weight:600;font-size:14px;margin-bottom:4px'},['Cleaner links']));
+    box.appendChild(el('div',{style:'font-size:12.5px;color:var(--muted);margin-bottom:10px;line-height:1.5'},['Each person gets their own private link (no password). On their phone they see their jobs for the next 3 weeks, their pay this week and last week, can mark a cleaning done (with a photo) and report a problem. Updates appear here automatically. Treat the link like a key: if it is shared by mistake, tap New link.']));
+    if(!fsReady){ box.appendChild(el('div',{style:'font-size:12.5px;color:var(--amber)'},['Sign in with sync turned on to create links.'])); panel.appendChild(box); return; }
+    cleaners.forEach(function(name,idx){
+      var l=(staffPay.links||{})[name], url=cleanerLink(name);
+      var row=el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line-soft)'});
+      row.appendChild(el('div',{},[el('b',{},[name]),el('div',{style:'font-size:12px;color:var(--muted)'},[url?'Link active':'No link yet'])]));
+      var acts=el('div',{style:'display:flex;gap:6px;flex-wrap:wrap'});
+      if(!url){
+        acts.appendChild(el('button',{type:'button',class:'small',onclick:function(){ staffPay.links=staffPay.links||{}; staffPay.links[name]={token:randToken(),at:new Date().toISOString()}; save('staffPay',staffPay); publishCleanerPortals(idx).then(function(){ render(); }).catch(function(e){ alert('Could not create the link: '+(e.message||e)+'\n\nCheck that your Firestore rules include the cleanerPortal section (see the setup note).'); }); }},['Create link']));
+      } else {
+        acts.appendChild(el('button',{type:'button',class:'small',onclick:function(){ publishCleanerPortals(idx).then(function(){ shareText('Hi '+name.split(' ')[0]+'! Here is your schedule and pay link: '+url); }); }},['Send link']));
+        acts.appendChild(el('a',{class:'small',href:url,target:'_blank',rel:'noopener',style:'font-size:12.5px;align-self:center'},['Open \u2197']));
+        acts.appendChild(el('button',{type:'button',class:'small ghost',onclick:function(){ if(!confirm('Make a new link for '+name+'? The old link stops working.')) return; var old=l.token; staffPay.links[name]={token:randToken(),at:new Date().toISOString()}; save('staffPay',staffPay); fsDb.collection('cleanerPortal').doc(old).set({revoked:true,name:'',jobs:[],weeks:[],units:[]}).catch(function(){}); publishCleanerPortals(idx).then(render); }},['New link']));
+      }
+      row.appendChild(acts); box.appendChild(row);
+    });
+    panel.appendChild(box);
+  }
+
+  // ================= (4) Publish all owners at once =================
+  function ownerScope(name){ var mine=props.filter(function(p){return (p.ownerName||'').trim()===name;}); return mine.length>1 ? 'OWNER::'+name : (mine[0]?mine[0].id:null); }
+  function ownerMonthPayload(name,scope,mk){
+    var r=computeOwnerReport(scope,mk), res=[];
+    reportScopeProps(scope).forEach(function(p){
+      bookings.filter(function(b){return b.propertyId===p.id && monthKey(b.checkIn)===mk;}).sort(function(a,b){return a.checkIn.localeCompare(b.checkIn);})
+        .forEach(function(b){ var pi=payInfo(b); res.push({property:propShort(p.id),guest:b.guest,checkIn:b.checkIn,checkOut:b.checkOut,nights:daysBetween(b.checkIn,b.checkOut),pax:b.pax||'',channel:b.channel||'',amount:pi.total,paid:pi.paid,due:pi.due}); });
+    });
+    var label = scope.indexOf('OWNER::')===0 ? name+' (all properties)' : propName(scope);
+    return {ownerName:name,label:label,month:mk,report:r,reservations:res,publishedAt:new Date().toISOString()};
+  }
+  function renderAllOwnersBox(panel, mk){
+    var names=Object.keys(ownerAccounts||{}).filter(function(n){ var a=ownerAccounts[n]; return a && a.username && a.pin && ownerScope(n); }).sort();
+    var box=el('div',{style:'background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px;max-width:720px'});
+    box.appendChild(el('div',{style:'font-weight:600;font-size:14px'},['All owners \u2014 '+new Date(mk+'-01T00:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})]));
+    if(!names.length){ box.appendChild(el('div',{style:'font-size:12.5px;color:var(--muted);margin-top:4px'},['Set a username and PIN for an owner below first. Then you can publish everyone at once here.'])); panel.appendChild(box); return; }
+    var status=el('div',{style:'font-size:12.5px;color:var(--muted);margin-top:8px'});
+    box.appendChild(el('div',{style:'font-size:12.5px;color:var(--muted);margin:4px 0 10px'},[names.length+' owner'+(names.length>1?'s':'')+' with portal logins: '+names.join(', ')]));
+    box.appendChild(el('button',{type:'button',onclick:function(){
+      if(!fsReady||!fsDb){ status.textContent='Sync must be connected on this device to publish.'; return; }
+      if(!confirm('Publish the '+mk+' report to all '+names.length+' owners now?')) return;
+      status.textContent='Publishing\u2026';
+      var batch=fsDb.batch();
+      names.forEach(function(n){ var a=ownerAccounts[n], token=ownerPortalToken(a.username,a.pin), sc=ownerScope(n);
+        var parent=fsDb.collection('ownerPortal').doc(token);
+        batch.set(parent,{ownerName:n,username:a.username,latestMonth:mk,updatedAt:new Date().toISOString()},{merge:true});
+        batch.set(parent.collection('months').doc(mk),ownerMonthPayload(n,sc,mk),{merge:true}); });
+      batch.commit().then(function(){ status.textContent='\u2713 Published for '+names.length+' owners. Use the buttons below to send each one their link.'; })
+        .catch(function(e){ status.textContent='Could not publish: '+(e.message||e); });
+    }},['Publish this month for all owners']));
+    box.appendChild(status);
+    names.forEach(function(n){
+      var a=ownerAccounts[n], url=location.href.replace(/[^\/]*$/,'')+'owner-portal.html?u='+encodeURIComponent(a.username)+'&p='+encodeURIComponent(a.pin);
+      var r=computeOwnerReport(ownerScope(n),mk);
+      var msg='Hi '+n.split(' ')[0]+', your owner report for '+new Date(mk+'-01T00:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})+' is ready. Net payout: '+fmt(r.netOwner)+'.\n\nView it here: '+url+'\n\nKAIA Property Management';
+      box.appendChild(el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line-soft);font-size:13px'},[
+        el('div',{},[el('b',{},[n]),el('span',{style:'color:var(--muted)'},[' \u00b7 net '+fmt(r.netOwner)])]),
+        el('div',{style:'display:flex;gap:6px'},[
+          a.email?el('a',{class:'small',style:'font-size:12.5px',href:'mailto:'+encodeURIComponent(a.email)+'?subject='+encodeURIComponent('Owner report \u2014 '+mk)+'&body='+encodeURIComponent(msg)},['Email']):null,
+          el('button',{type:'button',class:'small ghost',onclick:function(){ shareText(msg); }},['Send'])
+        ])
+      ]));
+    });
+    panel.appendChild(box);
+  }
+
+  // ================= Pay: quick weekly summary, phone-first =================
+  function peso0(n){ return '\u20B1'+Math.round(Number(n)||0).toLocaleString('en-US'); }
+  function niceDay(d){ return new Date(d+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}); }
+  function paidRecord(week,name){ var w=(staffPay.paid||{})[week]||{}; var k=Object.keys(w).find(function(x){return staffKey(x)===staffKey(name);}); return k?w[k]:null; }
+  function setPaid(week,name,amount,on){
+    staffPay.paid=staffPay.paid||{}; var w=staffPay.paid[week]=staffPay.paid[week]||{};
+    Object.keys(w).forEach(function(x){ if(staffKey(x)===staffKey(name)) delete w[x]; });
+    if(on) w[name]={amount:amount, at:new Date().toISOString()};
+    if(!Object.keys(w).length) delete staffPay.paid[week];
+    save('staffPay',staffPay);
+  }
+  var ADJ_LABEL={advance:'Cash advance (vale)',deduction:'Deduction',bonus:'Bonus / extra'};
+  function adjustmentsFor(week,name){ return (((staffPay.adj||{})[week])||[]).filter(function(a){return staffKey(a.name)===staffKey(name);}); }
+  function addAdjustment(week,name,kind,amount,note){
+    staffPay.adj=staffPay.adj||{}; (staffPay.adj[week]=staffPay.adj[week]||[]).push({id:uid(),name:name,kind:kind,amount:Math.abs(Number(amount)||0),note:note||'',at:new Date().toISOString()});
+    save('staffPay',staffPay);
+  }
+  function removeAdjustment(week,id){
+    if(!staffPay.adj||!staffPay.adj[week]) return;
+    staffPay.adj[week]=staffPay.adj[week].filter(function(a){return a.id!==id;});
+    if(!staffPay.adj[week].length) delete staffPay.adj[week];
+    save('staffPay',staffPay);
+  }
+  function payBreakdownBits(p){
+    var b=[];
+    if(p.jobs) b.push(p.jobs+' cleaning'+(p.jobs>1?'s':'')+' '+peso0(p.cleanPay));
+    if(p.supervisions) b.push(p.supervisions+' supervision'+(p.supervisions>1?'s':'')+' '+peso0(p.supPay));
+    if(p.designs) b.push(p.designs+' design'+(p.designs>1?'s':'')+' '+peso0(p.designPay));
+    if(p.fixedPay) b.push('fixed weekly '+peso0(p.fixedPay));
+    (p.adj||[]).forEach(function(a){ b.push((a.kind==='bonus'?'+ ':'\u2212 ')+(a.kind==='advance'?'vale':a.kind)+' '+peso0(a.amount)); });
+    return b;
+  }
+  function payShareText(week, list, one){
+    var end=addDays(week,6), pd=addDays(week,7);
+    var lines=['Payroll '+niceDay(week)+' \u2013 '+niceDay(end), 'Payday '+niceDay(pd), ''];
+    list.forEach(function(p){
+      lines.push(p.name+' \u2014 '+peso0(p.pay)+((p.adj||[]).length?' (earned '+peso0(p.gross)+')':''));
+      payBreakdownBits(p).forEach(function(x){ lines.push('  \u2022 '+x); });
+      if(one){
+        var jobs=p.cleanJobs.map(function(t){return {d:t.date,t:'Cleaning \u00b7 '+t.property,pay:t.pay};})
+          .concat(p.supJobs.map(function(t){return {d:t.date,t:'Supervision \u00b7 '+t.property,pay:t.pay};}))
+          .concat(p.desJobs.map(function(t){return {d:t.date,t:'Room design'+(t.count>1?' \u00d7'+t.count:'')+' \u00b7 '+t.property,pay:t.pay};}))
+          .sort(function(a,b){return a.d.localeCompare(b.d);});
+        if(jobs.length){ lines.push(''); jobs.forEach(function(j){ lines.push(niceDay(j.d)+' \u2013 '+j.t+' \u2013 '+peso0(j.pay)); }); }
+      }
+      lines.push('');
+    });
+    if(!one) lines.push('Total: '+peso0(list.reduce(function(s2,p){return s2+p.pay;},0)));
+    return lines.join('\n').trim();
+  }
+  function shareText(txt){
+    if(navigator.share){ navigator.share({text:txt}).catch(function(){}); return; }
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){ alert('Copied \u2014 paste it in Messenger, Viber or SMS.'); })
+      .catch(function(){ window.prompt('Copy this:',txt); });
+  }
+  function renderPayView(panel){
+    var week=payrollWeekStart, end=addDays(week,6), payday=addDays(week,7);
+    var cur=saturdayOnOrBefore(today());
+    var pr=computePayroll(week), payList=pr.filter(function(p){return p.gross>0 || (p.adj||[]).length;});
+    var total=payList.reduce(function(s2,p){return s2+p.pay;},0);
+    var paidTotal=payList.reduce(function(s2,p){ var r=paidRecord(week,p.name); return s2+(r?Number(r.amount)||0:0); },0);
+    var notDone=0; payList.forEach(function(p){ p.cleanJobs.forEach(function(t){ if(!t.done && t.date<=today()) notDone++; }); });
+
+    // week switcher
+    var wk=el('div',{class:'paywk'},[
+      el('button',{type:'button',class:'ghost',title:'Previous week',onclick:function(){payrollWeekStart=addDays(week,-7);render();}},['\u2039']),
+      el('div',{class:'mid'},[el('b',{},[niceDay(week)+' \u2013 '+niceDay(end)]),el('span',{},[(week===cur?'This week \u00b7 ':week===addDays(cur,-7)?'Last week \u00b7 ':'')+'Payday '+niceDay(payday)])]),
+      el('button',{type:'button',class:'ghost',title:'Next week',onclick:function(){payrollWeekStart=addDays(week,7);render();}},['\u203a'])
+    ]);
+    panel.appendChild(wk);
+    if(week!==cur) panel.appendChild(el('div',{style:'text-align:center;margin:-6px 0 10px'},[el('button',{type:'button',class:'small ghost',onclick:function(){payrollWeekStart=cur;render();}},['Back to this week'])]));
+
+    // summary card
+    var sum=el('div',{class:'paysum'});
+    sum.appendChild(el('div',{class:'l'},['Total to pay']));
+    sum.appendChild(el('div',{class:'v'},[peso0(total)]));
+    var cnt={c:0,s:0,d:0}; payList.forEach(function(p){cnt.c+=p.jobs;cnt.s+=p.supervisions;cnt.d+=p.designs;});
+    sum.appendChild(el('div',{class:'s'},[payList.length+' staff \u00b7 '+cnt.c+' cleaning'+(cnt.c===1?'':'s')+(cnt.s?' \u00b7 '+cnt.s+' supervision'+(cnt.s>1?'s':''):'')+(cnt.d?' \u00b7 '+cnt.d+' design'+(cnt.d>1?'s':''):'')]));
+    var advTot=0; payList.forEach(function(p){ (p.adj||[]).forEach(function(a){ advTot+=(a.kind==='bonus'?-1:1)*Number(a.amount||0); }); });
+    var hp0=harayaProp();
+    if(hp0){ var hT=0,cT=0; payList.forEach(function(p){ var sp=harayaSplit(p); hT+=sp.h; cT+=sp.c; }); if(hT) sum.appendChild(el('div',{class:'s splitline'},[el('span',{class:'hchip'},['Balai Haraya '+peso0(hT)]),' ',el('span',{class:'cchip'},['Condo units '+peso0(cT)])])); }
+    if(advTot) sum.appendChild(el('div',{class:'s'},['After '+(advTot>0?'advances/deductions of '+peso0(advTot):'bonuses of '+peso0(-advTot))+' (earned '+peso0(total+advTot)+')']));
+    if(total>0){
+      var pct=Math.min(100,Math.round(paidTotal/total*100));
+      sum.appendChild(el('div',{class:'bar'},[el('i',{style:'width:'+pct+'%'})]));
+      sum.appendChild(el('div',{class:'s'},[paidTotal>=total?'\u2713 Everyone is paid':'Paid '+peso0(paidTotal)+' \u00b7 left to pay '+peso0(Math.max(0,total-paidTotal))]));
+    }
+    if(notDone) sum.appendChild(el('div',{class:'warnline',onclick:function(){cleaningView='schedule';render();}},['\u26a0 '+notDone+' cleaning'+(notDone>1?'s':'')+' not marked done \u2014 check before paying \u203a']));
+    var acts=el('div',{class:'payacts'},[
+      el('button',{type:'button',onclick:function(){ shareText(payShareText(week,payList,false)); }},['Share summary']),
+      el('button',{type:'button',class:'ghost',onclick:function(){
+        var rows=[['Staff','Cleanings','Cleaning pay','Supervisions','Supervision pay','Designs','Design pay','Fixed weekly','Total','Paid']];
+        payList.forEach(function(p){ var r=paidRecord(week,p.name); rows.push([p.name,p.jobs,p.cleanPay,p.supervisions,p.supPay,p.designs,p.designPay,p.fixedPay,p.pay,r?'yes':'']); });
+        rows.push(['Total','','','','','','','',total,'']); rows.push(['Pay period',week+' to '+end,'Payday '+payday]);
+        var csv=rows.map(function(r){return r.map(function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}).join('\n');
+        triggerDownload(new Blob([csv],{type:'text/csv'}),'payroll-'+week+'.csv');
+      }},['CSV'])
+    ]);
+    sum.appendChild(acts);
+    panel.appendChild(sum);
+
+    // one card per person
+    if(!payList.length) panel.appendChild(el('div',{class:'empty'},['No pay for this week yet.']));
+    payList.forEach(function(p){
+      var rec=paidRecord(week,p.name), changed=rec && Number(rec.amount)!==p.pay;
+      var card=el('div',{class:'paycard'+(rec&&!changed?' paid':'')});
+      card.appendChild(el('div',{class:'top'},[
+        el('div',{},[el('div',{class:'nm'},[p.name]),el('div',{class:'bits'},[payBreakdownBits(p).join(' \u00b7 ')]),(function(){ var sp=harayaSplit(p); if(!sp.h) return null; return el('div',{class:'bits',style:'margin-top:4px'},[el('span',{class:'hchip'},[sp.c?'Haraya '+peso0(sp.h):'All Balai Haraya']),sp.c?el('span',{class:'cchip',style:'margin-left:4px'},['Condos '+peso0(sp.c)]):null]); })()]),
+        el('div',{class:'amt'},[peso0(p.pay)])
+      ]));
+      if(changed) card.appendChild(el('div',{class:'warnline'},['Marked paid '+peso0(rec.amount)+', but the total is now '+peso0(p.pay)+' (difference '+peso0(p.pay-rec.amount)+').']));
+      var nd=p.cleanJobs.filter(function(t){return !t.done && t.date<=today();}).length;
+      var jobs=el('details',{class:'jobs'},[el('summary',{},['See jobs'+(nd?' \u00b7 '+nd+' not done':'')])]);
+      var items=p.cleanJobs.map(function(t){return {d:t.date,k:'Cleaning'+(t.sameDay?' \u26a1 same-day':''),prop:t.property,g:t.guest,pay:t.pay,done:t.done,clean:true};})
+        .concat(p.supJobs.map(function(t){return {d:t.date,k:'Guest supervision',prop:t.property,g:t.guest,pay:t.pay};}))
+        .concat(p.desJobs.map(function(t){return {d:t.date,k:'Room design'+(t.count>1?' \u00d7'+t.count:''),prop:t.property,g:t.guest,pay:t.pay};}))
+        .sort(function(a,b){return a.d.localeCompare(b.d);});
+      items.forEach(function(j){
+        jobs.appendChild(el('div',{class:'job'},[
+          el('div',{},[el('b',{},[niceDay(j.d)+' \u00b7 '+j.prop]),el('span',{},[j.k+(j.g?' \u00b7 '+j.g:'')+(j.clean?(j.done?' \u00b7 \u2713 done':(j.d<=today()?' \u00b7 not marked done':'')):'')])]),
+          el('div',{class:'mono'},[peso0(j.pay)])
+        ]));
+      });
+      if(p.fixedPay) jobs.appendChild(el('div',{class:'job'},[el('div',{},[el('b',{},['Fixed weekly pay']),el('span',{},[p.fixedProp?propShort(p.fixedProp):''])]),el('div',{class:'mono'},[peso0(p.fixedPay)])]));
+      card.appendChild(jobs);
+      // advances / deductions / bonuses
+      var adjBox=el('div',{class:'adjbox'});
+      (p.adj||[]).forEach(function(a){
+        adjBox.appendChild(el('div',{class:'job'},[
+          el('div',{},[el('b',{},[ADJ_LABEL[a.kind]||a.kind]),el('span',{},[(a.note||'')+(a.at?' \u00b7 '+new Date(a.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'')])]),
+          el('div',{style:'display:flex;gap:8px;align-items:center'},[el('span',{class:'mono',style:'color:'+(a.kind==='bonus'?'var(--green)':'var(--rust)')},[(a.kind==='bonus'?'+':'\u2212')+peso0(a.amount)]),
+            el('button',{type:'button',class:'small ghost',title:'Remove',onclick:function(){ if(confirm('Remove this '+(ADJ_LABEL[a.kind]||'entry').toLowerCase()+'?')){ removeAdjustment(week,a.id); render(); } }},['\u2715'])])
+        ]));
+      });
+      if((p.adj||[]).length) adjBox.appendChild(el('div',{class:'job',style:'font-weight:600'},[el('div',{},['Earned '+peso0(p.gross)+' \u2192 hand over']),el('div',{class:'mono'},[peso0(p.pay)])]));
+      var addAdj=el('details',{class:'jobs'},[el('summary',{},['+ Cash advance, deduction or bonus'])]);
+      var kSel=el('select',{},[el('option',{value:'advance'},['Cash advance (vale)']),el('option',{value:'deduction'},['Deduction']),el('option',{value:'bonus'},['Bonus / extra'])]);
+      var aAmt=el('input',{type:'number',min:'0',step:'1',placeholder:'Amount \u20B1',inputmode:'numeric'});
+      var aNote=el('input',{placeholder:'Note (optional), e.g. advance on Dec 22'});
+      addAdj.appendChild(el('div',{class:'adjform'},[kSel,aAmt,aNote,el('button',{type:'button',onclick:function(){
+        if(!(Number(aAmt.value)>0)){ aAmt.focus(); return; }
+        addAdjustment(week,p.name,kSel.value,aAmt.value,aNote.value.trim()); render();
+      }},['Add'])]));
+      adjBox.appendChild(addAdj);
+      card.appendChild(adjBox);
+      card.appendChild(el('div',{class:'payacts'},[
+        el('button',{type:'button',class:rec&&!changed?'ghost':'',title:rec&&!changed?'Tap to undo':'',onclick:function(){ if(rec&&!changed&&!confirm('Mark '+p.name+' as NOT paid for this week?')) return; setPaid(week,p.name,p.pay,!(rec&&!changed)); render(); }},[rec&&!changed?'\u2713 Paid '+new Date(rec.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):(changed?'Mark new total as paid':'Mark as paid')]),
+        el('button',{type:'button',class:'ghost',onclick:function(){ shareText(payShareText(week,[p],true)); }},['Send to '+p.name.split(' ')[0]])
+      ]));
+      panel.appendChild(card);
+    });
+
+    var idle=pr.filter(function(p){return payList.indexOf(p)<0;});
+    if(idle.length){
+      var ia=el('details',{class:'paydetails'},[el('summary',{},['+ Cash advance for someone with no jobs this week'])]);
+      var nSel=el('select',{},idle.map(function(p){return el('option',{value:p.name},[p.name]);}));
+      var iAmt=el('input',{type:'number',min:'0',step:'1',placeholder:'Amount \u20B1'}), iNote=el('input',{placeholder:'Note (optional)'});
+      ia.appendChild(el('div',{class:'adjform'},[nSel,iAmt,iNote,el('button',{type:'button',onclick:function(){ if(Number(iAmt.value)>0){ addAdjustment(week,nSel.value,'advance',iAmt.value,iNote.value.trim()); render(); } }},['Add advance'])]));
+      panel.appendChild(ia);
+    }
+    // month so far
+    var mk=week.slice(0,7)>=end.slice(0,7)?week.slice(0,7):end.slice(0,7);
+    var weeks=computeMonthlyPayrollBreakdown(payrollBreakdownMonth=mk);
+    if(weeks.length){
+      var mtot=weeks.reduce(function(s2,w){return s2+w.total;},0);
+      var mc=el('div',{class:'paymonth'},[el('div',{class:'h'},[new Date(mk+'-01T00:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})+' \u00b7 '+weeks.length+' pay weeks'+' \u00b7 '+peso0(mtot)])]);
+      cleaners.forEach(function(nm,idx){
+        var v=weeks.reduce(function(s2,w){return s2+(w.perCleaner[idx]?w.perCleaner[idx].pay:0);},0);
+        if(v>0) mc.appendChild(el('div',{class:'row2'},[el('span',{},[nm]),el('span',{class:'mono'},[peso0(v)])]));
+      });
+      panel.appendChild(mc);
+    }
+
+    var det=el('details',{class:'paydetails'},[el('summary',{},['Full payroll tables, monthly breakdown & history'])]);
+    var inner=el('div',{}); renderPayrollDetails(inner); det.appendChild(inner);
+    panel.appendChild(det);
+  }
+  var cleaningView='pay';
   function renderCleaningSchedule(panel){
-    panel.appendChild(el('div',{class:'section-title'},['Cleaning schedule']));
+    var seg=el('div',{class:'segtabs'});
+    [['pay','Pay'],['schedule','Schedule'],['staff','Staff']].forEach(function(v){
+      seg.appendChild(el('button',{type:'button',class:cleaningView===v[0]?'on':'',onclick:function(){ cleaningView=v[0]; render(); }},[v[1]]));
+    });
+    panel.appendChild(seg);
+    if(cleaningView==='pay'){ renderPayView(panel); return; }
+    renderCleaningScheduleCore(panel, cleaningView);
+  }
+  function renderCleaningScheduleCore(panel, view){
+    panel.appendChild(el('div',{class:'section-title'},[view==='staff'?'Staff & pay rates':'Cleaning schedule']));
 
     var nameRow=el('div',{class:'row',style:'display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px'});
     cleaners.forEach(function(name,idx){
@@ -3180,7 +4018,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     }},['+ Add staff']));
     var staffDet=el('details',{class:'staffbox'},[el('summary',{},['Staff & pay rates \u00b7 '+cleaners.map(function(n,i){var r=personalRateFor(i),f=fixedFor(i);return n+(r!==null?' \u20B1'+r:'')+(f?' (\u20B1'+f.amount+'/wk)':'');}).join(' \u00b7 ')])]);
     staffDet.appendChild(nameRow);
-    panel.appendChild(staffDet);
+    if(view==='staff'){ staffDet.open=true; staffDet.classList.add('open-flat'); panel.appendChild(staffDet); renderCleanerLinks(panel); renderPushBox(panel); panel.appendChild(renderPayrollEmailBox()); return; }
     panel.appendChild(el('div',{style:'font-size:12px;color:var(--muted);margin:-8px 0 16px'},['A person\u2019s own rate is used for every cleaning they do; leave it blank to use each property\u2019s turnover rate. Fixed pay per week is added to their payroll every week (e.g. Marmar \u20B11,250 for Balai Haraya). You can still change the pay on any single job below.']));
 
     if(props.length===0||bookings.length===0){
@@ -3255,7 +4093,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
         el('td',{},[doneCheck]),
         el('td',{class:'mono'},[t.date]),
         el('td',{},[weekdayShort(t.date)]),
-        el('td',{},[t.property]),
+        el('td',{},[t.property, t.sameDay?el('span',{class:'sdbadge'},['\u26a1 same-day']):null]),
         el('td',{},[t.guest||'\u2014']),
         el('td',{},[payInp]),
         el('td',{},[feeInp]),
@@ -3297,8 +4135,10 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       }
     }
 
-    panel.appendChild(el('div',{style:'margin-top:28px;padding-top:16px;border-top:1px solid var(--line)'},[
-      el('div',{class:'section-title'},['Cleaner payroll'])
+  }
+  function renderPayrollDetails(panel){
+    panel.appendChild(el('div',{style:'margin-top:8px'},[
+      el('div',{class:'section-title'},['Cleaner payroll table'])
     ]));
 
     var periodEnd=addDays(payrollWeekStart,6);
@@ -3360,7 +4200,6 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       var blob=new Blob([csv],{type:'text/csv'});
       triggerDownload(blob,'cleaner-payroll-'+payrollWeekStart+'.csv');
     }},['Download payroll CSV']));
-    panel.appendChild(renderPayrollEmailBox());
 
     panel.appendChild(el('div',{style:'margin-top:28px;padding-top:16px;border-top:1px solid var(--line)'},[
       el('div',{class:'section-title'},['Monthly cleaning fees paid \u2014 by week'])
@@ -3514,6 +4353,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
   }
 
   function renderMaintenance(panel){
+    renderIssues(panel);
     panel.appendChild(el('div',{class:'section-title'},['Maintenance reminders']));
     panel.appendChild(el('div',{style:'font-size:12px;color:var(--muted);margin-bottom:4px'},['Log a \u201cCleaning\u201d category expense (Aircon cleaning / Grease trap) from the Expenses tab whenever a service is done \u2014 these reminders track from that date.']));
     renderMaintenanceRow(panel,'Aircon cleaning','Aircon cleaning','aircon');
@@ -3579,7 +4419,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
             dismissedConflicts=data.dismissedConflicts||{}; maintenanceIntervals=data.maintenanceIntervals||{aircon:4,grease:1,rpt:12,utilities:1};
             if(data.pricing) pricing=normalizePricing(data.pricing);
             if(data.calSync) calSync=normalizeCalSync(data.calSync);
-            if(data.staffPay) staffPay=data.staffPay; if(data.supervisionOverrides) supervisionOverrides=data.supervisionOverrides; if(data.designs) designs=data.designs; save('designs',designs);
+            if(data.staffPay) staffPay=data.staffPay; if(data.supervisionOverrides) supervisionOverrides=data.supervisionOverrides; if(data.designs) designs=data.designs; save('designs',designs); if(data.supplies){ supplies=data.supplies; save('supplies',supplies); } if(data.stockroom){ stockroom=data.stockroom; save('stockroom',stockroom); } if(data.supplyLog){ supplyLog=data.supplyLog; save('supplyLog',supplyLog); } if(data.issues){ issues=data.issues; save('issues',issues); }
             Promise.all([
               save('pricing',pricing), save('calSync',calSync), save('staffPay',staffPay), save('supervisionOverrides',supervisionOverrides),
               save('properties',props), save('bookings',bookings), save('expenses',expenses),
@@ -3680,7 +4520,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
           maintenanceIntervals = data.maintenanceIntervals||{aircon:4,grease:1,rpt:12,utilities:1};
           if(data.pricing) pricing=normalizePricing(data.pricing);
           if(data.calSync) calSync=normalizeCalSync(data.calSync);
-          if(data.staffPay) staffPay=data.staffPay; if(data.supervisionOverrides) supervisionOverrides=data.supervisionOverrides; if(data.designs) designs=data.designs; save('designs',designs);
+          if(data.staffPay) staffPay=data.staffPay; if(data.supervisionOverrides) supervisionOverrides=data.supervisionOverrides; if(data.designs) designs=data.designs; save('designs',designs); if(data.supplies){ supplies=data.supplies; save('supplies',supplies); } if(data.stockroom){ stockroom=data.stockroom; save('stockroom',stockroom); } if(data.supplyLog){ supplyLog=data.supplyLog; save('supplyLog',supplyLog); } if(data.issues){ issues=data.issues; save('issues',issues); }
           Promise.all([
             save('pricing',pricing), save('calSync',calSync), save('staffPay',staffPay), save('supervisionOverrides',supervisionOverrides),
             save('properties',props), save('bookings',bookings), save('expenses',expenses),
@@ -3885,7 +4725,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     bookings.push({id:uid(),propertyId:pid,guest:guest,phone:ev.phone4?('…'+ev.phone4):'',email:'',channel:feedLabel(ev.feed),checkIn:ev.start,checkOut:ev.end,amount:0,checkedIn:false,checkedOut:false,source:'ical',icalUid:ev.uid,icalCode:ev.code||''});
   }
 
-  var SCRIPT_VERSION=5;
+  var SCRIPT_VERSION=6;
   function scriptCode(){
     return [
       "// Calendar relay for your property dashboard (version "+SCRIPT_VERSION+").",
@@ -3895,6 +4735,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       "// 3) Reads the Bookings tab of your website bookings sheet (booking details only, no payment proofs or IDs).",
       "// 4) Reads the competitor checks Claude saves in your Drive folder, and records your check requests.",
       "// 5) Emails you the staff payroll summary every Saturday morning (run setupPayrollEmail once).",
+      "// 6) Sends phone notifications to your cleaners (6 PM for tomorrow's jobs, and right away for new jobs).",
       "var KEY = '"+calSync.proxyKey+"';",
       "var VERSION = "+SCRIPT_VERSION+";",
       "var SHEET_ID = '"+((calSync.sheet&&calSync.sheet.id)||'')+"';",
@@ -3932,6 +4773,9 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       "    if (body.key !== KEY) return out({ ok: false, error: 'Wrong key — paste the latest code from the dashboard.' });",
       "    var sp = PropertiesService.getScriptProperties();",
       "    if (body.payroll) return out(savePayroll(body.payroll));",
+      "    if (body.pushSetup) return out(pushSetup(body.pushSetup));",
+      "    if (body.pushSchedule) return out(savePushSchedule(body.pushSchedule));",
+      "    if (body.pushNow) return out(pushNow(body.pushNow));",
       "    sp.setProperty('feedToken', body.token);",
       "    var n = 0;",
       "    Object.keys(body.feeds || {}).forEach(function (pid) { sp.setProperty('feed_' + pid, JSON.stringify(body.feeds[pid])); n++; });",
@@ -4089,7 +4933,7 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       "      '<td style=\"padding:8px 10px;border-bottom:1px solid #eee;text-align:right\">' + peso(p.fixedPay) + '</td>' +",
       "      '<td style=\"padding:8px 10px;border-bottom:1px solid #eee;text-align:right\"><b>' + peso(p.total) + '</b></td></tr>';",
       "    var lines = [];",
-      "    (p.jobs || []).forEach(function (j) { if (j.kind === 'clean' && !j.done) notDone++; lines.push('<li>' + h(nice(j.date)) + ' · ' + h(j.kind === 'clean' ? 'Cleaning' : j.kind === 'design' ? 'Room design' : 'Guest supervision') + ' · ' + h(j.property) + (j.guest ? ' (' + h(j.guest) + ')' : '') + ' · ' + peso(j.pay) + (j.kind === 'clean' && !j.done ? ' <span style=\"color:#9C4A3C\">— not marked done</span>' : '') + '</li>'); });",
+      "    (p.jobs || []).forEach(function (j) { if (j.kind === 'clean' && !j.done) notDone++; lines.push('<li>' + h(nice(j.date)) + ' · ' + h(j.kind === 'clean' ? 'Cleaning' : j.kind === 'design' ? 'Room design' : j.kind === 'adj' ? 'Adjustment' : 'Guest supervision') + ' · ' + h(j.property) + (j.guest ? ' (' + h(j.guest) + ')' : '') + ' · ' + peso(j.pay) + (j.kind === 'clean' && !j.done ? ' <span style=\"color:#9C4A3C\">— not marked done</span>' : '') + '</li>'); });",
       "    if (p.fixedPay) lines.push('<li>Fixed weekly pay' + (p.fixedFor ? ' · ' + h(p.fixedFor) : '') + ' · ' + peso(p.fixedPay) + '</li>');",
       "    if (lines.length) details += '<p style=\"margin:16px 0 4px\"><b>' + h(p.name) + '</b> — ' + peso(p.total) + '</p><ul style=\"margin:0;padding-left:18px;color:#444\">' + lines.join('') + '</ul>';",
       "  });",
@@ -4120,6 +4964,75 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
       "  if (/^https?:\\/\\//.test(s)) { var m = s.match(/ref=([A-Za-z]+-[A-Za-z0-9]+)/); return m ? 'ref:' + m[1] : ''; }",
       "  if (/^\\+?\\d[\\d\\s-]{8,}$/.test(s)) return '';",
       "  return s;",
+      "}",
+      "",
+      "// ---------- Phone notifications (Firebase Cloud Messaging) ----------",
+      "function pushSetup(o) {",
+      "  var sa = o && o.sa;",
+      "  if (!sa || !sa.private_key || !sa.client_email || !sa.project_id) return { ok: false, version: VERSION, error: 'The service account file is incomplete.' };",
+      "  var sp = PropertiesService.getScriptProperties();",
+      "  sp.setProperty('pushSA', JSON.stringify({ client_email: sa.client_email, private_key: sa.private_key, project_id: sa.project_id }));",
+      "  CacheService.getScriptCache().remove('fcmToken');",
+      "  try { fcmAccessToken(); } catch (err) { return { ok: false, version: VERSION, error: 'Google did not accept the key: ' + err }; }",
+      "  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'sendEveningPush') ScriptApp.deleteTrigger(t); });",
+      "  ScriptApp.newTrigger('sendEveningPush').timeBased().everyDays(1).atHour(18).nearMinute(0).inTimezone(TZ).create();",
+      "  return { ok: true, version: VERSION, projectId: sa.project_id };",
+      "}",
+      "function b64u(x) { return Utilities.base64EncodeWebSafe(x).replace(/=+$/, ''); }",
+      "function fcmAccessToken() {",
+      "  var cache = CacheService.getScriptCache(), c = cache.get('fcmToken');",
+      "  if (c) return c;",
+      "  var sa = JSON.parse(PropertiesService.getScriptProperties().getProperty('pushSA') || 'null');",
+      "  if (!sa) throw new Error('Notifications are not set up (paste the key in the dashboard).');",
+      "  var now = Math.floor(Date.now() / 1000);",
+      "  var head = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));",
+      "  var claim = b64u(JSON.stringify({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));",
+      "  var sig = b64u(Utilities.computeRsaSha256Signature(head + '.' + claim, sa.private_key));",
+      "  var res = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', { method: 'post', muteHttpExceptions: true, payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: head + '.' + claim + '.' + sig } });",
+      "  var d = JSON.parse(res.getContentText());",
+      "  if (!d.access_token) throw new Error(d.error_description || d.error || ('HTTP ' + res.getResponseCode()));",
+      "  cache.put('fcmToken', d.access_token, 3000);",
+      "  return d.access_token;",
+      "}",
+      "function fcmSend(tokens, title, body, link, urgent) {",
+      "  var sa = JSON.parse(PropertiesService.getScriptProperties().getProperty('pushSA') || 'null');",
+      "  if (!sa) throw new Error('Notifications are not set up.');",
+      "  var at = fcmAccessToken(), sent = 0, bad = [], errs = [];",
+      "  (tokens || []).forEach(function (tk) {",
+      "    var msg = { message: { token: tk, webpush: { headers: { Urgency: urgent ? 'high' : 'normal', TTL: '86400' }, notification: { title: title, body: body, tag: urgent ? 'kaia-urgent' : 'kaia-jobs', renotify: true }, fcm_options: link ? { link: link } : undefined } } };",
+      "    var res = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/' + sa.project_id + '/messages:send', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + at }, payload: JSON.stringify(msg) });",
+      "    var code = res.getResponseCode();",
+      "    if (code === 200) sent++;",
+      "    else { var t = res.getContentText(); if (code === 404 || /UNREGISTERED|registration-token-not-registered|INVALID_ARGUMENT/.test(t)) bad.push(tk); else errs.push(code + ' ' + t.slice(0, 160)); }",
+      "  });",
+      "  return { sent: sent, bad: bad, errors: errs };",
+      "}",
+      "function pushNow(m) {",
+      "  try { var r = fcmSend(m.tokens, String(m.title || 'KAIA'), String(m.body || ''), m.link || '', !!m.urgent); return { ok: true, version: VERSION, sent: r.sent, bad: r.bad, errors: r.errors }; }",
+      "  catch (err) { return { ok: false, version: VERSION, error: String(err) }; }",
+      "}",
+      "function savePushSchedule(o) {",
+      "  var sp = PropertiesService.getScriptProperties();",
+      "  var keep = {}; sp.getKeys().forEach(function (k) { if (k.indexOf('pushP_') === 0) keep[k] = 1; });",
+      "  (o.people || []).forEach(function (p, i) { var k = 'pushP_' + i; sp.setProperty(k, JSON.stringify(p)); delete keep[k]; });",
+      "  Object.keys(keep).forEach(function (k) { sp.deleteProperty(k); });",
+      "  sp.setProperty('pushUpdatedAt', o.updatedAt || new Date().toISOString());",
+      "  return { ok: true, version: VERSION, saved: (o.people || []).length };",
+      "}",
+      "// Runs every day at 6 PM (Manila): tomorrow's jobs for each cleaner.",
+      "function sendEveningPush() {",
+      "  var sp = PropertiesService.getScriptProperties();",
+      "  var tmr = addD(ymd(new Date()), 1), log = [];",
+      "  sp.getKeys().filter(function (k) { return k.indexOf('pushP_') === 0; }).forEach(function (k) {",
+      "    var p = JSON.parse(sp.getProperty(k) || 'null'); if (!p || !p.tokens || !p.tokens.length) return;",
+      "    var jobs = (p.jobs || []).filter(function (j) { return j.date === tmr; });",
+      "    if (!jobs.length) return;",
+      "    var urgent = jobs.some(function (j) { return j.sameDay; });",
+      "    var lines = jobs.map(function (j) { return (j.kind === 'clean' ? 'Cleaning' : 'Guest arrival') + ' \u00b7 ' + j.property + (j.sameDay ? ' \u26a1 same-day, clean first' : ''); });",
+      "    try { var r = fcmSend(p.tokens, 'Tomorrow: ' + jobs.length + ' job' + (jobs.length > 1 ? 's' : '') + (urgent ? ' \u26a1' : ''), lines.join('\\n'), p.link, urgent); log.push(p.name + ': ' + r.sent); } catch (err) { log.push(p.name + ': ' + err); }",
+      "  });",
+      "  Logger.log('Evening push ' + tmr + ' \u2014 ' + log.join(', '));",
+      "  return log;",
       "}",
       "",
       "function out(obj) {",
@@ -6119,6 +7032,9 @@ details.staffbox .row{border:none!important;padding:0!important;background:trans
     if(activeTab==='today')renderToday(panel);
     else if(activeTab==='more')renderMore(panel);
     else if(activeTab==='overview')renderOverview(panel);
+    else if(activeTab==='performance')renderPerformance(panel);
+    else if(activeTab==='supplies')renderSupplies(panel);
+    else if(activeTab==='haraya')renderHaraya(panel);
     else if(activeTab==='properties')renderProperties(panel);
     else if(activeTab==='bookings')renderBookings(panel);
     else if(activeTab==='pricing')renderPricing(panel);
