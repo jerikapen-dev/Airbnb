@@ -51,13 +51,45 @@
   .note{font-size:12.5px;color:var(--soft);line-height:1.5}
   .empty{text-align:center;color:var(--soft);padding:30px 10px;font-size:14px}
   .nav{position:fixed;left:0;right:0;bottom:0;background:rgba(251,251,250,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-  .nav button{flex:1;background:transparent;border:none;color:var(--soft);font-size:12px;min-height:54px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px}
+  .nav button{flex:1;min-width:0;background:transparent;border:none;color:var(--soft);font-size:12px;min-height:54px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px}
   .nav button.on{color:var(--accent);font-weight:600}
   .nav svg{width:22px;height:22px}
   .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:10}
+  .ordhead{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--accent);font-weight:600;margin:-2px 0 8px}
+  .ordhead a{color:var(--soft);font-weight:500;text-decoration:none}
+  .ordn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;margin-top:1px}
+  .mv{display:flex;gap:8px;margin-top:10px}.mv button{flex:1;min-height:38px;font-size:13px;padding:6px}
+  .gcard{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .gcard>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:600;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .gcard>summary::-webkit-details-marker{display:none}
+  .gcard>summary:after{content:'+';font-size:20px;color:var(--soft);font-weight:400}
+  .gcard[open]>summary:after{content:'\2212'}
+  .gbody{padding:0 16px 14px;font-size:14.5px;line-height:1.6}
+  .gbody p{margin:0 0 10px}.gbody ul{margin:0 0 10px;padding-left:20px}.gbody li{margin-bottom:4px}
+  .hl{background:var(--accent-l);border-radius:10px;padding:10px 12px;margin:8px 0 12px;font-size:14px}
+  .warn{background:var(--amber-l);border-radius:10px;padding:10px 12px;margin:8px 0 12px;font-size:14px;color:#5a4415}
+  .stars{font-size:18px;letter-spacing:2px;color:#C99A2E}
+  .ck{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;border-top:1px solid var(--line2);font-size:14.5px;line-height:1.4;cursor:pointer}
+  .ck input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
+  .ck.on span{color:var(--soft);text-decoration:line-through}
+  .ckh{font-size:12.5px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 2px}
+  .ckbar{height:8px;background:var(--line2);border-radius:5px;overflow:hidden;margin:8px 0 4px}.ckbar i{display:block;height:100%;background:var(--accent)}
   .photo-prev{max-width:100%;border-radius:10px;margin-top:10px;display:block}
   label.f{display:block;font-size:13px;font-weight:500;margin:12px 0 6px}
   .ok-line{color:var(--green);font-size:14px;font-weight:500}
+  /* compact layer */
+  #app{padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+  h1{font-size:21px;margin:2px 0 0}
+  .card{padding:12px 14px;margin-bottom:8px;border-radius:12px}
+  .day{margin:14px 0 6px}
+  .job b{font-size:15.5px}
+  .acts{margin-top:10px}
+  .row{padding:7px 0}
+  button{min-height:44px}
+  select,textarea,input{padding:10px 12px}
+  .gbody{font-size:14px;line-height:1.55}
+  .gcard>summary{padding:12px 14px;font-size:15px}
+  .ck{padding:8px 2px}
 </style>
 </head>
 <body>
@@ -103,18 +135,28 @@
   }
   try{ if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); db=firebase.firestore(); }catch(e){ fail('Could not connect. Check your internet and reload.'); return; }
 
+  var unsub=null, rendered=false;
   function load(){
-    db.collection('cleanerPortal').doc(token).get().then(function(d){
+    // live: her page updates by itself whenever the dashboard changes her schedule
+    if(!unsub && db.collection('cleanerPortal').doc(token).onSnapshot){
+      try{ unsub=db.collection('cleanerPortal').doc(token).onSnapshot(function(d){ handleDoc(d); },function(e){ unsub=null; getOnce(); }); return; }catch(e){ unsub=null; }
+    }
+    getOnce();
+  }
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible' && data){ getOnce(); } });
+  function getOnce(){
+    db.collection('cleanerPortal').doc(token).get().then(handleDoc).catch(function(e){ if(!data) fail('Could not load your jobs ('+(e.code||e.message||'error')+'). Check your internet and reload.'); });
+  }
+  function handleDoc(d){ (function(){
       if(!d.exists){ fail('This link is not active. Ask your manager for a new one.'); return; }
       data=d.data()||{};
       if(data.revoked){ fail('This link was replaced. Ask your manager for the new one.'); return; }
       // drop local "done" marks the manager has already received
       (data.jobs||[]).forEach(function(j){ if(j.done) delete doneLocal[j.id]; });
       try{ localStorage.setItem('kaiaCleanerDone:'+token, JSON.stringify(doneLocal)); }catch(e){}
-      render();
-      if(data.vapidKey && notifOn && 'Notification' in window && Notification.permission==='granted'){ registerPush(true).catch(function(){}); hookForeground(); }
-    }).catch(function(e){ fail('Could not load your jobs ('+(e.code||e.message||'error')+'). Check your internet and reload.'); });
-  }
+      if(!rendered || tab==='jobs' || tab==='pay'){ rendered=true; render(); }   // don't wipe a form she is filling in
+      if(data.vapidKey && notifOn && 'Notification' in window && Notification.permission==='granted' && !window.__pushReg){ window.__pushReg=1; registerPush(true).catch(function(){}); hookForeground(); }
+    })(); }
 
   function shrink(file,max,q){ return new Promise(function(res,rej){ var img=new Image(), u=URL.createObjectURL(file);
     img.onload=function(){ var sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)); var c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*sc); c.height=Math.round(img.naturalHeight*sc); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg',q)); };
@@ -130,10 +172,10 @@
     var first=String(data.name||'').split(' ')[0];
     app.appendChild(el('div',{class:'brand'},['KAIA Property Management']));
     app.appendChild(el('h1',{},['Hi'+(first?' '+first:'')+'!']));
-    app.appendChild(el('div',{class:'sub'},['Updated '+(data.updatedAt?new Date(data.updatedAt).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')]));
-    if(tab==='jobs') renderJobs(); else if(tab==='pay') renderPay(); else if(tab==='supplies') renderSupplies(); else renderReport();
+    app.appendChild(el('div',{class:'sub'},[el('a',{href:'#',style:'float:right;color:var(--accent);text-decoration:none',onclick:function(ev){ ev.preventDefault(); getOnce(); toast('Refreshed'); }},['\u21bb Refresh']),'Updated '+(data.updatedAt?new Date(data.updatedAt).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')]));
+    if(tab==='jobs') renderJobs(); else if(tab==='pay') renderPay(); else if(tab==='supplies') renderSupplies(); else if(tab==='guide') renderGuide(); else renderReport();
     nav.innerHTML=''; nav.style.display='flex';
-    [['jobs','My jobs','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['supplies','Supplies','<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>'],['pay','My pay','<path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/>'],['report','Problem','<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>']].forEach(function(t){
+    [['jobs','My jobs','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['supplies','Expenses','<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>'],['pay','My pay','<path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/>'],['report','Problem','<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'],['guide','Guide','<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h7"/>']].forEach(function(t){
       nav.appendChild(el('button',{class:tab===t[0]?'on':'',onclick:function(){ tab=t[0]; render(); window.scrollTo(0,0); }},[icon(t[2]),t[1]]));
     });
   }
@@ -178,8 +220,29 @@
     c.appendChild(b);
     return c;
   }
+  var maintSent={}; try{ maintSent=JSON.parse(localStorage.getItem('kaiaMaint:'+token)||'{}'); }catch(e){}
+  function maintCard(){
+    var all=(data.maint||[]).filter(function(m){ var k=m.pid+'|'+m.task; return !(maintSent[k] && maintSent[k]>=(m.next||'')); });
+    var now=all.filter(function(m){return m.status!=='Not recorded';}), unk=all.filter(function(m){return m.status==='Not recorded';});
+    if(!now.length && !unk.length) return null;
+    var c=el('div',{class:'card',style:'margin-top:14px;'+(now.length?'border-color:#E3C78F;background:var(--amber-l)':'')});
+    c.appendChild(el('div',{style:'font-weight:600;margin-bottom:2px'},['\uD83D\uDD27 Maintenance to do'+(now.length?' ('+now.length+')':'')]));
+    c.appendChild(el('div',{class:'note',style:'margin-bottom:6px'},[now.length?'Do these when you are at the unit, then tap Done.':'Nothing overdue. Tap below if you did any of these recently.']));
+    function row(m){
+      var b=el('button',{type:'button',style:'min-height:38px;padding:6px 14px;font-size:13.5px'},['Done']);
+      b.addEventListener('click',function(){ b.disabled=true; b.textContent='\u2026';
+        sendReport({kind:'issue',propertyId:m.pid,text:'Done: '+m.name,maint:{task:m.task},photo:null}).then(function(){ maintSent[m.pid+'|'+m.task]=todayStr(); try{ localStorage.setItem('kaiaMaint:'+token,JSON.stringify(maintSent)); }catch(e){} toast('Thank you! Recorded.'); render(); })
+        .catch(function(){ b.disabled=false; b.textContent='Done'; toast('Could not send \u2014 check your internet.'); }); });
+      var tip=el('details',{style:'font-size:12.5px;margin-top:2px'},[el('summary',{style:'cursor:pointer;color:var(--accent)'},['How']),el('div',{class:'note',style:'margin-top:4px'},[m.tip])]);
+      return el('div',{class:'row',style:'align-items:center'},[el('span',{style:'flex:1;min-width:0'},[el('b',{style:'font-weight:500'},[m.name]),el('span',{class:'note',style:'display:block'},[m.property.split(' | ')[0]+' \u00b7 '+(m.status==='Overdue'?'overdue':m.status==='Due soon'?'due '+nice(m.next,{month:'short',day:'numeric'}):'not recorded yet')]),tip]),b]);
+    }
+    now.forEach(function(m){ c.appendChild(row(m)); });
+    if(unk.length){ var d=el('details',{style:'margin-top:6px'},[el('summary',{style:'cursor:pointer;font-size:13px;color:var(--soft)'},['Not recorded yet ('+unk.length+')'])]); unk.forEach(function(m){ d.appendChild(row(m)); }); c.appendChild(d); }
+    return c;
+  }
   function renderJobs(){
     var nc=notifCard(); if(nc) app.appendChild(nc);
+    var mc=maintCard(); if(mc) app.appendChild(mc);
     var t=todayStr();
     var jobs=(data.jobs||[]).filter(function(j){ return j.date>=t || (j.kind==='clean' && !j.done && !doneLocal[j.id] && j.date>=addDays(t,-3)); });
     if(!jobs.length){ app.appendChild(el('div',{class:'empty'},['No jobs scheduled right now.'])); return; }
@@ -187,25 +250,62 @@
     Object.keys(byDay).sort().forEach(function(d){
       var lbl = d===t ? 'Today \u00b7 '+nice(d,{month:'short',day:'numeric'}) : (d===addDays(t,1) ? 'Tomorrow \u00b7 '+nice(d,{month:'short',day:'numeric'}) : (d<t ? 'Not marked done \u00b7 '+nice(d) : nice(d)));
       app.appendChild(el('div',{class:'day'+(d===t?' today':'')},[lbl]));
-      byDay[d].forEach(function(j){ app.appendChild(jobCard(j)); });
+      var list=byDay[d], cl=list.filter(function(j){return j.kind==='clean';}), other=list.filter(function(j){return j.kind!=='clean';});
+      if(cl.length>1){
+        var ord=orderFor(d,cl), custom=!!savedOrder(d);
+        var head=el('div',{class:'ordhead'},[el('span',{},[custom?'Your cleaning order':'Suggested cleaning order']),custom?el('a',{href:'#',onclick:function(ev){ev.preventDefault(); clearOrder(d); render();}},['Use suggested']):null]);
+        app.appendChild(head);
+        var pos=0;
+        ord.forEach(function(j,k){ var isDone=j.done||doneLocal[j.id]; app.appendChild(jobCard(j,{n:isDone?0:++pos, up:k>0?function(){ moveJob(d,ord,k,-1); }:null, down:k<ord.length-1?function(){ moveJob(d,ord,k,1); }:null})); });
+      } else cl.forEach(function(j){ app.appendChild(jobCard(j,{n:0})); });
+      other.forEach(function(j){ app.appendChild(jobCard(j)); });
     });
   }
+  // ---- which unit to clean first ----
+  function priority(j){
+    // lower = clean earlier: next guest arrives the same day > tomorrow > later > nobody booked yet
+    if(!j.nextIn) return 900;
+    var gap=Math.round((new Date(j.nextIn+'T00:00:00Z')-new Date(j.date+'T00:00:00Z'))/86400000);
+    return Math.max(0,gap)*10;
+  }
+  function reasonFor(j){
+    if(!j.nextIn) return 'No next guest booked yet';
+    var gap=Math.round((new Date(j.nextIn+'T00:00:00Z')-new Date(j.date+'T00:00:00Z'))/86400000);
+    if(gap<=0) return 'Next guest arrives the same day'+(j.nextGuest?' ('+j.nextGuest+')':'');
+    if(gap===1) return 'Next guest arrives the next day';
+    return 'Next guest arrives '+nice(j.nextIn,{weekday:'short',month:'short',day:'numeric'});
+  }
+  function savedOrder(d){ try{ return JSON.parse(localStorage.getItem('kaiaOrder:'+token+':'+d)||'null'); }catch(e){ return null; } }
+  function clearOrder(d){ try{ localStorage.removeItem('kaiaOrder:'+token+':'+d); }catch(e){} }
+  function orderFor(d,cl){
+    var sug=cl.slice().sort(function(a,b){ var da=(a.done||doneLocal[a.id])?1:0, db2=(b.done||doneLocal[b.id])?1:0; if(da!==db2) return da-db2; return priority(a)-priority(b) || String(a.property).localeCompare(String(b.property)); });
+    var sv=savedOrder(d); if(!sv) return sug;
+    var byId={}; cl.forEach(function(j){byId[j.id]=j;});
+    var out=sv.map(function(id){return byId[id];}).filter(Boolean);
+    sug.forEach(function(j){ if(out.indexOf(j)<0) out.push(j); });
+    return out;
+  }
+  function moveJob(d,ord,k,dir){ var a=ord.map(function(j){return j.id;}); var t2=a[k]; a[k]=a[k+dir]; a[k+dir]=t2; try{ localStorage.setItem('kaiaOrder:'+token+':'+d, JSON.stringify(a)); }catch(e){} render(); }
   function addDays(s,n){ var d=new Date(s+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
-  function jobCard(j){
+  function jobCard(j,o){
+    o=o||{};
     var isDone = j.done || doneLocal[j.id];
     var kind = j.kind==='clean' ? 'Cleaning after check-out' : (j.kind==='sup' ? 'Guest arrival \u2014 supervise check-in' : 'Room design'+(j.count>1?' \u00d7'+j.count:''));
     var c=el('div',{class:'card job'+(isDone?' done':'')},[
-      el('div',{class:'top'},[el('div',{},[el('b',{},[j.property]),el('div',{class:'k'},[kind+(j.guest?' \u00b7 '+j.guest:'')])]),el('div',{class:'pay'},[peso(j.pay)])]),
-      j.sameDay&&!isDone?el('span',{class:'badge sd'},['\u26a1 Next guest arrives today \u2014 clean first']):null,
+      el('div',{class:'top'},[el('div',{style:'display:flex;gap:10px;align-items:flex-start'},[o.n?el('span',{class:'ordn'},[String(o.n)]):null,el('div',{},[el('b',{},[j.property]),el('div',{class:'k'},[kind+(j.guest?' \u00b7 '+j.guest:'')]),(j.kind==='clean'&&!isDone&&o.n!==undefined&&!j.sameDay)?el('div',{class:'k',style:'color:var(--accent)'},[reasonFor(j)]):null])]),el('div',{class:'pay'},[peso(j.pay)])]),
+      j.sameDay&&!isDone?el('span',{class:'badge sd'},['\u26a1 Next guest arrives the same day \u2014 clean first']):null,
       isDone?el('span',{class:'badge ok'},['\u2713 Done'+(doneLocal[j.id]&&!j.done?' \u2014 sent to manager':'')]):null
     ]);
+    if(o.up||o.down) c.appendChild(el('div',{class:'mv'},[o.up?el('button',{type:'button',class:'ghost',onclick:o.up},['\u2191 Earlier']):null,o.down?el('button',{type:'button',class:'ghost',onclick:o.down},['\u2193 Later']):null]));
     if(j.kind==='clean' && !isDone && j.date<=todayStr()){
       var file=el('input',{type:'file',accept:'image/*',capture:'environment',style:'display:none'});
       var btn=el('button',{type:'button'},['Mark as done']);
       var pbtn=el('button',{type:'button',class:'ghost'},['Done + photo']);
       function finish(photo){
+        var cs=checkSummary(j);
+        if(cs.used && cs.missed.length && !confirm(cs.missed.length+' checklist item'+(cs.missed.length>1?'s are':' is')+' not ticked:\n\u2022 '+cs.missed.slice(0,6).join('\n\u2022 ')+(cs.missed.length>6?'\n\u2026':'')+'\n\nMark as done anyway? Your manager will see what was not ticked.')) return;
         btn.disabled=pbtn.disabled=true; btn.textContent='Sending\u2026';
-        sendReport({kind:'done',bookingId:j.id,propertyId:j.pid||'',photo:photo||null}).then(function(){
+        sendReport({kind:'done',bookingId:j.id,propertyId:j.pid||'',photo:photo||null,checklist:cs.used?{done:cs.done,total:cs.total,missed:cs.missed.slice(0,20)}:null}).then(function(){
           doneLocal[j.id]=new Date().toISOString(); try{ localStorage.setItem('kaiaCleanerDone:'+token, JSON.stringify(doneLocal)); }catch(e){}
           toast('Thank you! Marked as done.'); render();
         }).catch(function(e){ btn.disabled=pbtn.disabled=false; btn.textContent='Mark as done'; toast('Could not send \u2014 check your internet and try again.'); });
@@ -213,6 +313,8 @@
       btn.addEventListener('click',function(){ finish(null); });
       pbtn.addEventListener('click',function(){ file.click(); });
       file.addEventListener('change',function(){ var f=file.files[0]; if(!f) return; shrink(f,1100,0.6).then(finish).catch(function(){ finish(null); }); });
+      var cs0=checkSummary(j);
+      c.appendChild(el('button',{type:'button',class:'ghost',style:'width:100%;margin-top:10px',onclick:function(){ guideJob=j.id; guideOpen='check'; tab='guide'; render(); window.scrollTo(0,0); }},[cs0.used?('\u2611 Checklist '+cs0.done+'/'+cs0.total):'\u2611 Open checklist']));
       c.appendChild(el('div',{class:'acts'},[btn,pbtn,file]));
     }
     return c;
@@ -231,11 +333,19 @@
       if(w.supervisions) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.supervisions+' guest supervision'+(w.supervisions>1?'s':'')]),el('span',{class:'mono'},[peso(w.supPay)])]));
       if(w.designs) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.designs+' room design'+(w.designs>1?'s':'')]),el('span',{class:'mono'},[peso(w.designPay)])]));
       if(w.fixedPay) rows.appendChild(el('div',{class:'row'},[el('span',{},['Fixed weekly pay']),el('span',{class:'mono'},[peso(w.fixedPay)])]));
-      (w.adj||[]).forEach(function(a){ rows.appendChild(el('div',{class:'row'},[el('span',{},[(a.kind==='advance'?'Cash advance (vale)':a.kind==='bonus'?'Bonus':'Deduction')+(a.note?' \u00b7 '+a.note:'')]),el('span',{class:'mono',style:'color:'+(a.kind==='bonus'?'var(--green)':'var(--rust)')},[(a.kind==='bonus'?'+':'\u2212')+peso(a.amount)])])); });
+      (w.adj||[]).forEach(function(a){ rows.appendChild(el('div',{class:'row'},[el('span',{},[(a.kind==='advance'?'Cash advance (vale)':a.kind==='bonus'?'Bonus':a.kind==='reimb'?'Reimbursement':'Deduction')+(a.note?' \u00b7 '+a.note:'')]),el('span',{class:'mono',style:'color:'+((a.kind==='bonus'||a.kind==='reimb')?'var(--green)':'var(--rust)')},[((a.kind==='bonus'||a.kind==='reimb')?'+':'\u2212')+peso(a.amount)])])); });
       if((w.adj||[]).length) rows.appendChild(el('div',{class:'row',style:'font-weight:600'},[el('span',{},['Total to receive']),el('span',{class:'mono'},[peso(w.total)])]));
       c.appendChild(rows);
       app.appendChild(c);
     });
+    if((data.months||[]).length){
+      var yc=el('div',{class:'card',style:'margin-top:10px'},[el('div',{style:'font-weight:600;margin-bottom:4px'},['Your earnings in '+data.year])]);
+      var ytot=0, ypaid=0;
+      data.months.slice().reverse().forEach(function(m){ ytot+=m.net; ypaid+=m.paid; yc.appendChild(el('div',{class:'row'},[el('span',{},[new Date(m.mk+'-01T00:00:00').toLocaleDateString('en-US',{month:'long'}),el('span',{class:'note',style:'display:block'},[m.jobs+' job'+(m.jobs===1?'':'s')])]),el('span',{class:'mono'},[peso(m.net)])])); });
+      yc.appendChild(el('div',{class:'row',style:'font-weight:600'},[el('span',{},['Total '+data.year]),el('span',{class:'mono'},[peso(ytot)])]));
+      yc.appendChild(el('div',{class:'note'},['Received so far: '+peso(ypaid)]));
+      app.appendChild(yc);
+    }
     app.appendChild(el('div',{class:'note',style:'margin-top:8px'},['If something looks wrong, message your manager. Jobs you marked done today may take a little while to show here.']));
   }
 
@@ -267,7 +377,52 @@
   }
   var supLog=[]; try{ supLog=JSON.parse(localStorage.getItem('kaiaCleanerSup:'+token)||'[]'); }catch(e){}
   var supUnit='';
+  var expLog=[]; try{ expLog=JSON.parse(localStorage.getItem('kaiaCleanerExp:'+token)||'[]'); }catch(e){}
+  var EXP_TYPES=['Batteries','Items bought','Repair','Oversaw a repair or worker','Cleaning supplies / toiletries','Transport / delivery','Other'];
+  function renderExpenseForm(){
+    var units=(data.allUnits&&data.allUnits.length?data.allUnits:data.units)||[];
+    var c=el('div',{class:'card',style:'margin-top:16px'});
+    c.appendChild(el('div',{style:'font-weight:600;font-size:16px'},['Paid for something or did extra work?']));
+    c.appendChild(el('div',{class:'note'},['Send the receipt or a photo: batteries, items bought, repairs, overseeing a repair or worker, and so on.']));
+    var tS=el('select',{},EXP_TYPES.map(function(t){return el('option',{value:t},[t]);}));
+    var uS=el('select',{},units.map(function(u){return el('option',{value:u.id},[u.name]);}));
+    var iI=el('input',{placeholder:'What exactly? e.g. 4 AA batteries for aircon remote'});
+    var aI=el('input',{type:'number',inputmode:'decimal',min:'0',step:'0.01',placeholder:'\u20B1 Amount (leave empty if none)'});
+    var own=el('input',{type:'checkbox',style:'width:22px;height:22px;flex:none'}); own.checked=true;
+    var file=el('input',{type:'file',accept:'image/*',style:'display:none'});
+    var prev=el('img',{class:'photo-prev',style:'display:none',alt:''}); var photo=null;
+    var addP=el('button',{type:'button',class:'ghost',style:'width:100%;margin-top:10px'},['\uD83D\uDCF7 Add photo of receipt or item']);
+    addP.addEventListener('click',function(){ file.click(); });
+    file.addEventListener('change',function(){ var f=file.files[0]; if(!f) return; shrink(f,1200,0.62).then(function(d){ photo=d; prev.src=d; prev.style.display='block'; addP.textContent='\uD83D\uDCF7 Change photo'; }); });
+    var send=el('button',{type:'button',style:'width:100%;margin-top:12px'},['Send to manager']);
+    send.addEventListener('click',function(){
+      var item=iI.value.trim(), amt=Math.abs(Number(aI.value)||0);
+      if(!item){ iI.focus(); toast('Please write what it is.'); return; }
+      if(!uS.value){ toast('Choose the unit.'); return; }
+      if(!photo && amt>0 && !confirm('No photo added. Send without a receipt photo?')) return;
+      send.disabled=true; send.textContent='Sending\u2026';
+      var uname=(units.filter(function(u){return u.id===uS.value;})[0]||{}).name||'';
+      sendReport({kind:'issue',propertyId:uS.value,text:'Expense: '+tS.value+' \u2014 '+item,expense:{type:tS.value,item:item.slice(0,200),amount:amt,own:own.checked},photo:photo}).then(function(){
+        expLog.unshift({at:new Date().toISOString(),type:tS.value,item:item,amount:amt,unit:uname}); expLog=expLog.slice(0,20);
+        try{ localStorage.setItem('kaiaCleanerExp:'+token,JSON.stringify(expLog)); }catch(e){}
+        toast('Sent. Thank you!'); render();
+      }).catch(function(){ send.disabled=false; send.textContent='Send to manager'; toast('Could not send \u2014 check your internet and try again.'); });
+    });
+    c.appendChild(el('label',{class:'f'},['Type'])); c.appendChild(tS);
+    c.appendChild(el('label',{class:'f'},['Unit'])); c.appendChild(uS);
+    c.appendChild(el('label',{class:'f'},['What'])); c.appendChild(iI);
+    c.appendChild(el('label',{class:'f'},['Amount'])); c.appendChild(aI);
+    c.appendChild(el('label',{style:'display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px'},[own,'I paid with my own money (please reimburse me)']));
+    c.appendChild(addP); c.appendChild(file); c.appendChild(prev); c.appendChild(send);
+    app.appendChild(c);
+    if(expLog.length){
+      var h=el('div',{class:'card'},[el('div',{style:'font-weight:600;margin-bottom:4px'},['What you sent (this phone)'])]);
+      expLog.slice(0,8).forEach(function(e){ h.appendChild(el('div',{class:'row'},[el('span',{},[e.type+': '+e.item,el('span',{class:'note',style:'display:block'},[e.unit+' \u00b7 '+new Date(e.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})])]),el('span',{class:'mono'},[e.amount?peso(e.amount):''])])); });
+      app.appendChild(h);
+    }
+  }
   function renderSupplies(){
+    renderExpenseForm();
     var stock=data.stock||[], units=(data.allUnits&&data.allUnits.length?data.allUnits:data.units)||[];
     var c=el('div',{class:'card',style:'margin-top:16px'});
     c.appendChild(el('div',{style:'font-weight:600;font-size:16px'},['Took supplies from the stockroom?']));
@@ -312,6 +467,159 @@
       supLog.slice(0,10).forEach(function(e){ h.appendChild(el('div',{class:'row'},[el('span',{},[e.items.map(function(i){return i.qty+' '+i.name;}).join(', ')+' \u2192 '+e.unit]),el('span',{class:'note',style:'white-space:nowrap'},[new Date(e.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})])])); });
       app.appendChild(h);
     }
+  }
+  // ================= Guide + checklist =================
+  var guideOpen='', guideJob='';
+  var CHECK=[
+    ['Start',[
+      ['open','Open windows / turn on fan to air out the unit'],
+      ['damage','Look for damage or missing items \u2014 take a photo and report it'],
+      ['lost','Check for things guests left (drawers, under beds, bathroom, fridge) \u2014 keep them and report'],
+      ['strip','Remove all used sheets, pillowcases and towels']]],
+    ['Bedroom',[
+      ['sheets','Fresh sheets and pillowcases \u2014 no hair, stains or smell'],
+      ['bedtight','Bed made neat and tight, pillows fluffed'],
+      ['underbed','Under the bed and behind the headboard checked and clean'],
+      ['dustbr','Dust tables, headboard, lamps, window sills'],
+      ['closet','Closet clean, hangers complete'],
+      ['mirrorbr','Mirrors and glass with no streaks']]],
+    ['Bathroom',[
+      ['toilet','Toilet clean inside, outside, under the seat and behind'],
+      ['shower','Shower, walls and glass clean \u2014 no soap marks or mold'],
+      ['drain','Drains free of hair'],
+      ['sink','Sink, faucet and mirror shiny'],
+      ['towels','Fresh towels \u2014 1 bath towel per guest'],
+      ['tp','Toilet paper: 1 on the holder + 2 extra'],
+      ['toil','Soap, shampoo and body wash filled'],
+      ['bathfloor','Floor dry and clean, new trash bag']]],
+    ['Kitchen',[
+      ['dishes','All dishes, cups and utensils washed and put away'],
+      ['fridge','Fridge emptied of guest food and wiped'],
+      ['stove','Stove, microwave, kettle and rice cooker clean and empty'],
+      ['kitsink','Sink clean \u2014 no food left in the drain'],
+      ['sponge','Dish soap and a clean sponge ready'],
+      ['coffee','Coffee, sugar and drinking water restocked'],
+      ['kittrash','Trash taken out, new trash bag']]],
+    ['Living area',[
+      ['sofa','Sofa clean, check under the cushions'],
+      ['floor','All floors swept and mopped (including corners and under furniture)'],
+      ['surfaces','Tables, counters and switches wiped'],
+      ['bugs','No ants, cockroaches or other insects']]],
+    ['Everything works',[
+      ['wifi','Wi-Fi is on and connects \u2014 test it on your phone'],
+      ['wificard','Wi-Fi name and password card is in its place'],
+      ['aircon','Aircon cools, remote works (batteries OK)'],
+      ['tv','TV turns on, remote works, apps open'],
+      ['lights','All lights work \u2014 report any busted bulb'],
+      ['water','Water flows, heater works, toilet flushes properly'],
+      ['fridgecold','Fridge is running and cold'],
+      ['appliances','Fan, kettle, rice cooker and microwave turn on'],
+      ['lock','Door lock / smart lock and keys work']]],
+    ['Before you leave',[
+      ['trashout','All trash brought to the garbage area'],
+      ['smell','Unit smells fresh'],
+      ['offs','Aircon, lights and TV off (unless told otherwise); windows closed'],
+      ['photos','Take photos: bedroom, bathroom, kitchen, living area'],
+      ['supplies','Record supplies you used (Supplies tab)'],
+      ['locked','Door locked \u2014 double-check']]]
+  ];
+  var FARM=['Farm stay extras',[
+      ['outdoor','Outdoor area, porch and tables swept and wiped'],
+      ['pets','Pet hair and pet mess cleaned (guests may bring pets)'],
+      ['grill','Grill / outdoor kitchen clean, no leftover charcoal or food'],
+      ['outlights','Outside lights work'],
+      ['insect','Check for insects; close screens'],
+      ['gate','Gate and all doors locked']]];
+  function listFor(j){ var l=CHECK.slice(); if(j && /haraya|farm|balamban|erico/i.test(j.property||'')) l.splice(l.length-1,0,FARM); return l; }
+  function ckKey(id){ return 'kaiaCheck:'+token+':'+id; }
+  function ckGet(id){ try{ return JSON.parse(localStorage.getItem(ckKey(id))||'{}'); }catch(e){ return {}; } }
+  function ckSet(id,v){ try{ localStorage.setItem(ckKey(id),JSON.stringify(v)); }catch(e){} }
+  function checkSummary(j){
+    var st=ckGet(j.id), total=0, done=0, missed=[];
+    listFor(j).forEach(function(sec){ sec[1].forEach(function(it){ total++; if(st[it[0]]) done++; else missed.push(it[1].split(' \u2014 ')[0]); }); });
+    return {used:done>0, done:done, total:total, missed:missed};
+  }
+  function g(title,id,body){ var d=el('details',{class:'gcard'},[el('summary',{},[title]),el('div',{class:'gbody'},body)]); if(guideOpen===id) d.setAttribute('open','open'); d.addEventListener('toggle',function(){ if(d.open) guideOpen=id; }); return d; }
+  function P(t){ return el('p',{},[t]); }
+  function UL(a){ return el('ul',{},a.map(function(x){return el('li',{},[x]);})); }
+  function renderGuide(){
+    app.appendChild(el('div',{style:'margin:14px 0 10px;font-size:14px;color:var(--soft)'},['Everything you need to know to make every guest happy. Tap a topic to open it.']));
+    app.appendChild(renderChecklist());
+    app.appendChild(g('What is turnover cleaning?','turnover',[
+      P('Turnover cleaning is the cleaning we do after one guest checks out and before the next guest checks in.'),
+      el('div',{class:'hl'},['Goal: the unit should look and feel like a hotel room that nobody has used yet.']),
+      P('It is not only cleaning. We also make sure everything is ready and working: Wi-Fi, aircon, TV, water, lights, sheets, towels and supplies.'),
+      UL(['Check-out is usually 11:00 AM and check-in is usually 2:00 PM. That leaves only about 3 hours.','\u26a1 Same-day means the next guest arrives the same day. Clean that unit first.','If you cannot finish on time, tell your manager right away so we can update the guest.'])
+    ]));
+    app.appendChild(g('How guest reviews and stars work','ratings',[
+      P('After every stay, the guest gives stars from 1 to 5. They rate the whole stay and also: Cleanliness, Accuracy, Check-in, Communication, Location and Value.'),
+      el('div',{class:'hl'},[el('div',{class:'stars'},['\u2605\u2605\u2605\u2605\u2605']),'Only 5 stars is a good score. On Airbnb, 4 stars is already a warning sign.']),
+      P('One bad review pulls the average down a lot. Example:'),
+      UL(['20 guests gave an average of 4.9 \u2605','Then 1 guest gives 1 \u2605 because of a dirty bathroom','The average drops to about 4.7 \u2605 \u2014 and it takes many perfect stays to bring it back up']),
+      P('Booking.com works the same way, but with scores out of 10.')
+    ]));
+    app.appendChild(g('How a complaint affects us','complaint',[
+      P('A complaint about cleanliness is one of the most serious problems for a rental.'),
+      UL(['Lower stars \u2192 the unit shows lower in Airbnb search \u2192 fewer bookings','Fewer bookings \u2192 less income for the owner and fewer jobs for our team','Guests can ask for a refund, and we may have to pay it','Special badges (like Superhost or Guest favorite) need very high ratings \u2014 we can lose them','If low ratings continue, Airbnb can hide or remove a listing']),
+      el('div',{class:'warn'},['A small thing for us, like one hair on the pillow, can feel like a big thing to a guest. Guests notice details.'])
+    ]));
+    app.appendChild(g('What guests complain about the most','common',[
+      UL(['Hair in the bathroom, shower drain or bed','Stains or bad smell on sheets, pillows or towels','Dust on tables, headboards and window sills','Dirty kitchen, food left in the fridge or sink','Missing toilet paper, soap or towels','Wi-Fi not working or password missing','Aircon not cold or remote not working','Ants, cockroaches or other insects','Trash not taken out','Broken things nobody reported'])
+    ]));
+    app.appendChild(g('Golden rules','rules',[
+      UL(['Clean from top to bottom (dust falls down), and from dry to wet.','Use a separate cloth for the toilet. Never use the toilet cloth on the sink or kitchen.','Look at the unit like a guest: lie on the bed, sit on the toilet, open every drawer.','Test things \u2014 do not assume. Connect to the Wi-Fi, switch on the aircon, turn on the TV.','Report problems right away with a photo (Problem tab). Do not hide broken things.','Never mix bleach with other cleaners (like vinegar or ammonia products). It makes a dangerous gas.','Wear gloves when cleaning the toilet and handling trash.','Respect guest privacy: never post photos of the unit or guest belongings online.','Always lock the door and double-check before you leave.'])
+    ]));
+    var ma=data.maintAll||[];
+    if(ma.length){
+      var farm=(data.units||[]).some(function(u){return /haraya|farm|balamban|erico/i.test(u.name||'');});
+      function oft(d){ return d<=14?'Every 2 weeks':d<=31?'Every month':d<=95?'Every 3 months':d<=190?'Every 6 months':'Every year'; }
+      var items=ma.filter(function(m){return !m.farm||farm;}).slice().sort(function(a,b){return a.every-b.every;});
+      app.appendChild(g('Regular maintenance (aircon, grease trap, batteries\u2026)','maint',[
+        P('Besides cleaning, these checks keep everything working so guests never find a problem. When one is due, it shows on your My jobs page. Tap Done after you do it.'),
+        el('div',{},items.map(function(m){ return el('div',{style:'padding:8px 0;border-top:1px solid var(--line2)'},[el('div',{style:'font-weight:600'},[m.name]),el('div',{class:'note',style:'color:var(--accent)'},[oft(m.every)]),el('div',{style:'font-size:14px'},[m.tip])]); })),
+        el('div',{class:'hl'},['Technician jobs (full aircon cleaning, pest control, water heater) are booked by your manager. Just report if something seems wrong.'])
+      ]));
+    }
+    app.appendChild(g('Lost and found','lost',[
+      UL(['Do not throw away anything a guest left, even small items.','Take a photo, keep it safe, and report it in the Problem tab.','Your manager will contact the guest.'])
+    ]));
+    app.appendChild(g('When to report a problem','report',[
+      P('Report right away in the Problem tab, with a photo, when:'),
+      UL(['Something is broken, missing or not working','There is damage (stains that will not come out, cracks, burns)','You see insects or signs of pests','Supplies are almost out','The guest left the unit very dirty or there are signs of a party or smoking']),
+      el('div',{class:'hl'},['Reporting fast means we can fix it before the next guest arrives, and we can claim damages from the guest when needed.'])
+    ]));
+  }
+  function renderChecklist(){
+    var t=todayStr();
+    var jobs=(data.jobs||[]).filter(function(j){return j.kind==='clean' && j.date>=addDays(t,-3) && j.date<=addDays(t,7) && !(j.done||doneLocal[j.id]);});
+    var box=el('details',{class:'gcard'},[el('summary',{},['\u2611 Cleaning & readiness checklist'])]);
+    if(guideOpen==='check') box.setAttribute('open','open');
+    box.addEventListener('toggle',function(){ if(box.open) guideOpen='check'; });
+    var body=el('div',{class:'gbody'}); box.appendChild(body);
+    if(!jobs.length){ body.appendChild(P('No cleanings to do right now. You can still read the checklist below.')); }
+    var cur=jobs.filter(function(j){return j.id===guideJob;})[0]||jobs[0]||null;
+    if(cur) guideJob=cur.id;
+    if(jobs.length>1){
+      var sel=el('select',{},jobs.map(function(j){return el('option',{value:j.id},[nice(j.date,{weekday:'short',month:'short',day:'numeric'})+' \u00b7 '+j.property]);})); sel.value=guideJob;
+      sel.addEventListener('change',function(){ guideJob=sel.value; render(); });
+      body.appendChild(el('label',{class:'f',style:'margin-top:0'},['Checklist for'])); body.appendChild(sel);
+    } else if(cur){ body.appendChild(el('div',{style:'font-weight:600;margin-bottom:4px'},[cur.property+' \u00b7 '+nice(cur.date,{weekday:'short',month:'short',day:'numeric'})])); }
+    var st=cur?ckGet(cur.id):{}, list=listFor(cur), total=0, done=0;
+    list.forEach(function(sec){ sec[1].forEach(function(it){ total++; if(st[it[0]]) done++; }); });
+    var bar=el('div',{class:'ckbar'},[el('i',{style:'width:'+(total?Math.round(done/total*100):0)+'%'})]);
+    var cnt=el('div',{class:'note'},[done+' of '+total+' done']);
+    if(cur){ body.appendChild(bar); body.appendChild(cnt); }
+    list.forEach(function(sec){
+      body.appendChild(el('div',{class:'ckh'},[sec[0]]));
+      sec[1].forEach(function(it){
+        var cb=el('input',{type:'checkbox'}); cb.checked=!!st[it[0]]; if(!cur) cb.disabled=true;
+        var row=el('label',{class:'ck'+(cb.checked?' on':'')},[cb,el('span',{},[it[1]])]);
+        cb.addEventListener('change',function(){ if(!cur) return; st[it[0]]=cb.checked; ckSet(cur.id,st); row.className='ck'+(cb.checked?' on':''); done+=cb.checked?1:-1; bar.firstChild.style.width=Math.round(done/total*100)+'%'; cnt.textContent=done+' of '+total+' done'; });
+        body.appendChild(row);
+      });
+    });
+    if(cur) body.appendChild(el('button',{type:'button',style:'width:100%;margin-top:14px',onclick:function(){ tab='jobs'; render(); window.scrollTo(0,0); }},['Back to my jobs to mark as done']));
+    return box;
   }
   function renderReportFresh(){ tab='report'; render(); }
 
