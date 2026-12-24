@@ -227,6 +227,7 @@
     card.appendChild(line('Condo dues', -(r.condoDues||0)));
     card.appendChild(line('Other expenses', -(r.other||0)));
     card.appendChild(line('Cleaning & laundry fee', -(r.cleaningLaundry||0)));
+    if(r.extraServices) card.appendChild(line('Extra services (cleaning, repairs, coordination)', -(r.extraServices||0)));
     if(r.staffSupervision) card.appendChild(line('Guest supervision (staff)', -r.staffSupervision));
     if(r.staffFixed) card.appendChild(line('Fixed weekly staff pay'+(r.staffFixedNames?' ('+r.staffFixedNames+')':''), -r.staffFixed));
     if(r.designOwner) card.appendChild(line('Room design fees (your share'+(r.designCount?', '+r.designCount+' design'+(r.designCount>1?'s':''):'')+')', r.designOwner));
