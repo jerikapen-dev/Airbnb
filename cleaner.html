@@ -74,6 +74,10 @@
   .ck.on span{color:var(--soft);text-decoration:line-through}
   .ckh{font-size:12.5px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 2px}
   .ckbar{height:8px;background:var(--line2);border-radius:5px;overflow:hidden;margin:8px 0 4px}.ckbar i{display:block;height:100%;background:var(--accent)}
+  .gd{background:#F4F7F5;border-radius:10px;padding:8px 10px;margin-top:10px;font-size:13.5px}
+  .gh{font-size:11.5px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+  .gb{display:flex;flex-wrap:wrap;gap:4px 12px}
+  .gn{margin-top:4px;color:#3a3a36;line-height:1.45}
   .photo-prev{max-width:100%;border-radius:10px;margin-top:10px;display:block}
   label.f{display:block;font-size:13px;font-weight:500;margin:12px 0 6px}
   .ok-line{color:var(--green);font-size:14px;font-weight:500}
@@ -244,7 +248,7 @@
     var nc=notifCard(); if(nc) app.appendChild(nc);
     var mc=maintCard(); if(mc) app.appendChild(mc);
     var t=todayStr();
-    var jobs=(data.jobs||[]).filter(function(j){ return j.date>=t || (j.kind==='clean' && !j.done && !doneLocal[j.id] && j.date>=addDays(t,-3)); });
+    var jobs=(data.jobs||[]).filter(function(j){ return j.date>=t || ((j.kind==='clean'||j.kind==='extra') && !j.done && !doneLocal[j.id] && j.date>=addDays(t,-3)); });
     if(!jobs.length){ app.appendChild(el('div',{class:'empty'},['No jobs scheduled right now.'])); return; }
     var byDay={}; jobs.forEach(function(j){ (byDay[j.date]=byDay[j.date]||[]).push(j); });
     Object.keys(byDay).sort().forEach(function(d){
@@ -287,17 +291,39 @@
   }
   function moveJob(d,ord,k,dir){ var a=ord.map(function(j){return j.id;}); var t2=a[k]; a[k]=a[k+dir]; a[k+dir]=t2; try{ localStorage.setItem('kaiaOrder:'+token+':'+d, JSON.stringify(a)); }catch(e){} render(); }
   function addDays(s,n){ var d=new Date(s+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+  function fmtEta(t){ var m=String(t||'').match(/^(\d{1,2}):(\d{2})/); if(!m) return String(t||''); var h=Number(m[1]); return (h%12||12)+':'+m[2]+' '+(h>=12?'PM':'AM'); }
+  function gBits(g){
+    var b=[]; if(!g) return b;
+    if(g.pax) b.push('\uD83D\uDC65 '+g.pax+' guest'+(g.pax==='1'?'':'s')+(g.kids&&g.kids!=='0'?' ('+g.kids+' kids)':''));
+    if(g.pets) b.push(g.pets==='0'?'No pets':'\uD83D\uDC3E '+(/^\d+$/.test(g.pets)?g.pets+' pet'+(g.pets==='1'?'':'s'):g.pets));
+    if(g.eta) b.push('\uD83D\uDD52 arrives '+fmtEta(g.eta));
+    if(g.nights) b.push(g.nights+' night'+(g.nights>1?'s':''));
+    if(g.farm || g.design) b.push(g.design?'\uD83C\uDF38 Room design \u00d7'+g.design:'No room design');
+    return b;
+  }
+  function detailsBox(j){
+    var g=null, head='';
+    if(j.kind==='clean' && j.next){ g=j.next; head='Next guests'+(j.next.date&&j.next.date!==j.date?' \u00b7 '+nice(j.next.date,{weekday:'short',month:'short',day:'numeric'}):' \u00b7 same day'); }
+    else if(j.kind==='design' && (data.jobs||[]).some(function(x){return x.kind==='sup' && x.id===j.id;})) return null;
+    else if((j.kind==='sup'||j.kind==='design') && j.g){ g=j.g; head='Arriving'+(g.guest?' \u00b7 '+g.guest:''); }
+    else if(j.kind==='extra' && j.note){ return el('div',{class:'gd'},[el('div',{class:'gn'},['\uD83D\uDCDD '+j.note])]); }
+    if(!g) return null;
+    var bits=gBits(g);
+    if(!bits.length && !g.note) return null;
+    return el('div',{class:'gd'},[el('div',{class:'gh'},[head]),bits.length?el('div',{class:'gb'},bits.map(function(x){return el('span',{},[x]);})):null,g.note?el('div',{class:'gn'},['\uD83D\uDCDD '+g.note]):null]);
+  }
   function jobCard(j,o){
     o=o||{};
     var isDone = j.done || doneLocal[j.id];
-    var kind = j.kind==='clean' ? 'Cleaning after check-out' : (j.kind==='sup' ? 'Guest arrival \u2014 supervise check-in' : 'Room design'+(j.count>1?' \u00d7'+j.count:''));
+    var kind = j.kind==='extra' ? (j.type+(j.time?' \u00b7 '+fmtEta(j.time):'')) : j.kind==='clean' ? 'Cleaning after check-out' : (j.kind==='sup' ? 'Guest arrival \u2014 supervise check-in' : 'Room design'+(j.count>1?' \u00d7'+j.count:''));
     var c=el('div',{class:'card job'+(isDone?' done':'')},[
       el('div',{class:'top'},[el('div',{style:'display:flex;gap:10px;align-items:flex-start'},[o.n?el('span',{class:'ordn'},[String(o.n)]):null,el('div',{},[el('b',{},[j.property]),el('div',{class:'k'},[kind+(j.guest?' \u00b7 '+j.guest:'')]),(j.kind==='clean'&&!isDone&&o.n!==undefined&&!j.sameDay)?el('div',{class:'k',style:'color:var(--accent)'},[reasonFor(j)]):null])]),el('div',{class:'pay'},[peso(j.pay)])]),
       j.sameDay&&!isDone?el('span',{class:'badge sd'},['\u26a1 Next guest arrives the same day \u2014 clean first']):null,
       isDone?el('span',{class:'badge ok'},['\u2713 Done'+(doneLocal[j.id]&&!j.done?' \u2014 sent to manager':'')]):null
     ]);
+    var db=detailsBox(j); if(db && !isDone) c.appendChild(db);
     if(o.up||o.down) c.appendChild(el('div',{class:'mv'},[o.up?el('button',{type:'button',class:'ghost',onclick:o.up},['\u2191 Earlier']):null,o.down?el('button',{type:'button',class:'ghost',onclick:o.down},['\u2193 Later']):null]));
-    if(j.kind==='clean' && !isDone && j.date<=todayStr()){
+    if((j.kind==='clean'||j.kind==='extra') && !isDone && j.date<=todayStr()){
       var file=el('input',{type:'file',accept:'image/*',capture:'environment',style:'display:none'});
       var btn=el('button',{type:'button'},['Mark as done']);
       var pbtn=el('button',{type:'button',class:'ghost'},['Done + photo']);
@@ -314,7 +340,7 @@
       pbtn.addEventListener('click',function(){ file.click(); });
       file.addEventListener('change',function(){ var f=file.files[0]; if(!f) return; shrink(f,1100,0.6).then(finish).catch(function(){ finish(null); }); });
       var cs0=checkSummary(j);
-      c.appendChild(el('button',{type:'button',class:'ghost',style:'width:100%;margin-top:10px',onclick:function(){ guideJob=j.id; guideOpen='check'; tab='guide'; render(); window.scrollTo(0,0); }},[cs0.used?('\u2611 Checklist '+cs0.done+'/'+cs0.total):'\u2611 Open checklist']));
+      if(j.kind==='clean'||/clean/i.test(j.type||'')) c.appendChild(el('button',{type:'button',class:'ghost',style:'width:100%;margin-top:10px',onclick:function(){ guideJob=j.id; guideOpen='check'; tab='guide'; render(); window.scrollTo(0,0); }},[cs0.used?('\u2611 Checklist '+cs0.done+'/'+cs0.total):'\u2611 Open checklist']));
       c.appendChild(el('div',{class:'acts'},[btn,pbtn,file]));
     }
     return c;
@@ -332,6 +358,7 @@
       if(w.cleanings) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.cleanings+' cleaning'+(w.cleanings>1?'s':'')]),el('span',{class:'mono'},[peso(w.cleanPay)])]));
       if(w.supervisions) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.supervisions+' guest supervision'+(w.supervisions>1?'s':'')]),el('span',{class:'mono'},[peso(w.supPay)])]));
       if(w.designs) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.designs+' room design'+(w.designs>1?'s':'')]),el('span',{class:'mono'},[peso(w.designPay)])]));
+      if(w.extraPay) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.extras+' extra job'+(w.extras>1?'s':'')]),el('span',{class:'mono'},[peso(w.extraPay)])]));
       if(w.fixedPay) rows.appendChild(el('div',{class:'row'},[el('span',{},['Fixed weekly pay']),el('span',{class:'mono'},[peso(w.fixedPay)])]));
       (w.adj||[]).forEach(function(a){ rows.appendChild(el('div',{class:'row'},[el('span',{},[(a.kind==='advance'?'Cash advance (vale)':a.kind==='bonus'?'Bonus':a.kind==='reimb'?'Reimbursement':'Deduction')+(a.note?' \u00b7 '+a.note:'')]),el('span',{class:'mono',style:'color:'+((a.kind==='bonus'||a.kind==='reimb')?'var(--green)':'var(--rust)')},[((a.kind==='bonus'||a.kind==='reimb')?'+':'\u2212')+peso(a.amount)])])); });
       if((w.adj||[]).length) rows.appendChild(el('div',{class:'row',style:'font-weight:600'},[el('span',{},['Total to receive']),el('span',{class:'mono'},[peso(w.total)])]));

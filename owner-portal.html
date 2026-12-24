@@ -210,6 +210,7 @@
 
     var card=el('div',{style:'background:var(--paper-raised);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:20px'});
     function line(lbl,val,strong){
+      if(!strong && !Number(val)) return document.createTextNode('');
       var row=el('div',{style:'display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);gap:10px'});
       row.appendChild(el('div',{style:(strong?'font-weight:500;':'')+'font-size:13px'},[lbl]));
       row.appendChild(el('div',{class:'mono',style:(strong?'font-weight:500;font-size:15px':'font-size:13px')},[fmt(val)]));
@@ -226,13 +227,22 @@
     card.appendChild(line('Condo dues', -(r.condoDues||0)));
     card.appendChild(line('Other expenses', -(r.other||0)));
     card.appendChild(line('Cleaning & laundry fee', -(r.cleaningLaundry||0)));
+    if(r.extraServices) card.appendChild(line('Extra services (cleaning, repairs, coordination)', -(r.extraServices||0)));
     if(r.staffSupervision) card.appendChild(line('Guest supervision (staff)', -r.staffSupervision));
-    if(r.staffFixed) card.appendChild(line('Fixed weekly staff pay', -r.staffFixed));
+    if(r.staffFixed) card.appendChild(line('Fixed weekly staff pay'+(r.staffFixedNames?' ('+r.staffFixedNames+')':''), -r.staffFixed));
     if(r.designOwner) card.appendChild(line('Room design fees (your share'+(r.designCount?', '+r.designCount+' design'+(r.designCount>1?'s':''):'')+')', r.designOwner));
+    (r.extras||[]).forEach(function(x){ card.appendChild(line(x.label, Number(x.amount)||0)); });
     var netRow=el('div',{style:'display:flex;justify-content:space-between;padding:12px 0 0'});
     netRow.appendChild(el('div',{style:'font-weight:600;font-size:14px'},['Net payout to you']));
     netRow.appendChild(el('div',{class:'mono',style:'font-weight:600;font-size:18px;color:'+((r.netOwner||0)<0?'var(--rust)':'var(--green)')},[fmt(r.netOwner)]));
     card.appendChild(netRow);
+    if(r.ownerCollected){
+      var oc=el('div',{style:'display:flex;justify-content:space-between;padding:8px 0 0;font-size:13px;color:var(--muted)'},[el('div',{},['Booking income already received by you']),el('div',{class:'mono'},['-'+fmt(r.ownerCollected)])]);
+      card.appendChild(oc);
+      var remit=Number(r.remitToManager)||0, pay=Number(r.payToOwner)||0;
+      card.appendChild(el('div',{style:'display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 12px;margin-top:8px;background:#EEF2F0;border-radius:8px'},[el('div',{style:'font-weight:600;font-size:14px'},[remit>0?'Amount to remit to your property manager':'Payout to you']),el('div',{class:'mono',style:'font-weight:600;font-size:18px;color:#3E6259'},[fmt(remit>0?remit:pay)])]));
+    }
+    if(r.note){ card.appendChild(el('div',{style:'margin-top:14px;padding:12px 14px;background:var(--line-soft,#F3F2EF);border-radius:8px;font-size:13.5px;line-height:1.55;white-space:pre-wrap'},[el('div',{style:'font-size:11px;color:var(--muted);margin-bottom:3px'},['Note from your property manager']),String(r.note)])); }
     wrap.appendChild(card);
 
     var payCard=el('div',{style:'background:var(--paper-raised);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:20px'});
