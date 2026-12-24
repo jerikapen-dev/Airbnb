@@ -78,6 +78,15 @@
   .gh{font-size:11.5px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
   .gb{display:flex;flex-wrap:wrap;gap:4px 12px}
   .gn{margin-top:4px;color:#3a3a36;line-height:1.45}
+  .ui{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:13.5px}
+  .ui>summary{cursor:pointer;padding:9px 0;font-weight:600;color:var(--accent);list-style:none}
+  .ui>summary::-webkit-details-marker{display:none}
+  .ui-r{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--line2)}
+  .ui-l{flex:none;width:96px;color:var(--soft);font-size:12.5px}
+  .ui-v{flex:1;font-weight:500;word-break:break-word}
+  .ui-n{padding:6px 0;border-top:1px solid var(--line2);line-height:1.45}
+  .ui-links{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 10px;border-top:1px solid var(--line2)}
+  .ui-a{display:inline-block;padding:7px 11px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px;background:#fff}
   .photo-prev{max-width:100%;border-radius:10px;margin-top:10px;display:block}
   label.f{display:block;font-size:13px;font-weight:500;margin:12px 0 6px}
   .ok-line{color:var(--green);font-size:14px;font-weight:500}
@@ -94,6 +103,7 @@
   .gbody{font-size:14px;line-height:1.55}
   .gcard>summary{padding:12px 14px;font-size:15px}
   .ck{padding:8px 2px}
+.kaia-logo{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1}.kaia-logo svg{display:block;width:auto}.kaia-sub{font-family:Inter,sans-serif;font-size:9.5px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:#6E6E68}
 </style>
 </head>
 <body>
@@ -117,6 +127,7 @@
   var db=null, data=null, tab='jobs';
   var doneLocal={}; try{ doneLocal=JSON.parse(localStorage.getItem('kaiaCleanerDone:'+token)||'{}'); }catch(e){}
 
+  function kaiaLogo(h,color,sub){ var w=document.createElement('span'); w.className='kaia-logo'; w.innerHTML='<svg viewBox="-6 -2 326 114" height="'+h+'" fill="none" stroke="'+(color||'#141414')+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="KAIA"><path d="M6 6V104"/><path d="M56 6L13 54L58 104"/><path d="M88 104V46L128 10L168 46V104"/><path d="M116 104V88a12 12 0 0 1 24 0V104"/><path d="M197 6V104"/><path d="M227 104V46L267 10L307 46V104"/><rect x="257.5" y="73" width="19" height="31" rx="5" fill="#B95A30" stroke="none"/></svg>'+(sub?'<span class="kaia-sub">'+sub+'</span>':''); return w; }
   function el(tag,attrs,kids){ var e=document.createElement(tag); attrs=attrs||{};
     Object.keys(attrs).forEach(function(k){ var v=attrs[k]; if(v==null||v===false) return; if(k==='style') e.style.cssText=v; else if(k.indexOf('on')===0&&typeof v==='function') e.addEventListener(k.slice(2),v); else e.setAttribute(k,v===true?'':v); });
     (kids||[]).forEach(function(c){ if(c==null||c===false) return; e.appendChild(typeof c==='string'||typeof c==='number'?document.createTextNode(String(c)):c); }); return e; }
@@ -131,7 +142,7 @@
   function askForLink(){
     app.innerHTML='';
     var inp=el('input',{placeholder:'Paste the link from your manager'});
-    app.appendChild(el('div',{class:'brand'},['KAIA Property Management']));
+    app.appendChild(el('div',{class:'brand',style:'margin-bottom:8px'},[kaiaLogo(26,'#141414','Property Management')]));
     app.appendChild(el('h1',{},['Welcome!']));
     app.appendChild(el('div',{class:'card',style:'margin-top:14px'},[
       el('div',{class:'note',style:'margin-bottom:10px'},['Paste the link your manager sent you (only needed once on this phone).']), inp,
@@ -174,7 +185,7 @@
   function render(){
     app.innerHTML='';
     var first=String(data.name||'').split(' ')[0];
-    app.appendChild(el('div',{class:'brand'},['KAIA Property Management']));
+    app.appendChild(el('div',{class:'brand',style:'margin-bottom:8px'},[kaiaLogo(26,'#141414','Property Management')]));
     app.appendChild(el('h1',{},['Hi'+(first?' '+first:'')+'!']));
     app.appendChild(el('div',{class:'sub'},[el('a',{href:'#',style:'float:right;color:var(--accent);text-decoration:none',onclick:function(ev){ ev.preventDefault(); getOnce(); toast('Refreshed'); }},['\u21bb Refresh']),'Updated '+(data.updatedAt?new Date(data.updatedAt).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')]));
     if(tab==='jobs') renderJobs(); else if(tab==='pay') renderPay(); else if(tab==='supplies') renderSupplies(); else if(tab==='guide') renderGuide(); else renderReport();
@@ -238,7 +249,7 @@
         sendReport({kind:'issue',propertyId:m.pid,text:'Done: '+m.name,maint:{task:m.task},photo:null}).then(function(){ maintSent[m.pid+'|'+m.task]=todayStr(); try{ localStorage.setItem('kaiaMaint:'+token,JSON.stringify(maintSent)); }catch(e){} toast('Thank you! Recorded.'); render(); })
         .catch(function(){ b.disabled=false; b.textContent='Done'; toast('Could not send \u2014 check your internet.'); }); });
       var tip=el('details',{style:'font-size:12.5px;margin-top:2px'},[el('summary',{style:'cursor:pointer;color:var(--accent)'},['How']),el('div',{class:'note',style:'margin-top:4px'},[m.tip])]);
-      return el('div',{class:'row',style:'align-items:center'},[el('span',{style:'flex:1;min-width:0'},[el('b',{style:'font-weight:500'},[m.name]),el('span',{class:'note',style:'display:block'},[m.property.split(' | ')[0]+' \u00b7 '+(m.status==='Overdue'?'overdue':m.status==='Due soon'?'due '+nice(m.next,{month:'short',day:'numeric'}):'not recorded yet')]),tip]),b]);
+      return el('div',{class:'row',style:'align-items:center'},[el('span',{style:'flex:1;min-width:0'},[el('b',{style:'font-weight:500'},[m.name+(m.pay?' \u00b7 '+peso(m.pay):'')]),el('span',{class:'note',style:'display:block'},[m.property.split(' | ')[0]+' \u00b7 '+(m.status==='Overdue'?'overdue':m.status==='Due soon'?'due '+nice(m.next,{month:'short',day:'numeric'}):'not recorded yet')]),tip]),b]);
     }
     now.forEach(function(m){ c.appendChild(row(m)); });
     if(unk.length){ var d=el('details',{style:'margin-top:6px'},[el('summary',{style:'cursor:pointer;font-size:13px;color:var(--soft)'},['Not recorded yet ('+unk.length+')'])]); unk.forEach(function(m){ d.appendChild(row(m)); }); c.appendChild(d); }
@@ -301,6 +312,23 @@
     if(g.farm || g.design) b.push(g.design?'\uD83C\uDF38 Room design \u00d7'+g.design:'No room design');
     return b;
   }
+  function unitInfoBox(pid,open){
+    var i=(data.unitInfo||{})[pid]; if(!i) return null;
+    var rows=[];
+    function r(lbl,val){ if(val) rows.push(el('div',{class:'ui-r'},[el('span',{class:'ui-l'},[lbl]),el('span',{class:'ui-v'},[val])])); }
+    r('Wi-Fi',i.wifiName?(i.wifiName+(i.wifiPass?' \u00b7 '+i.wifiPass:'')):'');
+    r('Door code',i.door); r('Parking',i.parking); r('Trash',i.trash);
+    r('Guest check-in / out',(i.checkIn?fmtEta(i.checkIn):'')+(i.checkOut?' \u2013 '+fmtEta(i.checkOut):''));
+    r('Address',i.address);
+    if(i.notes) rows.push(el('div',{class:'ui-n'},['\uD83D\uDCDD '+i.notes]));
+    var links=[];
+    if(i.mapUrl) links.push(el('a',{href:i.mapUrl,target:'_blank',rel:'noopener',class:'ui-a'},['\uD83D\uDCCD Map']));
+    (i.contacts||[]).forEach(function(c){ if(c.phone) links.push(el('a',{href:'tel:'+String(c.phone).replace(/[^\d+]/g,''),class:'ui-a'},['\uD83D\uDCDE '+(c.label||'Call')])); });
+    if(links.length) rows.push(el('div',{class:'ui-links'},links));
+    if(!rows.length) return null;
+    var d=el('details',{class:'ui'},[el('summary',{},['\u2139\uFE0F Unit info'])].concat(rows)); if(open) d.setAttribute('open','open');
+    return d;
+  }
   function detailsBox(j){
     var g=null, head='';
     if(j.kind==='clean' && j.next){ g=j.next; head='Next guests'+(j.next.date&&j.next.date!==j.date?' \u00b7 '+nice(j.next.date,{weekday:'short',month:'short',day:'numeric'}):' \u00b7 same day'); }
@@ -322,6 +350,7 @@
       isDone?el('span',{class:'badge ok'},['\u2713 Done'+(doneLocal[j.id]&&!j.done?' \u2014 sent to manager':'')]):null
     ]);
     var db=detailsBox(j); if(db && !isDone) c.appendChild(db);
+    var ui=unitInfoBox(j.pid,false); if(ui && !isDone) c.appendChild(ui);
     if(o.up||o.down) c.appendChild(el('div',{class:'mv'},[o.up?el('button',{type:'button',class:'ghost',onclick:o.up},['\u2191 Earlier']):null,o.down?el('button',{type:'button',class:'ghost',onclick:o.down},['\u2193 Later']):null]));
     if((j.kind==='clean'||j.kind==='extra') && !isDone && j.date<=todayStr()){
       var file=el('input',{type:'file',accept:'image/*',capture:'environment',style:'display:none'});
@@ -572,6 +601,8 @@
   function renderGuide(){
     app.appendChild(el('div',{style:'margin:14px 0 10px;font-size:14px;color:var(--soft)'},['Everything you need to know to make every guest happy. Tap a topic to open it.']));
     app.appendChild(renderChecklist());
+    var uids=Object.keys(data.unitInfo||{});
+    if(uids.length) app.appendChild(g('Your units \u2014 Wi-Fi, door codes, contacts','units',uids.map(function(id){ var b=unitInfoBox(id,true); return el('div',{style:'margin-bottom:8px'},[el('div',{style:'font-weight:600;margin:6px 0 0'},[data.unitInfo[id].name.split(' | ')[0]]),b]); })));
     app.appendChild(g('What is turnover cleaning?','turnover',[
       P('Turnover cleaning is the cleaning we do after one guest checks out and before the next guest checks in.'),
       el('div',{class:'hl'},['Goal: the unit should look and feel like a hotel room that nobody has used yet.']),
