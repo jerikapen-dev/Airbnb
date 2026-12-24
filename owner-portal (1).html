@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KAIA Property Management — Owner Report</title>
+<link rel="icon" href="kaia-icon-192.png">
+<link rel="apple-touch-icon" href="kaia-icon-192.png">
 <style>
   :root{
     --paper:#FBFBFA; --paper-raised:#FFFFFF; --ink:#1C1C1A; --ink-soft:#8C8C86; --muted:#8C8C86;
@@ -27,6 +29,7 @@
   table.cardify td::before{content:attr(data-label);color:var(--muted);font-family:inherit;font-size:12px;text-align:left}
 }
 @media print{ button,select{display:none!important} }
+.kaia-logo{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1}.kaia-logo svg{display:block;width:auto}.kaia-sub{font-family:Inter,sans-serif;font-size:9.5px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:#6E6E68}
 </style>
 </head>
 <body>
@@ -59,6 +62,8 @@
   function fmt(n){ n=Number(n||0); return (n<0?'-':'')+'₱'+Math.abs(Math.round(n)).toLocaleString(); }
   function slugifyUsername(u){ return String(u||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
   function tokenFor(u,p){ return slugifyUsername(u)+'__'+String(p||'').trim(); }
+  function kaiaLogo(h,color,sub){ var w=document.createElement('span'); w.className='kaia-logo'; w.innerHTML='<svg viewBox="-6 -2 326 114" height="'+h+'" fill="none" stroke="'+(color||'#141414')+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="KAIA"><path d="M6 6V104"/><path d="M56 6L13 54L58 104"/><path d="M88 104V46L128 10L168 46V104"/><path d="M116 104V88a12 12 0 0 1 24 0V104"/><path d="M197 6V104"/><path d="M227 104V46L267 10L307 46V104"/><rect x="257.5" y="73" width="19" height="31" rx="5" fill="#B95A30" stroke="none"/></svg>'+(sub?'<span class="kaia-sub">'+sub+'</span>':''); return w; }
+
   function el(tag,attrs,children){
     var e=document.createElement(tag);
     attrs=attrs||{};
@@ -91,7 +96,7 @@
   function renderLogin(prefill, errorMsg){
     app.innerHTML='';
     var wrap=el('div',{style:'max-width:380px;margin:60px auto;'});
-    wrap.appendChild(el('div',{style:'font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px'},['KAIA Property Management']));
+    wrap.appendChild(el('div',{style:'margin-bottom:14px'},[kaiaLogo(34,'#141414','Property Management')]));
     wrap.appendChild(el('div',{style:'font-family:Georgia,serif;font-size:22px;margin-bottom:4px'},['Owner Report']));
     wrap.appendChild(el('div',{style:'font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.5'},['Enter the username and PIN given to you by your property manager.']));
     var userInp=el('input',{placeholder:'Username',value:(prefill&&prefill.u)||''});
@@ -123,7 +128,7 @@
   function monthName(mk){ return MONTHS[Number(mk.slice(5,7))-1]+' '+mk.slice(0,4); }
   function header(months, data){
     var w=el('div',{});
-    w.appendChild(el('div',{style:'font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px'},['KAIA Property Management \u00b7 Owner report']));
+    w.appendChild(el('div',{style:'margin-bottom:10px'},[kaiaLogo(26,'#141414','Property Management \u00b7 Owner report')]));
     w.appendChild(el('div',{style:'font-family:Georgia,serif;font-size:21px;margin-bottom:12px'},[data.label||data.ownerName||'Owner report']));
     return w;
   }
