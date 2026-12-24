@@ -1299,6 +1299,8 @@ body.role-ops .fin{display:none!important}
     bookings.filter(function(b){return b.source==='block' && !Number(b.amount) && b.checkOut>=addDays(today(),-14);}).slice(0,4).forEach(function(b){ items.push({type:'booking', tone:'amber', text:'Direct booking from blocked dates: '+b.guest+' at '+propShort(b.propertyId)+' ('+niceDay(b.checkIn)+' \u2192 '+niceDay(b.checkOut)+') \u2014 add the amount so owner reports are right'}); });
     var stLow=(stockroom||[]).filter(function(x){return Number(x.qty)<=Number(x.min||0);}); if(stLow.length) items.push({type:'supplies', tone:'amber', text:'Stockroom running low: '+stLow.map(function(x){return x.name+' ('+x.qty+')';}).join(', ')+' \u2014 time to buy'});
     extraJobsBetween(today(),addDays(today(),2)).filter(function(x){return !cleaningDone[x.id];}).forEach(function(x){ items.push({type:'extra', tone:'amber', text:(x.date===today()?'Today':'Tomorrow')+': '+x.type+' at '+propShort(x.propertyId)+' \u2014 '+(cleaners[x.personIndex]||'unassigned')}); });
+    try{ if(!isOps() && new Date(today()+'T00:00:00').getDay()===6){ var lw=addDays(saturdayOnOrBefore(today()),-7), due=computePayroll(lw).filter(function(p){return p.pay>0 && !paidRecord(lw,p.name);}); if(due.length) items.push({type:'paycheck', tone:'amber', text:'Payday today: '+due.map(function(p){return p.name+' '+peso0(p.pay);}).join(' \u00b7 ')}); } }catch(e){}
+    try{ if(!isOps()){ var pa=payAudit(); if(new Date(today()+'T00:00:00').getDay()===6){ var lw2=addDays(saturdayOnOrBefore(today()),-7); pa.unpaid=pa.unpaid.filter(function(x){return x.week!==lw2;}); pa.total=pa.unpaid.reduce(function(s9,x){return s9+x.amount;},0)+pa.diff.reduce(function(s9,x){return s9+(x.diff>0?x.diff:0);},0); } var pn=pa.unpaid.length+pa.diff.filter(function(x){return x.diff>0;}).length; if(pn) items.push({type:'paycheck', tone:'rust', text:'Staff pay to check: '+peso0(pa.total)+' not marked paid ('+pn+' item'+(pn>1?'s':'')+')'}); if(pa.orphan.length) items.push({type:'paycheck', tone:'rust', text:pa.orphan.length+' upcoming job'+(pa.orphan.length>1?'s':'')+' assigned to staff who stopped working'}); } }catch(e){}
     var pendX=(issues||[]).filter(function(x){return x.type==='expense' && x.status==='pending';}); if(pendX.length) items.push({type:'expensein', tone:'amber', text:pendX.length+' expense'+(pendX.length>1?'s':'')+' from cleaners to approve'+(pendX.some(function(x){return x.exp&&x.exp.own;})?' (some need reimbursement)':'')});
     (issues||[]).filter(function(x){return x.status!=='resolved' && x.type!=='expense';}).forEach(function(x){ items.push({type:'issue', tone:'red', text:'Problem reported at '+propShort(x.propertyId)+(x.by?' by '+x.by:'')+': '+String(x.text||'').slice(0,90)}); });
     upcomingVacancies(14).forEach(function(p){
@@ -1450,7 +1452,7 @@ body.role-ops .fin{display:none!important}
     var acctBtn=el('button',{class:'ghost small acct',type:'button',title:'Account & backup',onclick:function(){goTab('backup');}},[(currentUser&&currentUser.email)?currentUser.email:'Account']);
     if(!isOwnerRole()) root.appendChild(el('div',{class:'rolebar'},['Team member \u00b7 '+(isOps()?'Operations access (money screens hidden)':'Full access')]));
     root.appendChild(el('div',{class:'hdr2'},[
-      el('h1',{class:'bm',style:'margin:0','aria-label':'KAIA Property Management'},[kaiaLogo(24,'#141414','Property Management')]),
+      el('h1',{class:'bm',style:'margin:0','aria-label':'KAIA Property Management'},[kaiaLogo(32,'#141414','Property Management')]),
       el('div',{class:'tools'},[acctBtn,undoBtn,redoBtn])
     ]));
   }
@@ -1487,9 +1489,9 @@ body.role-ops .fin{display:none!important}
     }
     var items=computeAttentionItems();
     if(items.length){
-      var TAB_FOR={extra:'cleaning',expensein:'expenses',booking:'bookings',calendar:'calsync',sheet:'calsync',pricing:'pricing',vacancy:'pricing',maintenance:'maintenance',cleaning:'cleaning',supplies:'supplies',issue:'maintenance'};
+      var TAB_FOR={paycheck:'cleaning',extra:'cleaning',expensein:'expenses',booking:'bookings',calendar:'calsync',sheet:'calsync',pricing:'pricing',vacancy:'pricing',maintenance:'maintenance',cleaning:'cleaning',supplies:'supplies',issue:'maintenance'};
       var ab=el('details',{class:'alerts'},[el('summary',{},['To do ('+items.length+') \u25be'])]);
-      items.slice(0,40).forEach(function(it){ ab.appendChild(el('div',{class:'al',onclick:function(){goTab(TAB_FOR[it.type]||'overview');}},[el('span',{},[it.text.replace(/\s*\((Calendar sync|Pricing) tab\)/,'')]),el('span',{class:'go'},['Open \u203a'])])); });
+      items.slice(0,40).forEach(function(it){ ab.appendChild(el('div',{class:'al',onclick:function(){ if(it.type==='paycheck'){ cleaningView='pay'; payrollWeekStart=saturdayOnOrBefore(today()); } goTab(TAB_FOR[it.type]||'overview');}},[el('span',{},[it.text.replace(/\s*\((Calendar sync|Pricing) tab\)/,'')]),el('span',{class:'go'},['Open \u203a'])])); });
       panel.appendChild(ab);
     }
 
@@ -2441,9 +2443,43 @@ body.role-ops .fin{display:none!important}
     box.appendChild(el('div',{style:'font-size:12px;color:var(--ink-soft);margin-top:6px'},['Check the unit, then approve. \u201cBill to owner\u201d puts it on that unit\u2019s owner report; untick it if you will shoulder it yourself. \u201cReimburse\u201d adds it to that person\u2019s pay this week. You can still edit it later in the expenses list.']));
     panel.appendChild(box);
   }
+  // Old cleaning job orders that were saved as expenses -> turn them into extra jobs so they reach payroll
+  var CLEAN_EXP_CATS={'Cleaning':'Mid-stay cleaning','Deep cleaning':'Deep cleaning','Grease trap':'Maintenance','Aircon cleaning':'Maintenance'};
+  function renderAssignCleaningExpenses(panel){
+    var list=expenses.filter(function(e){ return CLEAN_EXP_CATS[e.category] && !e.noAssign && !e.ownExpense; }).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+    if(!list.length) return;
+    var box=el('div',{class:'hsec',style:'border-color:var(--amber)'});
+    box.appendChild(el('h3',{},['Cleaning jobs recorded as expenses ('+list.length+')']));
+    box.appendChild(el('div',{style:'font-size:12.5px;color:var(--ink-soft);margin-bottom:6px;line-height:1.5'},['These were saved as expenses, so no one got paid for them in payroll. Pick who did the job and how much she gets, then tap Assign. It becomes an extra job in her payroll for that week, and the owner is still billed the same amount (it moves to \u201cExtra services\u201d on the owner report).']));
+    list.forEach(function(e){
+      var p=props.find(function(x){return x.id===e.propertyId;});
+      var defIdx=p?defaultCleanerIndexFor(p,e.date,0):0;
+      var pS=el('select',{class:'dl-sel'},cleaners.map(function(n,i){return staffOption(n,i);})); pS.value=String(defIdx);
+      var tS=el('select',{class:'dl-sel'},EXTRA_TYPES.map(function(t){return el('option',{value:t},[t]);})); tS.value=CLEAN_EXP_CATS[e.category];
+      function defPay(){ if(e.actualCost!=null && e.actualCost!=='') return Number(e.actualCost)||0; var r=personalRateFor(Number(pS.value)); return r!==null?r:turnoverRateFor(e.propertyId); }
+      var payI=el('input',{type:'number',min:'0',step:'1',value:defPay(),style:'width:90px;min-height:32px;padding:4px 8px'});
+      pS.addEventListener('change',function(){ if(e.actualCost==null||e.actualCost==='') payI.value=defPay(); });
+      var wk=saturdayOnOrBefore(e.date), paidWarn=Object.keys((staffPay.paid||{})[wk]||{}).length?el('div',{style:'font-size:11.5px;color:var(--amber);margin-top:4px'},['Payroll for that week ('+niceDay(wk)+') was already marked paid for someone \u2014 if you paid her separately, mark the difference after assigning.']):null;
+      box.appendChild(el('div',{style:'padding:10px 0;border-top:1px solid var(--line-soft)'},[
+        el('div',{style:'display:flex;justify-content:space-between;gap:10px'},[el('div',{},[el('b',{style:'font-weight:600'},[propShort(e.propertyId)+' \u00b7 '+e.category]),el('div',{style:'font-size:12.5px;color:var(--ink-soft)'},[niceDay(e.date)+(e.item?' \u00b7 '+e.item:'')+(e.note?' \u00b7 '+String(e.note).slice(0,60):'')])]),el('div',{class:'mono',style:'text-align:right'},[peso0(e.amount),el('div',{style:'font-size:11px;color:var(--ink-soft)'},['billed to owner'])])]),
+        el('div',{style:'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12.5px'},[pS,tS,'pay \u20B1',payI,
+          el('button',{type:'button',class:'small',onclick:function(){
+            pushUndoSnapshot();
+            var id=uid();
+            extraJobs.push({id:id,date:e.date,time:'',propertyId:e.propertyId,type:tS.value,personIndex:Number(pS.value),pay:Math.abs(Number(payI.value)||0),bill:'owner',billAmount:Math.abs(Number(e.amount)||0),bookingId:'',note:(e.item||e.category)+' (moved from expenses)',fromExpense:e.id});
+            cleaningDone[id]=true;
+            expenses=expenses.filter(function(x){return x.id!==e.id;});
+            Promise.all([save('extraJobs',extraJobs),save('cleaningDone',cleaningDone),save('expenses',expenses)]).then(render);
+          }},['Assign']),
+          el('button',{type:'button',class:'small ghost',onclick:function(){ e.noAssign=true; save('expenses',expenses).then(render); }},['Not a staff job'])]),
+        paidWarn]));
+    });
+    panel.appendChild(box);
+  }
   function renderExpenses(panel){
     panel.appendChild(el('div',{class:'section-title'},['Expenses']));
     renderCleanerExpenses(panel);
+    renderAssignCleaningExpenses(panel);
     var form=el('form',{class:'row',onsubmit:function(ev){
       ev.preventDefault();
       var propertyId=form.querySelector('[name=propertyId]').value;
@@ -4746,7 +4782,60 @@ body.role-ops .fin{display:none!important}
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){ alert('Copied \u2014 paste it in Messenger, Viber or SMS.'); })
       .catch(function(){ window.prompt('Copy this:',txt); });
   }
+  // ================= Pay check: never miss staff pay =================
+  function payTrackFrom(){
+    if(staffPay.payTrackFrom) return saturdayOnOrBefore(staffPay.payTrackFrom);
+    var ks=Object.keys(staffPay.paid||{}).sort();
+    var cur=saturdayOnOrBefore(today());
+    return ks.length ? ks[0] : addDays(cur,-7);
+  }
+  function payAudit(){
+    var t=today(), cur=saturdayOnOrBefore(t), from=payTrackFrom(), out={unpaid:[],diff:[],orphan:[],total:0,from:from};
+    var guard=0;
+    for(var w=from; w<cur && guard++<60; w=addDays(w,7)){
+      var payday=addDays(w,7); if(payday>t) break;
+      computePayroll(w).forEach(function(p){
+        if(!(p.pay>0) && !(p.adj||[]).length) return;
+        var rec=paidRecord(w,p.name);
+        if(!rec){ if(p.pay>0){ out.unpaid.push({week:w,payday:payday,name:p.name,amount:p.pay}); out.total+=p.pay; } }
+        else { var d=Math.round(p.pay)-Math.round(Number(rec.amount)||0); if(Math.abs(d)>=1){ out.diff.push({week:w,payday:payday,name:p.name,amount:p.pay,paid:Number(rec.amount)||0,diff:d}); if(d>0) out.total+=d; } }
+      });
+    }
+    // jobs that would be paid to someone who no longer works here (from today on)
+    computeCleaningTasks(t,30).forEach(function(x){ if(isStopped(x.cleanerIndex)) out.orphan.push({date:x.date,what:'Cleaning \u00b7 '+propShort(x.propertyId),who:cleaners[x.cleanerIndex]}); });
+    computeSupervisionTasks(t,30).forEach(function(x){ if(isStopped(x.personIndex)) out.orphan.push({date:x.date,what:'Guest supervision \u00b7 '+propShort(x.propertyId),who:cleaners[x.personIndex]}); });
+    extraJobsBetween(t,addDays(t,30)).forEach(function(x){ if(isStopped(Number(x.personIndex))||!cleaners[x.personIndex]) out.orphan.push({date:x.date,what:x.type+' \u00b7 '+propShort(x.propertyId),who:cleaners[x.personIndex]||'nobody'}); });
+    out.unassignedExp=expenses.filter(function(e){ return CLEAN_EXP_CATS[e.category] && !e.noAssign && !e.ownExpense; }).length;
+    return out;
+  }
+  function renderPayCheck(panel){
+    var a=payAudit(), n=a.unpaid.length+a.diff.filter(function(x){return x.diff>0;}).length;
+    var ok=!n && !a.orphan.length && !a.unassignedExp;
+    var box=el('div',{class:'hsec',style:ok?'':'border-color:var(--rust)'});
+    box.appendChild(el('h3',{},[ok?'\u2713 Pay check \u2014 nothing missed':'Pay check \u2014 '+(a.total?peso0(a.total)+' still owed':'needs a look')]));
+    box.appendChild(el('div',{style:'font-size:12px;color:var(--ink-soft);margin-bottom:6px'},['Checking every pay week since '+niceDay(a.from)+' whose payday has passed.']));
+    a.unpaid.slice().reverse().forEach(function(x){
+      box.appendChild(el('div',{class:'hrow'},[el('span',{},[el('b',{style:'font-weight:500'},[x.name+' \u2014 not marked paid']),el('span',{class:'sub'},['Week '+niceDay(x.week)+' \u2013 '+niceDay(addDays(x.week,6))+' \u00b7 payday '+niceDay(x.payday)])]),
+        el('span',{style:'display:flex;gap:6px;align-items:center'},[el('span',{class:'mono'},[peso0(x.amount)]),
+          el('button',{type:'button',class:'small',onclick:function(){ setPaid(x.week,x.name,x.amount,true); save('staffPay',staffPay); render(); }},['Mark paid']),
+          el('button',{type:'button',class:'small ghost',onclick:function(){ payrollWeekStart=x.week; cleaningView='pay'; goTab('cleaning'); }},['Open'])])]));
+    });
+    a.diff.slice().reverse().forEach(function(x){
+      box.appendChild(el('div',{class:'hrow'},[el('span',{},[el('b',{style:'font-weight:500'},[x.name+' \u2014 '+(x.diff>0?'owed '+peso0(x.diff)+' more':'overpaid '+peso0(-x.diff))]),el('span',{class:'sub'},['Week '+niceDay(x.week)+' \u00b7 paid '+peso0(x.paid)+', total is now '+peso0(x.amount)+' (jobs changed after you paid)'])]),
+        el('span',{style:'display:flex;gap:6px;align-items:center'},[
+          el('button',{type:'button',class:'small',onclick:function(){ setPaid(x.week,x.name,x.amount,true); save('staffPay',staffPay); render(); }},[x.diff>0?'Paid the difference':'OK, update total']),
+          el('button',{type:'button',class:'small ghost',onclick:function(){ payrollWeekStart=x.week; cleaningView='pay'; goTab('cleaning'); }},['Open'])])]));
+    });
+    if(a.orphan.length){ box.appendChild(el('div',{class:'hrow'},[el('span',{},[el('b',{style:'font-weight:500;color:var(--rust)'},[a.orphan.length+' upcoming job'+(a.orphan.length>1?'s are':' is')+' assigned to someone who stopped working']),el('span',{class:'sub'},[a.orphan.slice(0,4).map(function(o){return niceDay(o.date)+' '+o.what+' ('+o.who+')';}).join(' \u00b7 ')])]),el('button',{type:'button',class:'small ghost',onclick:function(){ cleaningView='schedule'; goTab('cleaning'); }},['Fix in schedule'])])); }
+    if(a.unassignedExp){ box.appendChild(el('div',{class:'hrow'},[el('span',{},[el('b',{style:'font-weight:500'},[a.unassignedExp+' cleaning job'+(a.unassignedExp>1?'s':'')+' saved as expenses \u2014 not in anyone\u2019s pay']),el('span',{class:'sub'},['Assign them to the cleaner who did them'])]),el('button',{type:'button',class:'small ghost',onclick:function(){ goTab('expenses'); }},['Assign'])])); }
+    if(!ok){ box.appendChild(el('button',{type:'button',class:'small ghost',style:'margin-top:8px',onclick:function(){ var cw=saturdayOnOrBefore(today()); if(!confirm('Mark everything before this week ('+niceDay(cw)+') as already paid? The Pay check will start from this week.')) return; staffPay.payTrackFrom=cw; save('staffPay',staffPay); render(); }},['Everything before this week is already paid'])); }
+    var fI=el('input',{type:'date',value:a.from,style:'max-width:160px;min-height:32px;padding:4px 8px'});
+    fI.addEventListener('change',function(){ staffPay.payTrackFrom=fI.value||''; save('staffPay',staffPay); render(); });
+    box.appendChild(el('details',{style:'margin-top:8px;font-size:12.5px'},[el('summary',{style:'cursor:pointer;color:var(--accent)'},['Change the start date']),el('div',{style:'display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap'},['Check pay weeks from',fI,el('span',{style:'color:var(--ink-soft)'},['(set this to when you started marking pay in the dashboard, so older weeks you paid outside it don\u2019t show)'])])]));
+    panel.appendChild(box);
+  }
   function renderPayView(panel){
+    renderPayCheck(panel);
     var week=payrollWeekStart, end=addDays(week,6), payday=addDays(week,7);
     var cur=saturdayOnOrBefore(today());
     var pr=computePayroll(week), payList=pr.filter(function(p){return p.gross>0 || (p.adj||[]).length;});
