@@ -839,9 +839,38 @@
     return box;
   }
   function renderReportFresh(){ tab='report'; render(); }
-  var repView='';
+  var repView='', xreqId='';
+  var XTYPES=['Grease trap cleaning','Deep cleaning','Mid-stay cleaning','Repair','Maintenance','Coordination / overseeing','Other'];
+  function renderExtraForm(){
+    var units=(data.allUnits&&data.allUnits.length?data.allUnits:data.units)||[];
+    if(!xreqId) xreqId='xr'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    var c=el('div',{class:'card',style:'margin-top:10px'});
+    c.appendChild(el('div',{class:'note',style:'margin-bottom:4px'},['Did a job that was not on your list? Send it here. Your manager approves it and it is added to your pay.']));
+    var tS=el('select',{},XTYPES.map(function(t){return el('option',{value:t},[t]);}));
+    var uS=el('select',{},units.map(function(u){return el('option',{value:u.id},[u.name]);}));
+    var dI=el('input',{type:'date',value:todayStr()});
+    var wI=el('input',{placeholder:'What did you do? e.g. cleaned grease trap under kitchen sink'});
+    var aI=el('input',{type:'number',inputmode:'decimal',min:'0',placeholder:'\u20B1 Agreed pay (leave empty if not sure)'});
+    function fld(l,x){ c.appendChild(el('label',{class:'f'},[l])); c.appendChild(x); }
+    fld('Job',tS); fld('Unit',uS); fld('Date',dI); fld('Details',wI); fld('Pay',aI);
+    var phWrap=el('div',{});
+    function drawPh(){ phWrap.innerHTML=''; var meta={pid:uS.value,bookingId:xreqId,label:tS.value+' \u00b7 '+((units.find(function(u){return u.id===uS.value;})||{}).name||'')}; phWrap.appendChild(el('label',{class:'f'},['\uD83D\uDCF7 Before and after photos'])); phWrap.appendChild(el('div',{class:'phrow'},[photoButton('j:'+xreqId,'before',meta,'Before'),photoButton('j:'+xreqId,'after',meta,'After')])); }
+    uS.addEventListener('change',drawPh); tS.addEventListener('change',drawPh); drawPh(); c.appendChild(phWrap);
+    var send=el('button',{type:'button',style:'width:100%;margin-top:14px'},['Send to manager']);
+    send.addEventListener('click',function(){
+      if(/grease/i.test(tS.value) && (!phCount('j:'+xreqId,'before')||!phCount('j:'+xreqId,'after')) && !confirm('Grease trap: please send BEFORE and AFTER photos.\n\nSend anyway?')) return;
+      send.disabled=true; send.textContent='Sending\u2026';
+      sendReport({kind:'issue',propertyId:uS.value,text:tS.value+(wI.value.trim()?': '+wI.value.trim():''),extraReq:{id:xreqId,type:tS.value,date:dI.value||todayStr(),what:(tS.value+(wI.value.trim()?' \u2014 '+wI.value.trim():'')).slice(0,200),amount:Number(aI.value)||0},photo:null}).then(function(){
+        c.innerHTML=''; c.appendChild(el('div',{class:'ok-line'},['\u2713 Sent. Your manager will approve it and it will show in My pay.'])); xreqId='';
+        c.appendChild(el('button',{type:'button',class:'ghost',style:'margin-top:12px;width:100%',onclick:function(){ render(); }},['Report another extra job']));
+      }).catch(function(){ send.disabled=false; send.textContent='Send to manager'; toast('Could not send \u2014 check your internet and try again.'); });
+    });
+    c.appendChild(send);
+    app.appendChild(c);
+  }
   function renderReportHub(){
     var opts=[['problem','\u26a0\ufe0f','Problem or damage','Broken, missing, leaking, guest left something'],
+              ['extra','\uD83D\uDEE0\ufe0f','Extra job I did','Grease trap, deep cleaning, repair \u2014 added to your pay after approval'],
               ['expense','\uD83E\uDDFE','I paid for something','Batteries, items bought, repairs \u2014 get reimbursed'],
               ['supplies','\uD83D\uDCE6','Took from stockroom','Toiletries or supplies you placed in a unit']];
     if(!repView){
@@ -852,7 +881,7 @@
     var cur=opts.find(function(o){return o[0]===repView;})||opts[0];
     app.appendChild(el('a',{href:'#',class:'back',onclick:function(ev){ ev.preventDefault(); repView=''; render(); window.scrollTo(0,0); }},['\u2039 Back to Report']));
     app.appendChild(el('div',{class:'sec-h',style:'margin-top:6px'},[cur[1]+' '+cur[2]]));
-    if(repView==='problem') renderReport(); else if(repView==='expense') renderExpenseForm(); else renderSupplies(true);
+    if(repView==='problem') renderReport(); else if(repView==='expense') renderExpenseForm(); else if(repView==='extra') renderExtraForm(); else renderSupplies(true);
   }
 
   load();
