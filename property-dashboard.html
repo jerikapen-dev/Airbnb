@@ -2509,7 +2509,7 @@ body.role-ops .fin{display:none!important}
     panel.appendChild(list);
     if(filtered.length>bkShow) panel.appendChild(el('button',{type:'button',class:'ghost',style:'width:100%;margin-top:10px',onclick:function(){ bkShow+=60; render(); }},['Show more ('+(filtered.length-bkShow)+' left)']));
   }
-  var APP_VERSION='Dec 25 \u00b7 v14';
+  var APP_VERSION='Dec 25 \u00b7 v15';
   var bkView='recent', bkShow=40, quickOpenId=null, bkSort='latest';
   function toast(t){ var x=document.createElement('div'); x.textContent=t; x.style.cssText='font-family:Inter,system-ui,sans-serif;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1C1C1A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9999;max-width:90vw;text-align:center'; document.body.appendChild(x); setTimeout(function(){x.remove();},2600); }
   function guestSummary(b){
@@ -6348,7 +6348,7 @@ body.role-ops .fin{display:none!important}
     var q=calSync.proxyUrl+(calSync.proxyUrl.indexOf('?')>-1?'&':'?')+'key='+encodeURIComponent(calSync.proxyKey)+'&mail=1&days=60';
     return fetch(q,{redirect:'follow'}).then(function(r){return r.text();}).then(function(txt){
       var d; try{ d=JSON.parse(txt); }catch(e){ throw new Error('Your Google script did not answer properly.'); }
-      if(!d.ok){ if(!d.version||d.version<8) throw new Error('Your Google script needs the new code (version '+SCRIPT_VERSION+') \u2014 see the steps in this box.'); throw new Error(d.error||'Unknown error'); }
+      if(!d.ok){ if(!d.version||d.version<8) throw new Error('the script that answers is still version '+(d.version||'7 or older')+'. Paste the version '+SCRIPT_VERSION+' code, then Deploy \u2192 Manage deployments \u2192 pencil \u2192 Version: New version \u2192 Deploy (saving alone is not enough).'); throw new Error(d.error||'Unknown error'); }
       var n=applyMailGuests(d.items||[]);
       calSync.mailLast=new Date().toISOString(); calSync.mailFound=(d.items||[]).length;
       mailMsg=(d.items||[]).length+' reservation email'+((d.items||[]).length===1?'':'s')+' read \u00b7 '+n+' booking'+(n===1?'':'s')+' updated';
@@ -7408,7 +7408,7 @@ body.role-ops .fin{display:none!important}
         fetch(u+'?key='+encodeURIComponent(calSync.proxyKey)+'&ping=1',{redirect:'follow'}).then(function(r){return r.text();}).then(function(txt){
           var d; try{ d=JSON.parse(txt); }catch(e){ throw new Error('bad'); }
           if(d.error && /Wrong key/.test(d.error)){ testStatus.style.color='var(--rust)'; testStatus.textContent='Connected, but the key doesn’t match. Copy the code again, paste it into the script, then Deploy → Manage deployments → edit → Version: New version → Deploy.'; return; }
-          if(!d.version || d.version<SCRIPT_VERSION){ testStatus.style.color='var(--amber)'; testStatus.textContent='Connected, but your script is the older version. Copy the code again, paste it over the old code, then Deploy → Manage deployments → pencil icon → Version: New version → Deploy. The /exec URL stays the same.'; return; }
+          if(!d.version || d.version<SCRIPT_VERSION){ testStatus.style.color='var(--amber)'; testStatus.textContent='Connected, but the script that answers is version '+(d.version||'old')+' (needs '+SCRIPT_VERSION+'). Copy the code again, paste it over the old code, then Deploy → Manage deployments → pencil icon → Version: New version → Deploy. The /exec URL stays the same.'; return; }
           testStatus.style.color='var(--green)'; testStatus.textContent='Connected ✓ Paste your calendar links, tap Sync now, and copy the dashboard links into Airbnb / Booking.com.'; publishFeeds();
         }).catch(function(){ testStatus.style.color='var(--rust)'; testStatus.textContent='Couldn’t reach the script. Check that “Who has access” is set to Anyone and that you copied the /exec URL.'; });
       }},['Save & test'])
