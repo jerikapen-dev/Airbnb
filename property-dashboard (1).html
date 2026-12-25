@@ -4073,6 +4073,7 @@ body.role-ops .fin{display:none!important}
       el('div',{class:'section-title',style:'margin:0'},['Staff ('+active.length+' working)']),
       el('button',{type:'button',onclick:function(){ staffAdding=!staffAdding; render(); }},[staffAdding?'Cancel':'+ Add new staff'])]));
     if(staffAdding) panel.appendChild(staffForm(null));
+    if(!isOps()) renderStartDates(panel);
     active.forEach(function(i){ panel.appendChild(staffCard(i)); });
     if(former.length){
       var fd=el('details',{class:'paydetails',style:'margin-top:6px'},[el('summary',{},['Former staff ('+former.length+')'])]);
@@ -4118,6 +4119,40 @@ body.role-ops .fin{display:none!important}
     return card;
   }
   // ---- full earnings history for one person ----
+  // drop jobs done before a staff member started (the slot may have had another name before)
+  function trimPayrollFrom(p,start){
+    var q={}; Object.keys(p).forEach(function(k){q[k]=p[k];});
+    q.cleanJobs=(p.cleanJobs||[]).filter(function(t){return t.date>=start;});
+    q.supJobs=(p.supJobs||[]).filter(function(t){return t.date>=start;});
+    q.desJobs=(p.desJobs||[]).filter(function(t){return t.date>=start;});
+    q.extraJobs=(p.extraJobs||[]).filter(function(t){return t.date>=start;});
+    function sum(a){return a.reduce(function(x,t){return x+(Number(t.pay)||0);},0);}
+    q.jobs=q.cleanJobs.length; q.cleanPay=sum(q.cleanJobs); q.supervisions=q.supJobs.length; q.supPay=sum(q.supJobs);
+    q.designs=q.desJobs.reduce(function(x,t){return x+(t.count||1);},0); q.designPay=sum(q.desJobs); q.extras=q.extraJobs.length; q.extraPay=sum(q.extraJobs);
+    q.gross=q.cleanPay+q.supPay+q.designPay+q.extraPay+(p.fixedPay||0); q.pay=q.gross+(p.adjTotal||0);
+    return q;
+  }
+  function suggestStart(idx){
+    var name=cleaners[idx], c=[];
+    Object.keys(staffPay.paid||{}).sort().forEach(function(w){ if(paidRecord(w,name)) c.push({d:w,why:'first pay marked under this name'}); });
+    var l=(staffPay.links||{})[name]; if(l&&l.at) c.push({d:String(l.at).slice(0,10),why:'phone link made'});
+    c.sort(function(a,b){return a.d.localeCompare(b.d);});
+    return c[0]||null;
+  }
+  function renderStartDates(panel){
+    var miss=cleaners.map(function(n,i){return i;}).filter(function(i){ return !isStopped(i) && !staffInfo(i).start; });
+    if(!miss.length) return;
+    var box=el('div',{class:'hsec',style:'border-color:var(--amber);background:var(--amber-l)'},[el('h3',{},['When did each person start?']),
+      el('div',{style:'font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;line-height:1.5'},['Set a start date so their earnings only count their own jobs. Work done before that date (for example by someone who used this name or slot before) is left out of their earnings and their phone page. Payroll for past weeks is not changed.'])]);
+    miss.forEach(function(i){
+      var sg=suggestStart(i), d=el('input',{type:'date',value:'',style:'width:auto'});
+      box.appendChild(el('div',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 0;border-top:1px solid rgba(0,0,0,.06)'},[
+        el('b',{style:'min-width:90px;font-weight:600'},[cleaners[i]]), d,
+        el('button',{type:'button',class:'small',onclick:function(){ if(!d.value){ d.focus(); return; } staffInfo(i).start=d.value; save('staffPay',staffPay).then(render); }},['Save']),
+        sg?el('span',{style:'font-size:12px;color:var(--ink-soft)'},['Hint: '+sg.why+' '+niceDay(sg.d)]):null]));
+    });
+    panel.appendChild(box);
+  }
   function staffEarnings(idx){
     var name=cleaners[idx], cur=saturdayOnOrBefore(today());
     var first=bookings.reduce(function(m,b){return b.checkOut<m?b.checkOut:m;},today());
@@ -4128,6 +4163,7 @@ body.role-ops .fin{display:none!important}
     var guard=0;
     while(w<=cur && guard++<400){
       var p=computePayroll(w)[idx];
+      if(p && inf.start && inf.start>w && inf.start<=addDays(w,6)) p=trimPayrollFrom(p,inf.start);
       if(p && (p.gross>0 || (p.adj||[]).length)){
         var rec=paidRecord(w,name), mk=monthKey(w);
         var row={week:w,end:addDays(w,6),payday:addDays(w,7),cleanings:p.jobs,sups:p.supervisions,designs:p.designs,cleanPay:p.cleanPay,supPay:p.supPay,designPay:p.designPay,fixedPay:p.fixedPay,gross:p.gross,adj:p.adjTotal,net:p.pay,paid:rec?Number(rec.amount)||0:0,paidAt:rec?rec.at:''};

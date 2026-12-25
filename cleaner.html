@@ -139,10 +139,12 @@
   .ph-t{display:flex;flex-direction:column}.ph-t b{font-size:14px}.ph-t span{font-size:12px;color:var(--soft);font-weight:400}
   .phrow{display:flex;gap:8px}.phrow>div{flex:1}
   .phremind{margin-top:10px;font-size:12.5px;color:var(--accent);background:var(--accent-l);border-radius:8px;padding:7px 10px}
+  .pi-list{margin:-2px 0 6px 0;padding:2px 0 4px 10px;border-left:3px solid var(--accent-l)}
+  .pi-d{flex:none;width:52px;display:flex;flex-direction:column;font-size:11px;color:var(--soft);line-height:1.2}.pi-d b{font-size:13px;color:var(--ink);font-weight:600}
   .payitems{margin-top:10px;border-top:1px solid var(--line2);padding-top:8px}
   .payitems>summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;padding:4px 0}
   .pi-day{font-size:11.5px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 2px}
-  .pi-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line2);font-size:14px}
+  .pi-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed var(--line2);font-size:13.5px}.pi-row:first-child{border-top:none}
   .pi-ic{width:22px;text-align:center;flex:none}
   .pi-t{flex:1;min-width:0;display:flex;flex-direction:column}.pi-t b{font-weight:600;font-size:14px}.pi-t span{font-size:12.5px;color:var(--soft)}
 </style>
@@ -510,24 +512,21 @@
       c.appendChild(el('div',{class:'big'},[peso(w.total)]));
       c.appendChild(el('div',{class:'sub',style:'margin-bottom:10px'},[w.paid?'\u2713 Paid '+new Date(w.paid.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Payday '+nice(w.payday,{weekday:'short',month:'short',day:'numeric'})]));
       var rows=el('div',{});
-      if(w.cleanings) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.cleanings+' cleaning'+(w.cleanings>1?'s':'')]),el('span',{class:'mono'},[peso(w.cleanPay)])]));
-      if(w.supervisions) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.supervisions+' guest supervision'+(w.supervisions>1?'s':'')]),el('span',{class:'mono'},[peso(w.supPay)])]));
-      if(w.designs) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.designs+' room design'+(w.designs>1?'s':'')]),el('span',{class:'mono'},[peso(w.designPay)])]));
-      if(w.extraPay) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.extras+' extra job'+(w.extras>1?'s':'')]),el('span',{class:'mono'},[peso(w.extraPay)])]));
+      function addItems(box,k){
+        var arr=(w.items||[]).filter(function(it){return it.k===k;}); if(!arr.length) return;
+        var wrap=el('div',{class:'pi-list'});
+        arr.forEach(function(it){ wrap.appendChild(el('div',{class:'pi-row'},[el('span',{class:'pi-d'},[nice(it.d,{weekday:'short'}),el('b',{},[nice(it.d,{month:'short',day:'numeric'})])]),el('span',{class:'pi-t'},[el('b',{},[String(it.u||'').split(' | ')[0]]),el('span',{},[it.t])]),el('span',{class:'mono'},[peso(it.p)])])); });
+        box.appendChild(wrap);
+      }
+      if(w.cleanings) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.cleanings+' cleaning'+(w.cleanings>1?'s':'')]),el('span',{class:'mono'},[peso(w.cleanPay)])])); addItems(rows,'clean');
+      if(w.supervisions) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.supervisions+' guest supervision'+(w.supervisions>1?'s':'')]),el('span',{class:'mono'},[peso(w.supPay)])])); addItems(rows,'sup');
+      if(w.designs) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.designs+' room design'+(w.designs>1?'s':'')]),el('span',{class:'mono'},[peso(w.designPay)])])); addItems(rows,'des');
+      if(w.extraPay) rows.appendChild(el('div',{class:'row'},[el('span',{},[w.extras+' extra job'+(w.extras>1?'s':'')]),el('span',{class:'mono'},[peso(w.extraPay)])])); addItems(rows,'ext');
       if(w.fixedPay) rows.appendChild(el('div',{class:'row'},[el('span',{},['Fixed weekly pay']),el('span',{class:'mono'},[peso(w.fixedPay)])]));
       (w.adj||[]).forEach(function(a){ rows.appendChild(el('div',{class:'row'},[el('span',{},[(a.kind==='advance'?'Cash advance (vale)':a.kind==='bonus'?'Bonus':a.kind==='reimb'?'Reimbursement':'Deduction')+(a.note?' \u00b7 '+a.note:'')]),el('span',{class:'mono',style:'color:'+((a.kind==='bonus'||a.kind==='reimb')?'var(--green)':'var(--rust)')},[((a.kind==='bonus'||a.kind==='reimb')?'+':'\u2212')+peso(a.amount)])])); });
       if((w.adj||[]).length) rows.appendChild(el('div',{class:'row',style:'font-weight:600'},[el('span',{},['Total to receive']),el('span',{class:'mono'},[peso(w.total)])]));
       c.appendChild(rows);
-      if((w.items||[]).length){
-        var det=el('details',{class:'payitems'},[el('summary',{},['See the '+w.items.length+' job'+(w.items.length>1?'s':'')+' done this week'])]);
-        var ICON={clean:'\uD83E\uDDF9',sup:'\uD83D\uDD11',des:'\uD83C\uDF88',ext:'\uD83D\uDEE0'}, lastD='';
-        w.items.forEach(function(it){
-          if(it.d!==lastD){ lastD=it.d; det.appendChild(el('div',{class:'pi-day'},[nice(it.d,{weekday:'short',month:'short',day:'numeric'})])); }
-          det.appendChild(el('div',{class:'pi-row'},[el('span',{class:'pi-ic'},[ICON[it.k]||'\u2022']),el('span',{class:'pi-t'},[el('b',{},[String(it.u||'').split(' | ')[0]]),el('span',{},[it.t])]),el('span',{class:'mono'},[peso(it.p)])]));
-        });
-        if(i===0) det.setAttribute('open','open');
-        c.appendChild(det);
-      }
+      if(!(w.items||[]).length && (w.cleanings||w.supervisions||w.designs||w.extras)) c.appendChild(el('div',{class:'note',style:'margin-top:6px'},['Job details will show here after your manager\u2019s next update.']));
       app.appendChild(c);
     });
     if((data.months||[]).length){
