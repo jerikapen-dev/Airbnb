@@ -463,6 +463,26 @@ th{padding:8px 10px}
 .phl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin-bottom:4px}
 .phimg{width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-bottom:6px;cursor:zoom-in;background:var(--line-soft)}
 .phmiss{font-size:12px;color:var(--rust);background:#F7ECE9;border-radius:8px;padding:10px;text-align:center}
+.bk-list{display:flex;flex-direction:column;gap:8px;max-width:820px}
+.bk-card{background:var(--paper-raised);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 12px}
+.bk-card.in{border-left-color:var(--accent)}.bk-card.up{border-left-color:#C99A4E}.bk-card.done{opacity:.85}
+.bk-top{display:flex;align-items:center;gap:8px}
+.bk-unit{font-size:11.5px;font-weight:600;background:var(--line-soft);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.bk-guest{flex:1;min-width:0;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-amt{font-size:13.5px;font-weight:600}
+.bk-sel{width:18px!important;height:18px;min-height:auto!important;flex:none;margin:0}
+.bk-dates{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);margin-top:4px}
+.bk-st{font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px}
+.bk-st.up{background:var(--amber-l);color:var(--amber)}.bk-st.in{background:var(--accent-l);color:var(--accent)}.bk-st.done{background:var(--line-soft);color:var(--ink-soft)}
+.bk-acts{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.bk-edit{background:var(--accent-l);border:1px solid var(--accent);border-radius:12px;padding:12px}
+.qline{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12.5px;margin-top:6px;padding:6px 9px;border-radius:8px;background:#F4F7F5;cursor:pointer;color:var(--ink);flex-basis:100%;width:100%;box-sizing:border-box}
+.qadd{color:var(--accent);font-weight:500}.qedit{color:var(--accent);flex:none}
+.qed{background:#F4F7F5;border:1px solid var(--accent);border-radius:10px;padding:10px;margin-top:6px;display:flex;flex-direction:column;gap:6px;flex-basis:100%;width:100%;box-sizing:border-box}
+.qed-row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.qed-l{font-size:12px;color:var(--ink-soft);align-self:center}
+.qed-step{display:flex;align-items:center;gap:6px}.qed-step button{min-height:36px;width:40px;padding:0;font-size:18px}
+.qed-n{min-width:28px;text-align:center;font-size:17px}
 .more-gh{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin:4px 0 8px}
 .nowtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px}
 .nowtiles button{background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;color:var(--ink-soft);font-size:12px;font-weight:500;display:flex;flex-direction:column;gap:2px;min-height:auto;cursor:pointer}
@@ -1587,7 +1607,7 @@ body.role-ops .fin{display:none!important}
     if(!arriving.length) c1.appendChild(el('div',{class:'tnone'},['No check-ins today.']));
     arriving.forEach(function(b){
       var sup=buildSupervisionTask(b), des=buildDesignTask(b);
-      c1.appendChild(el('div',{class:'tline'},[el('div',{},[el('b',{},[b.guest||'Guest']),el('div',{class:'sub'},[propShort(b.propertyId)+' \u00b7 '+nightsOfB(b)+' night'+(nightsOfB(b)===1?'':'s')+(b.channel?' \u00b7 '+b.channel:'')+(sup?' \u00b7 supervise: '+cleaners[sup.personIndex]:'')+(des?' \u00b7 '+des.count+' design'+(des.count>1?'s':''):'')])])]));
+      c1.appendChild(el('div',{class:'tline'},[el('div',{},[el('b',{},[b.guest||'Guest']),el('div',{class:'sub'},[propShort(b.propertyId)+' \u00b7 '+nightsOfB(b)+' night'+(nightsOfB(b)===1?'':'s')+(b.channel?' \u00b7 '+b.channel:'')+(sup?' \u00b7 supervise: '+cleaners[sup.personIndex]:'')+(des?' \u00b7 '+des.count+' design'+(des.count>1?'s':''):'')])])])); c1.appendChild(quickLine(b));
     });
     var c2=el('div',{class:'tcard'},[el('h3',{},['Leaving today \u00b7 cleanings',el('span',{class:'n'},[String(leaving.length)])])]);
     if(!leaving.length) c2.appendChild(el('div',{class:'tnone'},['No check-outs today.']));
@@ -1597,12 +1617,12 @@ body.role-ops .fin{display:none!important}
       sel.addEventListener('change',function(){ cleaningOverrides[b.id]=Number(sel.value); save('cleaningOverrides',cleaningOverrides); render(); });
       var done=el('input',{type:'checkbox',title:'Cleaning done',style:'width:20px;height:20px'}); done.checked=task.done;
       done.addEventListener('change',function(){ cleaningDone[b.id]=done.checked; save('cleaningDone',cleaningDone); render(); });
-      c2.appendChild(el('div',{class:'tline'},[el('div',{},[el('b',{},[propShort(b.propertyId)]),task.sameDay?el('span',{class:'sdbadge'},['\u26a1 same-day']):null,el('div',{class:'sub'},[(b.guest||'')+' \u00b7 '+fmt(task.pay)])]),el('div',{style:'display:flex;gap:8px;align-items:center'},[sel,el('label',{style:'display:flex;gap:4px;align-items:center;font-size:12px;color:var(--ink-soft)'},[done,'Done'])])]));
+      c2.appendChild(el('div',{class:'tline'},[el('div',{},[el('b',{},[propShort(b.propertyId)]),task.sameDay?el('span',{class:'sdbadge'},['\u26a1 same-day']):null,el('div',{class:'sub'},[(b.guest||'')+' \u00b7 '+fmt(task.pay)])]),el('div',{style:'display:flex;gap:8px;align-items:center'},[sel,el('label',{style:'display:flex;gap:4px;align-items:center;font-size:12px;color:var(--ink-soft)'},[done,'Done'])])])); c2.appendChild(quickLine(b));
     });
     var c3=el('div',{class:'tcard'},[el('h3',{},['Next 7 days',el('span',{class:'n'},[''])])]);
     var nxt=bookings.filter(function(b){return b.checkIn>t && b.checkIn<=addDays(t,7);}).sort(function(a,b){return a.checkIn.localeCompare(b.checkIn);});
     if(!nxt.length) c3.appendChild(el('div',{class:'tnone'},['No arrivals in the next 7 days.']));
-    nxt.slice(0,8).forEach(function(b){ c3.appendChild(el('div',{class:'tline'},[el('div',{},[el('b',{},[propShort(b.propertyId)]),el('div',{class:'sub'},[(b.guest||'Guest')+' \u00b7 '+nightsOfB(b)+'n'])]),el('div',{class:'sub mono'},[weekdayShort(b.checkIn)+' '+b.checkIn.slice(5)])])); });
+    nxt.slice(0,8).forEach(function(b){ c3.appendChild(el('div',{class:'tline',style:'flex-wrap:wrap'},[el('div',{},[el('b',{},[propShort(b.propertyId)]),el('div',{class:'sub'},[(b.guest||'Guest')+' \u00b7 '+nightsOfB(b)+'n'])]),el('div',{class:'sub mono'},[weekdayShort(b.checkIn)+' '+b.checkIn.slice(5)])])); c3.appendChild(quickLine(b)); });
     if(nxt.length>8) c3.appendChild(el('div',{class:'tnone',style:'cursor:pointer;color:var(--accent)',onclick:function(){goTab('bookings');}},['+'+(nxt.length-8)+' more \u203a']));
     g.appendChild(c1); g.appendChild(c2); g.appendChild(c3);
     panel.appendChild(g);
@@ -2188,13 +2208,14 @@ body.role-ops .fin{display:none!important}
     var exactCount=dupIds.filter(function(id){return dupFlags[id].exact;}).length;
     var nearCount=dupIds.length-exactCount;
     if(dupIds.length>0){
-      var dupBox=el('div',{style:'background:var(--amber-l);border:1px solid var(--amber);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px'});
+      var dupBox=el('details',{style:'background:var(--amber-l);border:1px solid var(--amber);border-radius:var(--radius);padding:10px 14px;margin-bottom:12px'});
       var msg='\u26a0 ';
       if(exactCount>0) msg+=exactCount+' exact duplicate'+(exactCount===1?'':'s')+' (same guest, dates, and amount)';
       if(exactCount>0 && nearCount>0) msg+=', and ';
       if(nearCount>0) msg+=nearCount+' with matching guest & dates but a different amount (worth a second look)';
       msg+='. Flagged below.';
-      dupBox.appendChild(el('div',{style:'font-weight:600;color:var(--amber);font-size:13px;margin-bottom:8px'},[msg]));
+      dupBox.appendChild(el('summary',{style:'font-weight:600;color:var(--amber);font-size:13px;cursor:pointer'},['\u26a0 '+dupIds.length+' possible duplicate'+(dupIds.length>1?'s':'')+' \u2014 tap to review']));
+      dupBox.appendChild(el('div',{style:'font-size:12.5px;color:var(--amber);margin:8px 0'},[msg]));
       if(exactCount>0){
         var exactGroupSigs={};
         bookings.forEach(function(b){
@@ -2328,17 +2349,17 @@ body.role-ops .fin{display:none!important}
     ], bookingsFilterStatuses));
     fdet.appendChild(pillToggleGroup('Channel', channelsPresent.map(function(c){return [c,c];}), bookingsFilterChannels));
 
-    var sorted=bookings.slice().sort(function(a,b){return a.checkIn.localeCompare(b.checkIn);});
+    var t0=today(), cut90=addDays(t0,-90);
+    function bstate(b){ return t0<b.checkIn ? 'Upcoming' : (t0>=b.checkIn && t0<b.checkOut ? 'In stay' : 'Completed'); }
     var q=bookingsSearchQuery.trim().toLowerCase();
-    var filtered=sorted.filter(function(b){
-      if(q && b.guest.toLowerCase().indexOf(q)===-1) return false;
+    var base=bookings.filter(function(b){
+      if(q && String(b.guest||'').toLowerCase().indexOf(q)===-1 && String(b.phone||'').indexOf(q)===-1) return false;
       if(bookingsFilterProperty!=='ALL' && b.propertyId!==bookingsFilterProperty) return false;
       if(bookingsFilterChannels.length && bookingsFilterChannels.indexOf(b.channel)===-1) return false;
       if(bookingsFilterFrom && b.checkIn<bookingsFilterFrom) return false;
       if(bookingsFilterTo && b.checkIn>bookingsFilterTo) return false;
       if(bookingsFilterStatuses.length){
-        var t=today();
-        var state = t<b.checkIn ? 'Upcoming' : (t>=b.checkIn && t<b.checkOut ? 'In stay' : 'Completed');
+        var state=bstate(b);
         var matchesAny=bookingsFilterStatuses.some(function(fs){
           if(fs==='DUP_EXACT') return !!(dupFlags[b.id] && dupFlags[b.id].exact);
           if(fs==='DUP_NEAR') return !!(dupFlags[b.id] && !dupFlags[b.id].exact);
@@ -2349,34 +2370,45 @@ body.role-ops .fin{display:none!important}
       }
       return true;
     });
+    var V={
+      recent:function(b){ return b.checkOut>=cut90; },
+      now:function(b){ return bstate(b)==='In stay' || b.checkIn===t0 || b.checkOut===t0; },
+      upcoming:function(b){ return b.checkIn>t0; },
+      past:function(b){ return b.checkOut<=t0 && b.checkOut>=cut90; },
+      archive:function(b){ return b.checkOut<cut90; },
+      all:function(){ return true; }
+    };
+    var searching=!!(q||bookingsFilterFrom||bookingsFilterTo);
+    var chips=el('div',{class:'ufilters',style:'margin:4px 0 10px'});
+    [['recent','Recent & upcoming'],['now','Today & staying'],['upcoming','Upcoming'],['past','Past 3 months'],['archive','Archive'],['all','All']].forEach(function(c){
+      var n=base.filter(V[c[0]]).length;
+      chips.appendChild(el('button',{type:'button',class:bkView===c[0]?'on':'',onclick:function(){ bkView=c[0]; bkShow=40; render(); }},[c[1]+' ',el('b',{},[String(n)])]));
+    });
+    panel.appendChild(chips);
+    var filtered=base.filter(searching&&bkView==='recent'?V.all:V[bkView]);
+    // order: staying now, then upcoming soonest first, then past newest first
+    function rank(b){ var st=bstate(b); return st==='In stay'?0:st==='Upcoming'?1:2; }
+    filtered.sort(function(a,b){ if(bkView==='archive'||bkView==='all'||bkView==='past') return b.checkIn.localeCompare(a.checkIn); var r=rank(a)-rank(b); if(r) return r; return rank(a)===2?b.checkOut.localeCompare(a.checkOut):a.checkIn.localeCompare(b.checkIn); });
 
     var selectedCount=Object.keys(bookingsSelected).filter(function(id){return bookingsSelected[id];}).length;
-    var bulkRow=el('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;color:var(--muted)'});
-    bulkRow.appendChild(el('span',{},[filtered.length+' booking'+(filtered.length===1?'':'s')+' shown'+(selectedCount>0?' \u00b7 '+selectedCount+' selected':'')]));
+    var bulkRow=el('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;color:var(--muted);flex-wrap:wrap'});
+    bulkRow.appendChild(el('span',{},[filtered.length+' booking'+(filtered.length===1?'':'s')+(searching&&bkView==='recent'?' found (all dates)':'')+(bkView==='recent'?' \u00b7 older than 3 months are in Archive':'')+(selectedCount>0?' \u00b7 '+selectedCount+' selected':'')]));
     if(selectedCount>0){
       bulkRow.appendChild(el('button',{class:'small ghost',type:'button',onclick:function(){
+        if(!confirm('Delete '+selectedCount+' selected booking(s)?')) return;
         pushUndoSnapshot();
         bookings=bookings.filter(function(x){return !bookingsSelected[x.id];});
         bookingsSelected={};
         save('bookings',bookings); render();
       }},['Delete selected ('+selectedCount+')']));
+      bulkRow.appendChild(el('button',{class:'small ghost',type:'button',onclick:function(){ bookingsSelected={}; render(); }},['Clear selection']));
     }
     panel.appendChild(bulkRow);
 
-    if(filtered.length===0){panel.appendChild(el('div',{class:'empty'},['No bookings match this filter.']));return;}
-    var allFilteredSelected = filtered.length>0 && filtered.every(function(b){return !!bookingsSelected[b.id];});
-    var selectAllCheck=el('input',{type:'checkbox',style:'width:18px;height:18px;min-height:auto'});
-    selectAllCheck.checked=allFilteredSelected;
-    selectAllCheck.addEventListener('change',function(){
-      filtered.forEach(function(b){ bookingsSelected[b.id]=selectAllCheck.checked; });
-      render();
-    });
-    var tbl=el('table');
-    tbl.appendChild(el('thead',{},[el('tr',{},[
-      el('th',{},[selectAllCheck]),el('th',{},['Property']),el('th',{},['Guest']),el('th',{},['Contact']),el('th',{},['Channel']),el('th',{},['Check-in']),el('th',{},['Check-out']),el('th',{},['Total payment']),el('th',{},['Status']),el('th',{},[''])
-    ])]));
-    var tb=el('tbody');
-    filtered.forEach(function(b){
+    if(filtered.length===0){panel.appendChild(el('div',{class:'empty'},['No bookings here.']));return;}
+    var list=el('div',{class:'bk-list'}), lastGrp='';
+    filtered.slice(0,bkShow).forEach(function(b){
+      if(bkView==='recent'||bkView==='now'){ var gname={0:'Staying now',1:'Upcoming \u2014 soonest first',2:'Checked out \u2014 newest first'}[rank(b)]; if(gname!==lastGrp){ lastGrp=gname; list.appendChild(el('div',{class:'more-gh',style:'margin:12px 0 6px'},[gname])); } }
       if(editingBookingId===b.id){
         var eProp=propSelect('editPropertyId'); eProp.value=b.propertyId;
         var eGuest=el('input',{value:b.guest});
@@ -2431,51 +2463,70 @@ body.role-ops .fin{display:none!important}
           }},['Save']),
           el('button',{type:'button',class:'ghost',onclick:function(){ editingBookingId=null; render(); }},['Cancel'])
         ]);
-        tb.appendChild(el('tr',{style:'background:var(--accent-l)'},[el('td',{colspan:'10'},[editCell])]));
+        list.appendChild(el('div',{class:'bk-edit'},[el('div',{style:'font-weight:600;font-size:13px'},['Edit booking — '+(b.guest||'Guest')]),editCell]));
         return;
       }
-      var t=today();
-      var state = t<b.checkIn ? 'Upcoming' : (t>=b.checkIn && t<b.checkOut ? 'In stay' : 'Completed');
-      var badgeStyle = state==='Upcoming' ? 'background:var(--amber-l);color:var(--amber)' : state==='In stay' ? 'background:var(--teal-l);color:var(--teal)' : 'background:var(--green-l);color:var(--green)';
-      var selCheck=el('input',{type:'checkbox',style:'width:18px;height:18px;min-height:auto'});
-      selCheck.checked=!!bookingsSelected[b.id];
-      selCheck.addEventListener('change',function(){
-        bookingsSelected[b.id]=selCheck.checked;
-        render();
-      });
-      var dupInfo=dupFlags[b.id];
-      var isDup=!!dupInfo;
-      var statusCell=[el('span',{class:'badge',style:badgeStyle},[state])];
-      if(dupInfo && dupInfo.exact) statusCell.push(el('span',{class:'badge',style:'background:var(--amber-l);color:var(--amber);margin-left:6px'},['Duplicate']));
-      else if(dupInfo) statusCell.push(el('span',{class:'badge',style:'background:var(--accent-l);color:var(--accent);margin-left:6px'},['Different amount']));
-      else if(sameAmountFlags[b.id]) statusCell.push(el('span',{class:'badge',style:'background:var(--line-soft);color:var(--ink-soft);margin-left:6px'},['Same rate']));
-      var contactBits=[];
-      if(b.phone) contactBits.push(b.phone);
-      if(b.email) contactBits.push(b.email);
-      tb.appendChild(el('tr',{style:isDup?'background:var(--amber-l)':''},[
-        el('td',{},[selCheck]),
-        el('td',{},[propShort(b.propertyId)]),
-        el('td',{},[b.guest]),
-        el('td',{style:'font-size:12px;color:var(--ink-soft)'},[contactBits.length?contactBits.join(' \u00b7 '):'\u2014']),
-        el('td',{},[b.channel]),
-        el('td',{class:'mono'},[b.checkIn]),
-        el('td',{class:'mono'},[b.checkOut,el('div',{style:'font-size:11px;color:var(--ink-soft)'},[nightsOfB(b)+' night'+(nightsOfB(b)===1?'':'s')+(b.pax?' \u00b7 '+b.pax+' pax':'')])]),
-        (function(){ var pi=payInfo(b); return el('td',{class:'mono'},[fmt(pi.total), pi.tracked?el('div',{style:'font-size:11px;color:'+(pi.due>0?'var(--rust)':'var(--green)')},[pi.due>0?('paid '+fmt(pi.paid)+' \u00b7 '+fmt(pi.due)+' due'):'fully paid']):null]); })(),
-        el('td',{},statusCell),
-        el('td',{style:'display:flex;gap:6px'},[
-          el('button',{class:'small ghost',type:'button',onclick:function(){ editingBookingId=b.id; render(); }},['Edit']),
-          el('button',{class:'small ghost',type:'button',onclick:function(){
-            if(!confirm('Remove this booking for '+b.guest+'?')) return;
-            pushUndoSnapshot();
-            bookings=bookings.filter(function(x){return x.id!==b.id;});
-            save('bookings',bookings); render();
-          }},['Remove'])
-        ])
-      ]));
+      list.appendChild(bookingCard(b,{dup:dupFlags[b.id],same:sameAmountFlags[b.id]}));
     });
-    tbl.appendChild(tb);
-    var scrollWrap=el('div',{class:'table-scroll'},[tbl]);
-    panel.appendChild(scrollWrap);
+    panel.appendChild(list);
+    if(filtered.length>bkShow) panel.appendChild(el('button',{type:'button',class:'ghost',style:'width:100%;margin-top:10px',onclick:function(){ bkShow+=60; render(); }},['Show more ('+(filtered.length-bkShow)+' left)']));
+  }
+  var bkView='recent', bkShow=40, quickOpenId=null;
+  function toast(t){ var x=document.createElement('div'); x.textContent=t; x.style.cssText='font-family:Inter,system-ui,sans-serif;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1C1C1A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9999;max-width:90vw;text-align:center'; document.body.appendChild(x); setTimeout(function(){x.remove();},2600); }
+  function guestSummary(b){
+    var bits=[]; if(b.pax) bits.push('\uD83D\uDC65 '+b.pax); if(b.pets&&b.pets!=='0') bits.push('\uD83D\uDC3E '+b.pets); if(b.eta) bits.push('\uD83D\uDD52 in '+fmtEtaD(b.eta)); if(b.etd) bits.push('out '+fmtEtaD(b.etd)); if(Number(b.deposit)) bits.push('\uD83D\uDCB0 '+fmt(b.deposit)+(b.depositReturned?' \u2713':''));
+    return bits;
+  }
+  function fmtEtaD(t){ var m=String(t||'').match(/^(\d{1,2}):(\d{2})/); if(!m) return String(t||''); var h=Number(m[1]); return (h%12||12)+(m[2]!=='00'?':'+m[2]:'')+(h<12?'AM':'PM'); }
+  // quick editor for things cleaners see: guests, pets, times, notes, deposit
+  function quickEditor(b,onDone){
+    var box=el('div',{class:'qed'});
+    var pax=Number(b.pax)||0;
+    var paxN=el('b',{class:'qed-n'},[pax?String(pax):'\u2014']);
+    function setPax(v){ pax=Math.max(0,Math.min(30,v)); paxN.textContent=pax?String(pax):'\u2014'; }
+    var pets=el('input',{value:b.pets||'',placeholder:'0'}), eta=el('input',{type:'time',value:b.eta||''}), etd=el('input',{type:'time',value:b.etd||''});
+    var note=el('textarea',{placeholder:'Note for cleaners: e.g. birthday setup, extra bed, early check-in',style:'min-height:60px'}); note.value=b.staffNote||'';
+    var dep=el('input',{type:'number',min:'0',step:'1',value:b.deposit||'',placeholder:'0'});
+    var memo=el('input',{value:b.outNote||'',placeholder:'Check-out memo, e.g. return deposit after checking the unit'});
+    box.appendChild(el('div',{class:'qed-row'},[el('span',{class:'qed-l'},['Guests']),el('div',{class:'qed-step'},[el('button',{type:'button',class:'ghost',onclick:function(){setPax(pax-1);}},['\u2212']),paxN,el('button',{type:'button',class:'ghost',onclick:function(){setPax(pax+1);}},['+'])]),el('span',{class:'qed-l',style:'margin-left:auto'},['Pets']),el('div',{style:'width:70px'},[pets])]));
+    box.appendChild(el('div',{class:'qed-row'},[el('div',{class:'field',style:'flex:1'},[el('label',{},['Arrival time']),eta]),el('div',{class:'field',style:'flex:1'},[el('label',{},['Check-out time']),etd])]));
+    box.appendChild(el('div',{class:'field'},[el('label',{},['Note for cleaners (shows on their app)']),note]));
+    box.appendChild(el('div',{class:'qed-row'},[el('div',{class:'field',style:'width:120px'},[el('label',{},['Deposit \u20B1']),dep]),el('div',{class:'field',style:'flex:1'},[el('label',{},['Check-out memo']),memo])]));
+    box.appendChild(el('div',{style:'display:flex;gap:8px;margin-top:8px'},[
+      el('button',{type:'button',onclick:function(){
+        pushUndoSnapshot();
+        b.pax=pax?String(pax):''; b.pets=pets.value.trim(); b.eta=eta.value||''; b.etd=etd.value||''; b.staffNote=note.value.trim().slice(0,300);
+        b.deposit=dep.value!==''?Math.max(0,Number(dep.value)):0; b.outNote=memo.value.trim().slice(0,300);
+        quickOpenId=null; save('bookings',bookings).then(function(){ try{ toast('Saved \u2014 cleaners\u2019 app updates in a moment'); }catch(e){} }); (onDone||render)();
+      }},['Save']),
+      el('button',{type:'button',class:'ghost',onclick:function(){ quickOpenId=null; (onDone||render)(); }},['Cancel'])]));
+    return box;
+  }
+  function quickLine(b){
+    var bits=guestSummary(b);
+    if(quickOpenId===b.id) return quickEditor(b);
+    var w=el('div',{class:'qline',role:'button',onclick:function(ev){ ev.stopPropagation(); quickOpenId=b.id; render(); }},[]);
+    if(bits.length||b.staffNote){ w.appendChild(el('span',{},[bits.join(' \u00b7 ')+(b.staffNote?(bits.length?' \u00b7 ':'')+'\uD83D\uDCDD '+String(b.staffNote).slice(0,60):'')])); w.appendChild(el('span',{class:'qedit'},['\u270e'])); }
+    else w.appendChild(el('span',{class:'qadd'},['+ Guests & note for cleaners']));
+    return w;
+  }
+  function bookingCard(b,f){
+    var st=(today()<b.checkIn?'Upcoming':(today()>=b.checkIn&&today()<b.checkOut?'In stay':'Completed'));
+    var stc=st==='Upcoming'?'up':st==='In stay'?'in':'done';
+    var sel=el('input',{type:'checkbox',class:'bk-sel'}); sel.checked=!!bookingsSelected[b.id]; sel.addEventListener('change',function(){ bookingsSelected[b.id]=sel.checked; render(); });
+    var pi=payInfo(b);
+    var flags=[];
+    if(f.dup&&f.dup.exact) flags.push(el('span',{class:'uf warn'},['Duplicate'])); else if(f.dup) flags.push(el('span',{class:'uf'},['Different amount'])); else if(f.same) flags.push(el('span',{class:'uf'},['Same rate']));
+    if(b.amountCheck) flags.push(el('span',{class:'uf warn'},['Check amount']));
+    var c=el('div',{class:'bk-card '+stc},[
+      el('div',{class:'bk-top'},[el('span',{class:'bk-unit'},[propShort(b.propertyId)]),el('b',{class:'bk-guest'},[b.guest||'Guest']),el('span',{class:'bk-amt mono fin'},[fmt(pi.total)]),sel]),
+      el('div',{class:'bk-dates'},[weekdayShort(b.checkIn)+' '+b.checkIn.slice(5)+' \u2192 '+weekdayShort(b.checkOut)+' '+b.checkOut.slice(5)+(b.checkIn.slice(0,4)!==today().slice(0,4)?' '+b.checkIn.slice(0,4):'')+' \u00b7 '+nightsOfB(b)+'n'+(b.channel?' \u00b7 '+b.channel:''),el('span',{class:'bk-st '+stc},[st]),pi.tracked&&pi.due>0?el('span',{class:'uf bad fin'},[fmt(pi.due)+' due']):null].concat(flags)),
+      st!=='Completed'||b.checkOut>=addDays(today(),-3)?quickLine(b):((b.pax||b.staffNote)?el('div',{class:'qline',style:'cursor:default'},[guestSummary(b).join(' \u00b7 ')]):null),
+      el('div',{class:'bk-acts'},[
+        el('button',{class:'small ghost',type:'button',onclick:function(){ editingBookingId=b.id; quickOpenId=null; render(); }},['Edit all']),
+        el('button',{class:'small ghost',type:'button',onclick:function(){ if(!confirm('Remove this booking for '+b.guest+'?')) return; pushUndoSnapshot(); bookings=bookings.filter(function(x){return x.id!==b.id;}); save('bookings',bookings); render(); }},['Remove'])])
+    ]);
+    return c;
   }
 
   var TOILETRY_ITEMS=['Shampoo','Soap','Trash bag','Dishwashing soap','Detergent','Muriatic acid','Zonrox','Tuff','Scotch Brite','Powder soap','Downy','Tissue','Kitchen towel','Fabcon'];
