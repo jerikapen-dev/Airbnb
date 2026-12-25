@@ -1357,6 +1357,7 @@ body.role-ops .fin{display:none!important}
 
     if(calSync.lastSync){ var chg=calDateChanges().length; if(chg>0) items.push({type:'calendar', tone:'amber', text:chg+' booking'+(chg===1?'':'s')+' changed dates on Airbnb/Booking.com (extension or early check-out) \u2014 tap to update'}); }
     bookings.filter(function(b){return b.amountCheck && b.checkOut>=today();}).forEach(function(b){ items.push({type:'calendar', tone:'amber', text:(b.guest||'Guest')+' at '+propShort(b.propertyId)+' now stays '+b.checkIn.slice(5)+'\u2192'+b.checkOut.slice(5)+' \u2014 update the total payment for the new dates'}); });
+    if((calSync.cancelReview||[]).length) items.push({type:'calendar', tone:'red', text:calSync.cancelReview.length+' reservations disappeared from Airbnb / Booking.com (probably cancelled) \u2014 check and remove'});
     if(calSync.lastSync){ var calPend=calItemsNeedingBooking().length; if(calPend>0) items.push({type:'calendar', tone:'amber', text:calPend+' reservation'+(calPend===1?'':'s')+' on your Airbnb/Booking.com calendars not yet in Bookings (Calendar sync tab)'}); }
     if(calSync.sheet && calSync.sheet.lastFetch){ var shPend=sheetDiff().length; if(shPend>0) items.push({type:'sheet', tone:'amber', text:shPend+' update'+(shPend===1?'':'s')+' from your website bookings sheet waiting for approval (Calendar sync tab)'}); }
     var pendTotal=0; props.forEach(function(p){ pendTotal+=pendingUpdates(p.id,14); });
@@ -1372,8 +1373,9 @@ body.role-ops .fin{display:none!important}
     extraJobsBetween(today(),addDays(today(),2)).filter(function(x){return !cleaningDone[x.id];}).forEach(function(x){ items.push({type:'extra', tone:'amber', text:(x.date===today()?'Today':'Tomorrow')+': '+x.type+' at '+propShort(x.propertyId)+' \u2014 '+(cleaners[x.personIndex]||'unassigned')}); });
     try{ if(!isOps() && new Date(today()+'T00:00:00').getDay()===6){ var lw=addDays(saturdayOnOrBefore(today()),-7), due=computePayroll(lw).filter(function(p){return p.pay>0 && !paidRecord(lw,p.name);}); if(due.length) items.push({type:'paycheck', tone:'amber', text:'Payday today: '+due.map(function(p){return p.name+' '+peso0(p.pay);}).join(' \u00b7 ')}); } }catch(e){}
     try{ if(!isOps()){ var pa=payAudit(); if(new Date(today()+'T00:00:00').getDay()===6){ var lw2=addDays(saturdayOnOrBefore(today()),-7); pa.unpaid=pa.unpaid.filter(function(x){return x.week!==lw2;}); pa.total=pa.unpaid.reduce(function(s9,x){return s9+x.amount;},0)+pa.diff.reduce(function(s9,x){return s9+(x.diff>0?x.diff:0);},0); } var pn=pa.unpaid.length+pa.diff.filter(function(x){return x.diff>0;}).length; if(pn) items.push({type:'paycheck', tone:'rust', text:'Staff pay to check: '+peso0(pa.total)+' not marked paid ('+pn+' item'+(pn>1?'s':'')+')'}); if(pa.orphan.length) items.push({type:'paycheck', tone:'rust', text:pa.orphan.length+' upcoming job'+(pa.orphan.length>1?'s':'')+' assigned to staff who stopped working'}); } }catch(e){}
+    var pendXR=(issues||[]).filter(function(x){return x.type==='extrareq' && x.status==='pending';}); if(pendXR.length) items.push({type:'extra', tone:'amber', text:pendXR.length+' extra job'+(pendXR.length>1?'s':'')+' reported by cleaners \u2014 approve so it goes to their pay ('+pendXR.map(function(x){return x.by+': '+x.req.type;}).slice(0,3).join(', ')+')'});
     var pendX=(issues||[]).filter(function(x){return x.type==='expense' && x.status==='pending';}); if(pendX.length) items.push({type:'expensein', tone:'amber', text:pendX.length+' expense'+(pendX.length>1?'s':'')+' from cleaners to approve'+(pendX.some(function(x){return x.exp&&x.exp.own;})?' (some need reimbursement)':'')});
-    (issues||[]).filter(function(x){return x.status!=='resolved' && x.type!=='expense';}).forEach(function(x){ items.push({type:'issue', tone:'red', text:'Problem reported at '+propShort(x.propertyId)+(x.by?' by '+x.by:'')+': '+String(x.text||'').slice(0,90)}); });
+    (issues||[]).filter(function(x){return x.status!=='resolved' && x.type!=='expense' && x.type!=='extrareq' && x.type!=='photo';}).forEach(function(x){ items.push({type:'issue', tone:'red', text:'Problem reported at '+propShort(x.propertyId)+(x.by?' by '+x.by:'')+': '+String(x.text||'').slice(0,90)}); });
     openSched().filter(function(x){return x.date<=today();}).forEach(function(x){ var t=MAINT_TASKS.find(function(m){return m.id===x.task;}); items.push({type:'maintenance', tone:'amber', text:'Maintenance '+(x.date<today()?'scheduled '+niceDay(x.date)+' not done yet':'scheduled today')+': '+propShort(x.pid)+' \u2014 '+(t?t.name.replace(/ \(.*\)$/,''):x.task)+(Number(x.staff)>=0&&cleaners[x.staff]?' ('+cleaners[x.staff]+')':'')}); });
     upcomingVacancies(14).forEach(function(p){
       items.push({type:'vacancy', tone:'amber', text:propShort(p.id)+' has no bookings in the next 14 days'});
@@ -2413,7 +2415,10 @@ body.role-ops .fin{display:none!important}
     var filtered=base.filter(searching&&bkView==='recent'?V.all:V[bkView]);
     // order: staying now, then upcoming soonest first, then past newest first
     function rank(b){ var st=bstate(b); return st==='In stay'?0:st==='Upcoming'?1:2; }
-    filtered.sort(function(a,b){ if(bkView==='archive'||bkView==='all'||bkView==='past') return b.checkIn.localeCompare(a.checkIn); var r=rank(a)-rank(b); if(r) return r; return rank(a)===2?b.checkOut.localeCompare(a.checkOut):a.checkIn.localeCompare(b.checkIn); });
+    var pos={}; bookings.forEach(function(b,i){ pos[b.id]=i; });
+    filtered.sort(function(a,b){ if(bkSort==='added') return pos[b.id]-pos[a.id]; if(bkSort==='soon') return a.checkIn.localeCompare(b.checkIn); return b.checkIn.localeCompare(a.checkIn) || pos[b.id]-pos[a.id]; });
+    var sortS=el('select',{style:'width:auto;min-height:34px;font-size:12.5px;padding:4px 8px'},[el('option',{value:'latest'},['Latest dates first']),el('option',{value:'added'},['Recently added first']),el('option',{value:'soon'},['Soonest arrival first'])]); sortS.value=bkSort;
+    sortS.addEventListener('change',function(){ bkSort=sortS.value; render(); });
 
     var selectedCount=Object.keys(bookingsSelected).filter(function(id){return bookingsSelected[id];}).length;
     var bulkRow=el('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;color:var(--muted);flex-wrap:wrap'});
@@ -2428,12 +2433,13 @@ body.role-ops .fin{display:none!important}
       }},['Delete selected ('+selectedCount+')']));
       bulkRow.appendChild(el('button',{class:'small ghost',type:'button',onclick:function(){ bookingsSelected={}; render(); }},['Clear selection']));
     }
+    bulkRow.appendChild(el('span',{style:'margin-left:auto'},[sortS]));
     panel.appendChild(bulkRow);
 
     if(filtered.length===0){panel.appendChild(el('div',{class:'empty'},['No bookings here.']));return;}
     var list=el('div',{class:'bk-list'}), lastGrp='';
     filtered.slice(0,bkShow).forEach(function(b){
-      if(bkView==='recent'||bkView==='now'){ var gname={0:'Staying now',1:'Upcoming \u2014 soonest first',2:'Checked out \u2014 newest first'}[rank(b)]; if(gname!==lastGrp){ lastGrp=gname; list.appendChild(el('div',{class:'more-gh',style:'margin:12px 0 6px'},[gname])); } }
+      if(false){ var gname={0:'Staying now',1:'Upcoming \u2014 soonest first',2:'Checked out \u2014 newest first'}[rank(b)]; if(gname!==lastGrp){ lastGrp=gname; list.appendChild(el('div',{class:'more-gh',style:'margin:12px 0 6px'},[gname])); } }
       if(editingBookingId===b.id){
         var eProp=propSelect('editPropertyId'); eProp.value=b.propertyId;
         var eGuest=el('input',{value:b.guest});
@@ -2496,7 +2502,7 @@ body.role-ops .fin{display:none!important}
     panel.appendChild(list);
     if(filtered.length>bkShow) panel.appendChild(el('button',{type:'button',class:'ghost',style:'width:100%;margin-top:10px',onclick:function(){ bkShow+=60; render(); }},['Show more ('+(filtered.length-bkShow)+' left)']));
   }
-  var bkView='recent', bkShow=40, quickOpenId=null;
+  var bkView='recent', bkShow=40, quickOpenId=null, bkSort='latest';
   function toast(t){ var x=document.createElement('div'); x.textContent=t; x.style.cssText='font-family:Inter,system-ui,sans-serif;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1C1C1A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9999;max-width:90vw;text-align:center'; document.body.appendChild(x); setTimeout(function(){x.remove();},2600); }
   function guestSummary(b){
     var bits=[]; if(b.pax) bits.push('\uD83D\uDC65 '+b.pax); if(b.pets&&b.pets!=='0') bits.push('\uD83D\uDC3E '+b.pets); if(b.eta) bits.push('\uD83D\uDD52 in '+fmtEtaD(b.eta)); if(b.etd) bits.push('out '+fmtEtaD(b.etd)); if(Number(b.deposit)) bits.push('\uD83D\uDCB0 '+fmt(b.deposit)+(b.depositReturned?' \u2713':''));
@@ -3772,7 +3778,8 @@ body.role-ops .fin{display:none!important}
     return b;
   }
   // ---- extra jobs (mid-stay cleaning, deep cleaning, repairs, coordination) ----
-  var EXTRA_TYPES=['Mid-stay cleaning','Deep cleaning','Maintenance','Repair','Coordination / overseeing','Other'];
+  function extraTypeRate(type){ var r=((staffPay.extraRates||{})[type]); if(r) return Number(r)||0; if(/grease/i.test(type||'')) return maintRate('grease').pay||350; return 0; }
+  var EXTRA_TYPES=['Mid-stay cleaning','Deep cleaning','Grease trap cleaning','Maintenance','Repair','Coordination / overseeing','Other'];
   function extraJobsBetween(from,toExcl){ return (extraJobs||[]).filter(function(x){return x.date>=from && x.date<toExcl;}); }
   function extraOwnerAmount(x){ return x.bill==='owner' ? Math.abs(Number(x.billAmount!=null&&x.billAmount!==''?x.billAmount:x.pay)||0) : 0; }
   function extraGuestAmount(x){ return x.bill==='guest' ? Math.abs(Number(x.billAmount)||0) : 0; }
@@ -4351,7 +4358,7 @@ body.role-ops .fin{display:none!important}
     return {state:state,cur:cur,out:out,next:next,block:blk,turnover:!!(out&&cur&&cur.checkIn===t)};
   }
   function unitFlags(pid){
-    var probs=(issues||[]).filter(function(x){return x.propertyId===pid && x.type!=='photo' && x.type!=='expense' && x.status!=='resolved';}).length;
+    var probs=(issues||[]).filter(function(x){return x.propertyId===pid && x.type!=='photo' && x.type!=='expense' && x.type!=='extrareq' && x.status!=='resolved';}).length;
     var low=(supplies[pid]||[]).filter(function(x){return Number(x.qty)<=Number(x.min||0);}).length;
     var od=0; try{ od=maintTasksFor(pid).filter(function(tk){return maintStatus(pid,tk).status==='Overdue';}).length; }catch(e){}
     var i=unitInfo(pid), infoOk=!!(i.wifiName||i.door||i.address);
@@ -4456,7 +4463,7 @@ body.role-ops .fin{display:none!important}
     }
     // care
     var care=el('div',{class:'hsec'},[el('h3',{},['Care & upkeep'])]);
-    var probs=(issues||[]).filter(function(x){return x.propertyId===pid && x.type!=='photo' && x.type!=='expense' && x.status!=='resolved';});
+    var probs=(issues||[]).filter(function(x){return x.propertyId===pid && x.type!=='photo' && x.type!=='expense' && x.type!=='extrareq' && x.status!=='resolved';});
     care.appendChild(el('div',{class:'hrow'},[el('span',{},[probs.length?probs.length+' open problem'+(probs.length>1?'s':'')+': '+probs.map(function(x){return String(x.text||'').slice(0,40);}).join('; '):'No open problems']),el('button',{type:'button',class:'small ghost',onclick:function(){ goTab('maintenance'); }},['Problems'])]));
     var od=maintTasksFor(pid).filter(function(tk){return maintStatus(pid,tk).status==='Overdue';});
     care.appendChild(el('div',{class:'hrow'},[el('span',{},[od.length?'Maintenance overdue: '+od.slice(0,4).map(function(x){return x.name.replace(/ \(.*\)$/,'');}).join(', ')+(od.length>4?' +'+(od.length-4):''):'Maintenance up to date']),el('button',{type:'button',class:'small ghost',onclick:function(){ maintUnit=pid; goTab('maintenance'); }},['Schedule'])]));
@@ -4642,7 +4649,7 @@ body.role-ops .fin{display:none!important}
     var gS=el('select',{},[el('option',{value:''},['\u2014 No specific guest \u2014'])]);
     function fillGuests(){ var keep=gS.value||x.bookingId; gS.innerHTML=''; gS.appendChild(el('option',{value:''},['\u2014 No specific guest \u2014'])); bookings.filter(function(b){return b.propertyId===uS.value && b.checkIn<=addDays(dI.value||today(),1) && b.checkOut>=addDays(dI.value||today(),-1);}).forEach(function(b){ gS.appendChild(el('option',{value:b.id},[(b.guest||'Guest')+' \u00b7 '+niceDay(b.checkIn)+' \u2192 '+niceDay(b.checkOut)])); }); gS.value=keep||''; if(gS.value!==keep) gS.value=''; }
     fillGuests(); uS.addEventListener('change',fillGuests); dI.addEventListener('change',fillGuests);
-    function defaultPay(){ if(payI.value) return; var i=Number(pS.value); if(pS.value==='' ) return; if(/cleaning/i.test(tS.value)){ var r=personalRateFor(i); payI.placeholder='\u20B1 '+(r!==null?r:turnoverRateFor(uS.value)); } }
+    function defaultPay(){ if(payI.value) return; var tr=extraTypeRate(tS.value); if(tr){ payI.placeholder='\u20B1 '+tr; return; } var i=Number(pS.value); if(pS.value==='' ) return; if(/cleaning/i.test(tS.value)){ var r=personalRateFor(i); payI.placeholder='\u20B1 '+(r!==null?r:turnoverRateFor(uS.value)); } }
     pS.addEventListener('change',defaultPay); tS.addEventListener('change',defaultPay); defaultPay();
     var amtWrap=el('div',{class:'field'},[el('label',{},['Amount to bill']),bA]);
     function billUI(){ amtWrap.style.display=bS.value==='none'?'none':''; bA.placeholder=bS.value==='guest'?'what the guest pays':'same as pay'; }
@@ -4658,11 +4665,41 @@ body.role-ops .fin{display:none!important}
         var rec={id:isNew?uid():x.id,date:dI.value||today(),time:tmI.value||'',propertyId:uS.value,type:tS.value,personIndex:Number(pS.value),pay:pay,bill:bS.value,billAmount:bS.value==='none'?'':(bA.value===''?'':Math.abs(Number(bA.value)||0)),bookingId:gS.value||'',note:nI.value.trim().slice(0,300)};
         if(rec.bill==='guest' && rec.billAmount==='') rec.billAmount=pay;
         if(isNew) extraJobs.push(rec); else extraJobs=extraJobs.map(function(y){return y.id===rec.id?rec:y;});
+        if(pay && !/^(Mid-stay cleaning|Deep cleaning)$/.test(rec.type)){ staffPay.extraRates=staffPay.extraRates||{}; staffPay.extraRates[rec.type]=pay; save('staffPay',staffPay); }
         save('extraJobs',extraJobs); extraAdding=false; extraEditId=null; render();
       }},[isNew?'Add job':'Save']),
       el('button',{type:'button',class:'ghost',onclick:function(){ extraAdding=false; extraEditId=null; render(); }},['Cancel'])]));
     box.appendChild(el('div',{style:'font-size:12px;color:var(--ink-soft);margin-top:8px'},['Pay goes into this person\u2019s payroll for that week and shows on their phone. \u201cBill to owner\u201d adds it to that unit\u2019s owner report as Extra services. \u201cDon\u2019t bill\u201d is your own cost. \u201cGuest pays\u201d counts as your income in My earnings.']));
     return box;
+  }
+  function renderExtraRequests(panel){
+    importCleanerReports();
+    var pend=(issues||[]).filter(function(x){return x.type==='extrareq' && x.status==='pending';});
+    if(!pend.length) return;
+    var box=el('div',{class:'hsec',style:'border-color:var(--amber);background:var(--amber-l)'},[el('h3',{},['Extra jobs reported by cleaners \u2014 to approve ('+pend.length+')'])]);
+    pend.forEach(function(x){
+      var q=x.req||{}, idx=cleaners.findIndex(function(n){return staffKey(n)===staffKey(x.by);});
+      var tS=el('select',{style:'width:auto'},EXTRA_TYPES.map(function(t){return el('option',{value:t},[t]);})); tS.value=EXTRA_TYPES.indexOf(q.type)>-1?q.type:'Other';
+      var uS=el('select',{style:'width:auto'},props.map(function(p){return el('option',{value:p.id},[propShort(p.id)]);})); uS.value=x.propertyId;
+      var payI=el('input',{type:'number',min:'0',value:q.amount||extraTypeRate(tS.value)||'',placeholder:'\u20B1 pay',style:'width:90px'});
+      tS.addEventListener('change',function(){ if(!q.amount){ var r=extraTypeRate(tS.value); if(r) payI.value=r; } });
+      var bS=el('select',{style:'width:auto'},[el('option',{value:'owner'},['Bill to owner']),el('option',{value:'none'},['Don\u2019t bill'])]);
+      box.appendChild(el('div',{style:'padding:10px 0;border-top:1px solid rgba(0,0,0,.06)'},[
+        el('div',{style:'font-size:13.5px'},[el('b',{style:'font-weight:600'},[x.by+' \u00b7 '+niceDay(q.date||String(x.at).slice(0,10))]),' \u2014 ',x.text||q.type]),
+        el('div',{style:'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:12.5px'},[uS,tS,'Pay',payI,bS,
+          el('button',{type:'button',class:'small',onclick:function(){
+            if(idx<0){ alert('Cannot find '+x.by+' in your staff list.'); return; }
+            var pay=Math.abs(Number(payI.value)||0), id=q.id||uid();
+            if(!(extraJobs||[]).some(function(y){return y.id===id;})) extraJobs.push({id:id,date:q.date||today(),time:'',propertyId:uS.value,type:tS.value,personIndex:idx,pay:pay,bill:bS.value,billAmount:'',bookingId:'',note:String(x.text||'').slice(0,300),fromCleaner:true});
+            cleaningDone[id]=true;
+            if(/grease/i.test(tS.value)) markMaint(uS.value,'grease',q.date||today(),x.by,'',null);
+            if(pay && tS.value!=='Other'){ staffPay.extraRates=staffPay.extraRates||{}; staffPay.extraRates[tS.value]=pay; }
+            x.status='approved'; x.extraId=id;
+            Promise.all([save('extraJobs',extraJobs),save('cleaningDone',cleaningDone),save('issues',issues),save('maintLog',maintLog),save('staffPay',staffPay)]).then(render);
+          }},['Approve \u2192 pay']),
+          el('button',{type:'button',class:'small ghost',onclick:function(){ if(!confirm('Decline this extra job? It will not be paid.')) return; x.status='declined'; save('issues',issues).then(render); }},['Decline'])])]));
+    });
+    panel.appendChild(box);
   }
   function renderExtraJobs(panel){
     var t=today();
@@ -4672,6 +4709,7 @@ body.role-ops .fin{display:none!important}
       el('div',{class:'section-title',style:'margin:0'},['Extra jobs'+(up.length?' ('+up.length+')':'')]),
       el('button',{type:'button',class:'small',onclick:function(){ extraAdding=!extraAdding; extraEditId=null; render(); }},[extraAdding?'Cancel':'+ Add extra job'])]);
     panel.appendChild(head);
+    renderExtraRequests(panel);
     if(extraAdding) panel.appendChild(el('div',{style:'font-size:12.5px;color:var(--ink-soft);margin:-4px 0 8px'},['Mid-stay cleaning for staying guests, deep cleaning, maintenance, repairs or coordination \u2014 assign a person and choose whether to bill the owner.']));
     if(extraAdding) panel.appendChild(extraForm(null));
     function row(x){
@@ -4790,7 +4828,7 @@ body.role-ops .fin{display:none!important}
 
     // 5) supplies + problems
     var low=(supplies[hp.id]||[]).filter(function(x){return Number(x.qty)<=Number(x.min||0);});
-    var opn=(issues||[]).filter(function(x){return x.propertyId===hp.id && x.type!=='photo' && x.type!=='expense' && x.status!=='resolved';});
+    var opn=(issues||[]).filter(function(x){return x.propertyId===hp.id && x.type!=='photo' && x.type!=='expense' && x.type!=='extrareq' && x.status!=='resolved';});
     var sp=el('div',{class:'hsec'},[el('h3',{},['Supplies & problems'])]);
     sp.appendChild(el('div',{class:'hrow'},[el('span',{},[low.length?'Low: '+low.map(function(x){return x.name+' ('+x.qty+')';}).join(', '):'Supplies OK']),el('span',{},[el('button',{type:'button',class:'small ghost',onclick:function(){ supplyView='units'; supplyProp=hp.id; goTab('supplies'); }},['Supplies \u203a'])])]));
     sp.appendChild(el('div',{class:'hrow'},[el('span',{},[opn.length?opn.length+' open problem'+(opn.length>1?'s':'')+': '+opn.map(function(x){return String(x.text||'').slice(0,40);}).join('; '):'No open problems']),el('span',{},[el('button',{type:'button',class:'small ghost',onclick:function(){ goTab('maintenance'); }},['Problems \u203a'])])]));
@@ -4955,7 +4993,8 @@ body.role-ops .fin{display:none!important}
         qs.docs.forEach(function(d){
           var r=d.data()||{};
           if(r.kind==='done' && r.bookingId && r.checklist && (r.checklist.missed||[]).length){ issues.push({id:uid(),type:'issue',propertyId:r.propertyId||'',text:'Checklist '+r.checklist.done+'/'+r.checklist.total+' \u2014 not ticked: '+r.checklist.missed.slice(0,12).join(', '),by:x.name,at:r.at||new Date().toISOString(),status:'open',token:x.token,reportId:d.id,hasPhoto:false}); }
-          if(r.kind==='done' && r.bookingId){ cleaningDone[r.bookingId]=true; changed++; if(r.hasPhoto){ issues.push({id:uid(),type:'photo',propertyId:r.propertyId||'',text:'Cleaning photo',by:x.name,at:r.at||new Date().toISOString(),status:'resolved',token:x.token,reportId:d.id,hasPhoto:true,bookingId:r.bookingId}); } }
+          if(r.kind==='done' && r.bookingId){ cleaningDone[r.bookingId]=true; changed++; (function(){ var xj=(extraJobs||[]).find(function(y){return y.id===r.bookingId;}); if(xj && /grease/i.test(xj.type+' '+(xj.note||''))) markMaint(xj.propertyId,'grease',String(r.at||new Date().toISOString()).slice(0,10),x.name,'',null); })(); if(r.hasPhoto){ issues.push({id:uid(),type:'photo',propertyId:r.propertyId||'',text:'Cleaning photo',by:x.name,at:r.at||new Date().toISOString(),status:'resolved',token:x.token,reportId:d.id,hasPhoto:true,bookingId:r.bookingId}); } }
+          else if(r.kind==='issue' && r.extraReq){ var xq=r.extraReq||{}; issues.push({id:uid(),type:'extrareq',status:'pending',propertyId:r.propertyId||'',text:String(xq.what||r.text||'').slice(0,200),by:x.name,at:r.at||new Date().toISOString(),token:x.token,reportId:d.id,req:{id:String(xq.id||''),type:String(xq.type||'Other'),date:String(xq.date||String(r.at||'').slice(0,10)),amount:Math.abs(Number(xq.amount)||0)}}); changed++; }
           else if(r.kind==='issue' && r.photoStage){ issues.push({id:uid(),type:'photo',stage:r.photoStage==='after'?'after':'before',propertyId:r.propertyId||'',text:String(r.text||'').slice(0,160),by:x.name,at:r.at||new Date().toISOString(),status:'resolved',token:x.token,reportId:d.id,hasPhoto:!!r.hasPhoto,bookingId:r.bookingId||'',maintTask:r.maintTask||''}); changed++; }
           else if(r.kind==='supply' && r.propertyId && Array.isArray(r.items)){ applySupplyMove({by:x.name, propertyId:r.propertyId, items:r.items, at:r.at, note:r.note||''}); changed++; }
           else if(r.kind==='issue' && r.deposit && r.deposit.bookingId){ var db0=bookings.find(function(bb){return bb.id===r.deposit.bookingId;}); if(db0){ db0.depositReturned=true; db0.depositReturnedAt=r.at||new Date().toISOString(); db0.depositReturnedBy=x.name; save('bookings',bookings); } changed++; }
@@ -5025,8 +5064,8 @@ body.role-ops .fin{display:none!important}
   }
   function renderIssues(panel){
     importCleanerReports();
-    var open=issues.filter(function(x){return x.type!=='photo' && x.type!=='expense' && x.status!=='resolved';}).slice().reverse();
-    var done=issues.filter(function(x){return x.type!=='photo' && x.type!=='expense' && x.status==='resolved';}).slice(-10).reverse();
+    var open=issues.filter(function(x){return x.type!=='photo' && x.type!=='expense' && x.type!=='extrareq' && x.status!=='resolved';}).slice().reverse();
+    var done=issues.filter(function(x){return x.type!=='photo' && x.type!=='expense' && x.type!=='extrareq' && x.status==='resolved';}).slice(-10).reverse();
     panel.appendChild(el('div',{class:'section-title'},['Problems reported'+(open.length?' ('+open.length+')':'')]));
     panel.appendChild(el('button',{type:'button',class:'small ghost',style:'margin-bottom:10px',onclick:function(ev){ var b=ev.currentTarget; b.textContent='Checking\u2026'; importCleanerReports(true).then(function(n){ b.textContent=n?('\u2713 '+n+' new'):'No new reports'; }); }},['Check for new reports']));
     if(!open.length) panel.appendChild(el('div',{class:'empty',style:'margin-bottom:16px'},['No open problems. Cleaners can report one from their link.']));
@@ -6079,7 +6118,7 @@ body.role-ops .fin{display:none!important}
 
   function normalizeCalSync(c){
     c=c||{};
-    return {proxyUrl:c.proxyUrl||'',proxyKey:c.proxyKey||'',feeds:c.feeds||{},events:c.events||{},lastSync:c.lastSync||'',lastErrors:c.lastErrors||{},dismissed:c.dismissed||{},blocks:c.blocks||[],feedToken:c.feedToken||'',includeChannelBookings:c.includeChannelBookings||{},lastPublish:c.lastPublish||'',sheet:c.sheet||{},market:c.market||{rows:[],requests:[],lastFetch:''},changeLog:(c.changeLog||[]).filter(function(x){ return x && x.at && Date.now()-new Date(x.at).getTime()<7*86400000; }),dismissedChanges:c.dismissedChanges||{},blockBookings:c.blockBookings||{},autoAddAirbnb:c.autoAddAirbnb,monthlyBackup:c.monthlyBackup||{},todoHidden:(function(h){ var o={}; Object.keys(h||{}).forEach(function(k){ if(Date.now()-new Date(h[k]).getTime()<45*86400000) o[k]=h[k]; }); return o; })(c.todoHidden)};
+    return {proxyUrl:c.proxyUrl||'',proxyKey:c.proxyKey||'',feeds:c.feeds||{},events:c.events||{},lastSync:c.lastSync||'',lastErrors:c.lastErrors||{},dismissed:c.dismissed||{},blocks:c.blocks||[],feedToken:c.feedToken||'',includeChannelBookings:c.includeChannelBookings||{},lastPublish:c.lastPublish||'',sheet:c.sheet||{},market:c.market||{rows:[],requests:[],lastFetch:''},changeLog:(c.changeLog||[]).filter(function(x){ return x && x.at && Date.now()-new Date(x.at).getTime()<7*86400000; }),dismissedChanges:c.dismissedChanges||{},blockBookings:c.blockBookings||{},autoAddAirbnb:c.autoAddAirbnb,autoRemoveCancelled:c.autoRemoveCancelled,cancelReview:c.cancelReview||[],monthlyBackup:c.monthlyBackup||{},todoHidden:(function(h){ var o={}; Object.keys(h||{}).forEach(function(k){ if(Date.now()-new Date(h[k]).getTime()<45*86400000) o[k]=h[k]; }); return o; })(c.todoHidden)};
   }
   function saveCalSync(){ return save('calSync',calSync); }
   function randomKey(){ var a='abcdefghjkmnpqrstuvwxyz23456789',k=''; for(var i=0;i<20;i++) k+=a[Math.floor(Math.random()*a.length)]; return k; }
@@ -6162,7 +6201,7 @@ body.role-ops .fin{display:none!important}
       calSyncBusy=false;
       var nErr=Object.keys(errors).length;
       calSyncMsg=nErr?('Synced with '+nErr+' problem'+(nErr>1?'s':'')+' — see below.'):'Synced just now.';
-      return saveCalSync().then(autoApplyCalChanges).then(function(n){ if(n) calSyncMsg+=' '+n+' booking'+(n>1?'s':'')+' updated for changed dates.'; var a=autoAddReservations(); if(a) calSyncMsg+=' '+a+' new Airbnb reservation'+(a>1?'s':'')+' added (cleaning scheduled).'; });
+      return saveCalSync().then(autoApplyCalChanges).then(function(n){ if(n) calSyncMsg+=' '+n+' booking'+(n>1?'s':'')+' updated for changed dates.'; var rc=autoRemoveCancelled(errors); if(rc) calSyncMsg+=' '+rc+' cancelled reservation'+(rc>1?'s':'')+' removed.'; var a=autoAddReservations(); if(a) calSyncMsg+=' '+a+' new Airbnb reservation'+(a>1?'s':'')+' added (cleaning scheduled).'; });
     }).then(function(){ return syncSheet(true); }).then(function(){ syncBlockBookings(); return syncMarket(true); }).then(function(){ render(); return publishFeeds(); });
   }
   function maybeAutoSyncCalendars(){
@@ -6261,6 +6300,38 @@ body.role-ops .fin{display:none!important}
     });
     if(items.length){ save('bookings',bookings); saveCalSync(); }
     return items.length;
+  }
+  // reservations that disappeared from Airbnb / Booking.com calendars = cancelled
+  function findCancelledReservations(errors){
+    var t=today(), out=[];
+    bookings.forEach(function(b){
+      if(b.checkIn<t) return;
+      var feed=b.channel==='Airbnb'?'airbnb':b.channel==='Booking.com'?'booking':''; if(!feed) return;
+      if(feed==='airbnb' && !b.icalUid && !b.icalCode) return;
+      if(feed==='booking' && !b.icalUid && b.source!=='ical') return;
+      var f=(calSync.feeds||{})[b.propertyId]||{}; if(!f[feed]) return;
+      if((errors||calSync.lastErrors||{})[b.propertyId+'|'+feed]) return;
+      var evs=((calSync.events||{})[b.propertyId]||[]).filter(function(e){return e.feed===feed;});
+      if(!evs.length) return; // empty calendar: don't trust it
+      var still=evs.some(function(e){ return (b.icalUid && e.uid===b.icalUid) || (b.icalCode && e.code===b.icalCode) || overlaps(e.start,e.end,b.checkIn,b.checkOut); });
+      if(!still) out.push(b);
+    });
+    return out;
+  }
+  function removeCancelled(list,why){
+    if(!list.length) return 0;
+    pushUndoSnapshot();
+    var ids={}; list.forEach(function(b){ ids[b.id]=1; calSync.changeLog=(calSync.changeLog||[]).concat([{at:new Date().toISOString(),bookingId:'',text:'Cancelled on '+b.channel+' \u2014 removed: '+propShort(b.propertyId)+' '+b.checkIn.slice(5)+' \u2192 '+b.checkOut.slice(5)+' \u00b7 '+(b.guest||'Guest')}]); });
+    bookings=bookings.filter(function(b){return !ids[b.id];});
+    save('bookings',bookings); saveCalSync();
+    return list.length;
+  }
+  function autoRemoveCancelled(errors){
+    if(calSync.autoRemoveCancelled===false) return 0;
+    var list=findCancelledReservations(errors);
+    if(!list.length || list.length>5){ calSync.cancelReview=list.map(function(b){return b.id;}); return 0; } // many at once = probably a calendar problem: ask first
+    calSync.cancelReview=[];
+    return removeCancelled(list);
   }
   var diagPid='', diagDate='', diagOut=null;
   function diagnoseMissing(pid,date){
@@ -7131,6 +7202,15 @@ body.role-ops .fin{display:none!important}
       }
       panel.appendChild(cbx);
     }
+    var crev=(calSync.cancelReview||[]).map(function(id){return bookings.find(function(b){return b.id===id;});}).filter(Boolean);
+    if(crev.length){
+      var cr=box([],'background:var(--rust-l,#F7ECE9);border-color:var(--rust)');
+      cr.appendChild(el('div',{style:'font-weight:600;font-size:13px;margin-bottom:6px;color:var(--rust)'},[crev.length+' reservations are no longer on the Airbnb / Booking.com calendars']));
+      cr.appendChild(small('Usually this means they were cancelled. Because there are many at once, nothing was removed automatically \u2014 check, then remove.'));
+      crev.forEach(function(b){ cr.appendChild(el('div',{style:'font-size:12.5px;padding:5px 0;border-top:1px solid rgba(0,0,0,.06)'},[propShort(b.propertyId)+' \u00b7 '+b.checkIn+' \u2192 '+b.checkOut+' \u00b7 '+(b.guest||'Guest')+' ('+b.channel+')'])); });
+      cr.appendChild(el('div',{style:'display:flex;gap:6px;margin-top:8px'},[el('button',{type:'button',class:'small',onclick:function(){ removeCancelled(crev); calSync.cancelReview=[]; saveCalSync().then(render); }},['Remove all '+crev.length]),el('button',{type:'button',class:'small ghost',onclick:function(){ calSync.cancelReview=[]; saveCalSync().then(render); }},['Keep them'])]));
+      panel.appendChild(cr);
+    }
     var info=recentAll.filter(function(x){ return recent.indexOf(x)<0; });
     if(info.length){
       var ld=el('details',{style:'margin:-8px 0 18px;font-size:12.5px'},[el('summary',{style:'cursor:pointer;color:var(--ink-soft)'},['Automatic updates this week ('+info.length+') \u2014 for your info only'])]);
@@ -7147,6 +7227,9 @@ body.role-ops .fin{display:none!important}
       var aa=el('input',{type:'checkbox'}); aa.checked=calSync.autoAddAirbnb!==false;
       aa.addEventListener('change',function(){ calSync.autoAddAirbnb=aa.checked; saveCalSync(); if(aa.checked){ autoAddReservations(); } render(); });
       pb.appendChild(el('label',{style:'display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:8px'},[aa,'Add new Airbnb reservations automatically (so the cleaning after check-out is scheduled right away)']));
+      var rmc=el('input',{type:'checkbox'}); rmc.checked=calSync.autoRemoveCancelled!==false;
+      rmc.addEventListener('change',function(){ calSync.autoRemoveCancelled=rmc.checked; saveCalSync(); render(); });
+      pb.appendChild(el('label',{style:'display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:8px'},[rmc,'Remove cancelled reservations automatically (when an upcoming Airbnb / Booking.com booking disappears from its calendar)']));
       if(pending.length){
         pb.appendChild(small('“Add” creates a placeholder booking with ₱0 so the cleaning schedule and pricing see it right away. When you later import the CSV, the import fills in the guest name and amount for the same dates instead of adding a duplicate. Booking.com calendars don’t say whether a date is a reservation or a manual block, so check those before adding.'));
         pending.forEach(function(it){
