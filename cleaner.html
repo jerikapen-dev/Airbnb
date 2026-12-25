@@ -147,6 +147,9 @@
   .pi-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed var(--line2);font-size:13.5px}.pi-row:first-child{border-top:none}
   .pi-ic{width:22px;text-align:center;flex:none}
   .pi-t{flex:1;min-width:0;display:flex;flex-direction:column}.pi-t b{font-weight:600;font-size:14px}.pi-t span{font-size:12.5px;color:var(--soft)}
+  .mcard{margin-top:14px;border-color:#E3C78F;background:var(--amber-l)}
+  .mcard .ck{border-top-color:rgba(0,0,0,.06)}
+  .mck b{font-size:14.5px}
 </style>
 </head>
 <body>
@@ -231,8 +234,8 @@
         var r={kind:'issue',photoStage:stage,propertyId:meta.pid||'',text:(stage==='before'?'Before':'After')+' photo \u2014 '+meta.label,photo:photo};
         if(meta.bookingId) r.bookingId=meta.bookingId; if(meta.maintTask) r.maintTask=meta.maintTask;
         return sendReport(r);
-      }).then(function(){ phLog[key]=phLog[key]||{}; phLog[key][stage]=(phLog[key][stage]||0)+1; phLog[key].at=todayStr(); try{ localStorage.setItem('kaiaPh:'+token,JSON.stringify(phLog)); }catch(e){} toast((stage==='before'?'Before':'After')+' photo sent \u2713'); render(); })
-      .catch(function(){ b.disabled=false; toast('Could not send \u2014 check your internet and try again.'); render(); }); });
+      }).then(function(){ phLog[key]=phLog[key]||{}; phLog[key][stage]=(phLog[key][stage]||0)+1; phLog[key].at=todayStr(); try{ localStorage.setItem('kaiaPh:'+token,JSON.stringify(phLog)); }catch(e){} toast((stage==='before'?'Before':'After')+' photo sent \u2713'); var nn=phCount(key,stage); b.disabled=false; b.classList.add('ok'); b.querySelector('.ph-ic').textContent='\u2713'; b.querySelector('.ph-t span').textContent=nn+' photo'+(nn>1?'s':'')+' sent \u00b7 tap to add more'; var sn=b.closest('.stp'); if(sn){ var c1=sn.querySelector('.sn'); if(c1){ c1.classList.add('ok'); c1.textContent='\u2713'; } } })
+      .catch(function(){ b.disabled=false; b.querySelector('.ph-t span').textContent=n?(n+' photo'+(n>1?'s':'')+' sent'):'Tap to take photo'; toast('Could not send \u2014 check your internet and try again.'); }); });
     return el('div',{},[b,file]);
   }
   function sendReport(r){
@@ -298,28 +301,43 @@
   }
   var maintSent={}; try{ maintSent=JSON.parse(localStorage.getItem('kaiaMaint:'+token)||'{}'); }catch(e){}
   function maintCard(){
-    var all=(data.maint||[]).filter(function(m){ var k=m.pid+'|'+m.task; return !(maintSent[k] && maintSent[k]>=(m.next||'')); });
-    var now=all.filter(function(m){return m.status!=='Not recorded';}), unk=all.filter(function(m){return m.status==='Not recorded';});
-    if(!now.length && !unk.length) return null;
-    var c=el('div',{class:'card',style:'margin-top:14px;'+(now.length?'border-color:#E3C78F;background:var(--amber-l)':'')});
-    c.appendChild(el('div',{style:'font-weight:600;margin-bottom:2px'},['\uD83D\uDD27 Maintenance to do'+(now.length?' ('+now.length+')':'')]));
-    c.appendChild(el('div',{class:'note',style:'margin-bottom:6px'},[now.length?'Do these when you are at the unit, then tap Done.':'Nothing overdue. Tap below if you did any of these recently.']));
-    function row(m){
-      var needPh=/grease/i.test(m.task+' '+m.name), pkey='m:'+m.pid+'|'+m.task+'|'+todayStr();
-      var b=el('button',{type:'button',style:'min-height:38px;padding:6px 14px;font-size:13.5px'},['Done']);
-      b.addEventListener('click',function(){
-        if(needPh){ var miss=[]; if(!phCount(pkey,'before')) miss.push('BEFORE'); if(!phCount(pkey,'after')) miss.push('AFTER'); if(miss.length && !confirm('Grease trap: please send '+(miss.length>1?'BEFORE and AFTER photos':'an '+miss[0]+' photo')+' first.\n\nMark as done anyway?')) return; }
-        b.disabled=true; b.textContent='\u2026';
-        sendReport({kind:'issue',propertyId:m.pid,text:'Done: '+m.name,maint:{task:m.task},photo:null}).then(function(){ maintSent[m.pid+'|'+m.task]=todayStr(); try{ localStorage.setItem('kaiaMaint:'+token,JSON.stringify(maintSent)); }catch(e){} toast('Thank you! Recorded.'); render(); })
-        .catch(function(){ b.disabled=false; b.textContent='Done'; toast('Could not send \u2014 check your internet.'); }); });
-      var tip=el('details',{style:'font-size:12.5px;margin-top:2px'},[el('summary',{style:'cursor:pointer;color:var(--accent)'},['How']),el('div',{class:'note',style:'margin-top:4px'},[m.tip])]);
-      var rw=el('div',{class:'row',style:'align-items:center;flex-wrap:wrap'},[el('span',{style:'flex:1;min-width:0'},[el('b',{style:'font-weight:500'},[m.name+(m.pay?' \u00b7 '+peso(m.pay):'')]),el('span',{class:'note',style:'display:block'},[m.property.split(' | ')[0]+' \u00b7 '+(m.status==='Overdue'?'overdue':m.status==='Due soon'?'due '+nice(m.next,{month:'short',day:'numeric'}):'not recorded yet')]),tip]),b]);
-      if(needPh){ var meta={pid:m.pid,maintTask:m.task,label:m.name+' \u00b7 '+m.property.split(' | ')[0]};
-        rw.appendChild(el('div',{style:'flex-basis:100%'},[el('div',{class:'note',style:'color:var(--ink);margin:4px 0 2px'},['\uD83D\uDCF7 Take a photo BEFORE you open and clean the trap, and AFTER it is clean and closed.']),el('div',{class:'phrow'},[photoButton(pkey,'before',meta,'Before'),photoButton(pkey,'after',meta,'After')])])); }
-      return rw;
-    }
-    now.forEach(function(m){ c.appendChild(row(m)); });
-    if(unk.length){ var d=el('details',{style:'margin-top:6px'},[el('summary',{style:'cursor:pointer;font-size:13px;color:var(--soft)'},['Not recorded yet ('+unk.length+')'])]); unk.forEach(function(m){ d.appendChild(row(m)); }); c.appendChild(d); }
+    var t=todayStr();
+    var all=(data.maint||[]).filter(function(m){ return m.status!=='Not recorded'; });
+    var doneNow=function(m){ return maintSent[m.pid+'|'+m.task]===t; };
+    // done on an earlier day: hide until the dashboard sends the next due date
+    all=all.filter(function(m){ var d=maintSent[m.pid+'|'+m.task]; return !(d && d<t && (m.status!=='Scheduled' || d>=addDays(m.next,-7))); });
+    if(!all.length) return null;
+    var c=el('div',{class:'card mcard'});
+    var left=all.filter(function(m){return !doneNow(m);}).length;
+    var head=el('div',{style:'font-weight:600;margin-bottom:2px'},['\uD83D\uDD27 Maintenance checklist ('+left+' to do)']);
+    c.appendChild(head);
+    c.appendChild(el('div',{class:'note',style:'margin-bottom:4px'},['Tick each one when you finish it. It is recorded right away.']));
+    function updHead(){ left=all.filter(function(m){return !doneNow(m);}).length; head.textContent='\uD83D\uDD27 Maintenance checklist ('+(left?left+' to do':'all done \u2713')+')'; }
+    var byU={}; all.forEach(function(m){ (byU[m.property]=byU[m.property]||[]).push(m); });
+    Object.keys(byU).sort().forEach(function(u){
+      c.appendChild(el('div',{class:'ckh'},[u.split(' | ')[0]]));
+      byU[u].forEach(function(m){
+        var needPh=/grease/i.test(m.task+' '+m.name), pkey='m:'+m.pid+'|'+m.task+'|'+t;
+        var box=el('input',{type:'checkbox'}); box.checked=doneNow(m);
+        var when=m.status==='Scheduled'?(m.next<=t?(m.next<t?'scheduled '+nice(m.next,{month:'short',day:'numeric'})+' \u2014 not done yet':'scheduled today'):'scheduled '+nice(m.next,{weekday:'short',month:'short',day:'numeric'})):'overdue';
+        var sub=el('span',{class:'note',style:'display:block'},[(m.freq?m.freq+' \u00b7 ':'')+when+(m.pay?' \u00b7 '+peso(m.pay):'')+(m.note?' \u00b7 '+m.note:'')]);
+        var lbl=el('label',{class:'ck mck'+(box.checked?' on':'')},[box,el('span',{style:'flex:1;min-width:0'},[el('b',{style:'font-weight:500;display:block'},[m.name]),sub])]);
+        var tip=el('details',{style:'font-size:12.5px;margin:-4px 0 4px 34px'},[el('summary',{style:'cursor:pointer;color:var(--accent)'},['How']),el('div',{class:'note',style:'margin-top:4px'},[m.tip])]);
+        var wrap=el('div',{},[lbl,tip]);
+        if(needPh && !box.checked){ var meta={pid:m.pid,maintTask:m.task,label:m.name+' \u00b7 '+String(m.property).split(' | ')[0]};
+          wrap.appendChild(el('div',{style:'margin:0 0 8px 34px'},[el('div',{class:'note',style:'color:var(--ink);margin-bottom:2px'},['\uD83D\uDCF7 Photo BEFORE you open the trap, and AFTER it is clean and closed.']),el('div',{class:'phrow'},[photoButton(pkey,'before',meta,'Before'),photoButton(pkey,'after',meta,'After')])])); }
+        box.addEventListener('change',function(){
+          if(!box.checked){ box.checked=true; toast('Already recorded. Tell your manager if it was a mistake.'); return; }
+          if(needPh){ var miss=[]; if(!phCount(pkey,'before')) miss.push('BEFORE'); if(!phCount(pkey,'after')) miss.push('AFTER'); if(miss.length && !confirm('Grease trap: please send '+(miss.length>1?'BEFORE and AFTER photos':'an '+miss[0]+' photo')+' first.\n\nRecord as done anyway?')){ box.checked=false; return; } }
+          box.disabled=true; lbl.classList.add('on'); sub.textContent='Sending\u2026';
+          sendReport({kind:'issue',propertyId:m.pid,text:'Done: '+m.name,maint:{task:m.task,sched:m.sched||''},photo:null}).then(function(){
+            maintSent[m.pid+'|'+m.task]=t; try{ localStorage.setItem('kaiaMaint:'+token,JSON.stringify(maintSent)); }catch(e){}
+            sub.textContent='\u2713 Done today \u2014 recorded'; box.disabled=false; var ph=wrap.querySelector('.phrow'); if(ph) ph.parentNode.remove(); updHead(); toast('Recorded. Thank you!');
+          }).catch(function(){ box.disabled=false; box.checked=false; lbl.classList.remove('on'); sub.textContent=when; toast('Could not send \u2014 check your internet.'); });
+        });
+        c.appendChild(wrap);
+      });
+    });
     return c;
   }
   var jobDay='';
@@ -774,7 +792,7 @@
       function oft(d){ return d<=14?'Every 2 weeks':d<=31?'Every month':d<=95?'Every 3 months':d<=190?'Every 6 months':'Every year'; }
       var items=ma.filter(function(m){return !m.farm||farm;}).slice().sort(function(a,b){return a.every-b.every;});
       app.appendChild(g('Regular maintenance (aircon, grease trap, batteries\u2026)','maint',[
-        P('Besides cleaning, these checks keep everything working so guests never find a problem. When one is due, it shows on your My jobs page. Tap Done after you do it.'),
+        P('Besides cleaning, these checks keep everything working so guests never find a problem. When one is scheduled for you, it shows on your My jobs page as a checklist. Tick it when you finish.'),
         el('div',{},items.map(function(m){ return el('div',{style:'padding:8px 0;border-top:1px solid var(--line2)'},[el('div',{style:'font-weight:600'},[m.name]),el('div',{class:'note',style:'color:var(--accent)'},[oft(m.every)]),el('div',{style:'font-size:14px'},[m.tip])]); })),
         el('div',{class:'hl'},['Technician jobs (full aircon cleaning, pest control, water heater) are booked by your manager. Just report if something seems wrong.'])
       ]));
