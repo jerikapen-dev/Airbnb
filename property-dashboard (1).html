@@ -4844,7 +4844,13 @@ body.role-ops .fin{display:none!important}
     var cur=saturdayOnOrBefore(t), weeks=[];
     [cur,addDays(cur,-7)].forEach(function(w){
       var p=computePayroll(w)[idx]; if(!p) return; var rec=paidRecord(w,name);
-      weeks.push({extras:p.extras,extraPay:p.extraPay,week:w,end:addDays(w,6),payday:addDays(w,7),cleanings:p.jobs,cleanPay:p.cleanPay,supervisions:p.supervisions,supPay:p.supPay,designs:p.designs,designPay:p.designPay,fixedPay:p.fixedPay,adj:(p.adj||[]).map(function(a){return {kind:a.kind,amount:a.amount,note:a.note||''};}),gross:p.gross,total:p.pay,paid:rec?{amount:rec.amount,at:rec.at}:null});
+      var items=[];
+      (p.cleanJobs||[]).forEach(function(j){ items.push({d:j.date,u:j.property,k:'clean',t:'Cleaning'+(j.guest?' after '+String(j.guest).split(' ')[0]:''),p:j.pay,ok:!!j.done}); });
+      (p.supJobs||[]).forEach(function(j){ items.push({d:j.date,u:j.property,k:'sup',t:'Guest check-in'+(j.guest?' \u00b7 '+String(j.guest).split(' ')[0]:''),p:j.pay}); });
+      (p.desJobs||[]).forEach(function(j){ items.push({d:j.date,u:j.property,k:'des',t:'Room design'+(j.count>1?' \u00d7'+j.count:''),p:j.pay}); });
+      (p.extraJobs||[]).forEach(function(j){ items.push({d:j.date,u:j.property,k:'ext',t:j.type,p:j.pay}); });
+      items.sort(function(a,b){return a.d.localeCompare(b.d) || a.k.localeCompare(b.k);});
+      weeks.push({items:items,extras:p.extras,extraPay:p.extraPay,week:w,end:addDays(w,6),payday:addDays(w,7),cleanings:p.jobs,cleanPay:p.cleanPay,supervisions:p.supervisions,supPay:p.supPay,designs:p.designs,designPay:p.designPay,fixedPay:p.fixedPay,adj:(p.adj||[]).map(function(a){return {kind:a.kind,amount:a.amount,note:a.note||''};}),gross:p.gross,total:p.pay,paid:rec?{amount:rec.amount,at:rec.at}:null});
     });
     var unitIds={}; jobs.forEach(function(j){unitIds[j.pid]=1;}); props.forEach(function(p){ if(p.cleanerIndex===idx) unitIds[p.id]=1; });
     var mine=Object.keys(unitIds);
