@@ -222,17 +222,29 @@
       return row;
     }
     card.appendChild(line('Amount paid from Airbnb/Booking.com', r.gross, true));
+    var BI=r.bucketItems||{};
+    function itemized(lbl,val,items){
+      if(!Number(val)) return;
+      items=items||[]; var sum=items.reduce(function(a,x){return a+(Number(x.amount)||0);},0);
+      if(!items.length || Math.abs(sum-Math.abs(val))>=1){ card.appendChild(line(lbl,val)); return; }
+      if(items.length===1){ card.appendChild(line(lbl+': '+items[0].label+' \u00b7 '+items[0].date,val)); return; }
+      card.appendChild(line(lbl+' ('+items.length+')',val));
+      items.forEach(function(x){ var d=document.createElement('div'); d.style.cssText='display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#6E6E68;padding:4px 0 4px 14px;border-bottom:1px dashed #E6E4DE'; var a1=document.createElement('span'); a1.textContent=x.date+' \u00b7 '+x.label; var a2=document.createElement('span'); a2.textContent=fmt(-x.amount); d.appendChild(a1); d.appendChild(a2); card.appendChild(d); });
+    }
     card.appendChild(line('Management fee', -(r.mgmtFee||0)));
-    card.appendChild(line('Maintenance expenses', -(r.maintenance||0)));
-    card.appendChild(line('Replacement expenses', -(r.replacement||0)));
-    card.appendChild(line('Toiletries', -(r.toiletries||0)));
+    itemized('Maintenance expenses', -(r.maintenance||0), BI.maintenance);
+    itemized('Replacement expenses', -(r.replacement||0), BI.replacement);
+    itemized('Toiletries', -(r.toiletries||0), BI.toiletries);
     card.appendChild(line('Electricity (VECO)', -(r.electricity||0)));
     card.appendChild(line('Water', -(r.water||0)));
     card.appendChild(line('Internet', -(r.internet||0)));
     card.appendChild(line('Condo dues', -(r.condoDues||0)));
-    card.appendChild(line('Other expenses', -(r.other||0)));
+    itemized('Other expenses', -(r.other||0), BI.other);
     card.appendChild(line('Cleaning & laundry fee', -(r.cleaningLaundry||0)));
-    if(r.extraServices) card.appendChild(line('Extra services (cleaning, repairs, coordination)', -(r.extraServices||0)));
+    if(r.extraServices){ var xl=(r.extraList||[]), xsum=xl.reduce(function(a,x){return a+(Number(x.amount)||0);},0);
+      if(xl.length && Math.abs(xsum-r.extraServices)<1){ if(xl.length===1) card.appendChild(line(xl[0].label+' \u00b7 '+xl[0].date, -r.extraServices));
+        else { card.appendChild(line('Extra services ('+xl.length+')', -r.extraServices)); xl.forEach(function(x){ var d=document.createElement('div'); d.style.cssText='display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#6E6E68;padding:4px 0 4px 14px;border-bottom:1px dashed #E6E4DE'; var a1=document.createElement('span'); a1.textContent=x.date+' \u00b7 '+x.label; var a2=document.createElement('span'); a2.textContent=fmt(-x.amount); d.appendChild(a1); d.appendChild(a2); card.appendChild(d); }); } }
+      else card.appendChild(line('Extra services', -(r.extraServices||0))); }
     if(r.staffSupervision) card.appendChild(line('Guest supervision (staff)', -r.staffSupervision));
     if(r.staffFixed) card.appendChild(line('Fixed weekly staff pay'+(r.staffFixedNames?' ('+r.staffFixedNames+')':''), -r.staffFixed));
     if(r.designOwner) card.appendChild(line('Room design fees (your share'+(r.designCount?', '+r.designCount+' design'+(r.designCount>1?'s':''):'')+')', r.designOwner));

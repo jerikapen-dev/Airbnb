@@ -2509,7 +2509,7 @@ body.role-ops .fin{display:none!important}
     panel.appendChild(list);
     if(filtered.length>bkShow) panel.appendChild(el('button',{type:'button',class:'ghost',style:'width:100%;margin-top:10px',onclick:function(){ bkShow+=60; render(); }},['Show more ('+(filtered.length-bkShow)+' left)']));
   }
-  var APP_VERSION='Dec 25 \u00b7 v15';
+  var APP_VERSION='Dec 25 \u00b7 v16';
   var bkView='recent', bkShow=40, quickOpenId=null, bkSort='latest';
   function toast(t){ var x=document.createElement('div'); x.textContent=t; x.style.cssText='font-family:Inter,system-ui,sans-serif;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1C1C1A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9999;max-width:90vw;text-align:center'; document.body.appendChild(x); setTimeout(function(){x.remove();},2600); }
   function guestSummary(b){
@@ -2855,7 +2855,7 @@ body.role-ops .fin{display:none!important}
   var OWNER_LINES=[
     ['gross','Amount paid from Airbnb/Booking.com',1],['mgmtFee','Management fee',-1],['maintenance','Maintenance expenses',-1],['replacement','Replacement expenses',-1],
     ['toiletries','Toiletries',-1],['electricity','Electricity (VECO)',-1],['water','Water',-1],['internet','Internet',-1],['condoDues','Condo dues',-1],['other','Other expenses',-1],
-    ['cleaningLaundry','Cleaning & laundry fee',-1],['extraServices','Extra services (cleaning, repairs, coordination)',-1],['staffSupervision','Guest supervision (staff)',-1],['staffFixed','Fixed weekly staff pay',-1],['designOwner','Room design fees (owner share)',1]];
+    ['cleaningLaundry','Cleaning & laundry fee',-1],['extraServices','Extra services',-1],['staffSupervision','Guest supervision (staff)',-1],['staffFixed','Fixed weekly staff pay',-1],['designOwner','Room design fees (owner share)',1]];
   var EXP_FIELDS=['extraServices','maintenance','replacement','toiletries','electricity','water','internet','condoDues','other','cleaningLaundry','staffSupervision','staffFixed'];
   function ownerEditFor(scope,mk){ return ((ownerEdits||{})[scope]||{})[mk]||null; }
   function computeOwnerReport(propertyId,mk,opts){
@@ -2893,17 +2893,21 @@ body.role-ops .fin{display:none!important}
 
     var cleaningLaundry = relevantProps.reduce(function(sum,p){ return sum + computeCleaningFeeForMonth(p.id,mk); },0);
 
-    var buckets={maintenance:0, replacement:0, toiletries:0, electricity:0, water:0, internet:0, condoDues:0, other:0};
-    exs.forEach(function(e){
+    var buckets={maintenance:0, replacement:0, toiletries:0, electricity:0, water:0, internet:0, condoDues:0, other:0}, bucketItems={};
+    exs.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date));}).forEach(function(e){
       if(e.ownExpense) return; // paid personally by the manager, never billed to the owner
-      buckets[bucketFor(e.category)] += Number(e.amount||0);
+      var bk=bucketFor(e.category), amt=Number(e.amount||0);
+      buckets[bk] += amt;
+      if(amt){ (bucketItems[bk]=bucketItems[bk]||[]).push({label:String(e.item||e.category||'Expense').slice(0,80)+(propertyId==='ALL'||/^owner:/.test(propertyId)?' \u00b7 '+propShort(e.propertyId):''), date:new Date(String(e.date)+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}), amount:amt}); }
     });
 
     // Staff costs that belong to the property (e.g. Balai Haraya): guest supervision per booking + fixed weekly staff pay
     var staffSupervision = supervisionPaidInMonth(mk,propertyId);
     var staffFixed = fixedPaidInMonth(mk,propertyId);
     var staffFixedNames = cleaners.filter(function(n,idx){ var f=fixedFor(idx); return f && f.propertyId && scopeMatchesProperty(propertyId,f.propertyId); }).join(', ');
-    var extraServices = (extraJobs||[]).filter(function(x){ return monthKey(x.date)===mk && scopeMatchesProperty(propertyId,x.propertyId); }).reduce(function(s7,x){return s7+extraOwnerAmount(x);},0);
+    var exInScope=(extraJobs||[]).filter(function(x){ return monthKey(x.date)===mk && scopeMatchesProperty(propertyId,x.propertyId) && extraOwnerAmount(x)>0; }).sort(function(a,b){return a.date.localeCompare(b.date);});
+    var extraServices = exInScope.reduce(function(s7,x){return s7+extraOwnerAmount(x);},0);
+    var extraList = exInScope.map(function(x){ var d=new Date(x.date+'T00:00:00'); return {label:(x.type||'Extra service')+(x.note&&x.type!==x.note?' \u2014 '+String(x.note).slice(0,60):'')+(propertyId==='ALL'||/^owner:/.test(propertyId)?' ('+propShort(x.propertyId)+')':''), date:d.toLocaleDateString('en-US',{month:'short',day:'numeric'}), amount:extraOwnerAmount(x)}; });
     var totalExp = extraServices + cleaningLaundry + buckets.maintenance + buckets.replacement + buckets.toiletries + buckets.electricity + buckets.water + buckets.internet + buckets.condoDues + buckets.other + staffSupervision + staffFixed;
     var desT = designsInMonth(mk,function(pid){return scopeMatchesProperty(propertyId,pid);});
     var designOwner = desT.reduce(function(s4,t){return s4+t.ownerShare;},0), designCount = desT.reduce(function(s4,t){return s4+t.count;},0);
@@ -2912,7 +2916,7 @@ body.role-ops .fin{display:none!important}
     function pct(v){ return gross>0 ? (v/gross*100) : 0; }
     return {ownerCollected:ownerCollected, gross:gross, mgmtFee:mgmtFee, maintenance:buckets.maintenance, replacement:buckets.replacement,
       toiletries:buckets.toiletries, electricity:buckets.electricity, water:buckets.water, internet:buckets.internet, condoDues:buckets.condoDues, other:buckets.other,
-      extraServices:extraServices, extraServicesPct:pct(extraServices), cleaningLaundry:cleaningLaundry, totalExp:totalExp, netOwner:netOwner, designOwner:designOwner, designCount:designCount,
+      extraServices:extraServices, extraServicesPct:pct(extraServices), extraList:extraList, bucketItems:bucketItems, cleaningLaundry:cleaningLaundry, totalExp:totalExp, netOwner:netOwner, designOwner:designOwner, designCount:designCount,
       staffSupervision:staffSupervision, staffFixed:staffFixed, staffFixedNames:staffFixedNames, staffSupervisionPct:pct(staffSupervision), staffFixedPct:pct(staffFixed),
       mgmtPct:pct(mgmtFee), maintenancePct:pct(buckets.maintenance), replacementPct:pct(buckets.replacement),
       toiletriesPct:pct(buckets.toiletries), electricityPct:pct(buckets.electricity), waterPct:pct(buckets.water), internetPct:pct(buckets.internet), condoDuesPct:pct(buckets.condoDues),
@@ -3092,6 +3096,15 @@ body.role-ops .fin{display:none!important}
       row.appendChild(right);
       return row;
     }
+    function itemized(lbl,val,pct,items){
+      if(!Number(val)) return;
+      items=items||[]; var sum=items.reduce(function(a,x){return a+x.amount;},0);
+      if(!items.length || Math.abs(sum-Math.abs(val))>=1){ card.appendChild(line(lbl,val,pct)); return; }
+      if(items.length===1){ card.appendChild(line(lbl+': '+items[0].label+' \u00b7 '+items[0].date,val,pct)); return; }
+      card.appendChild(line(lbl+' ('+items.length+')',val,pct));
+      items.forEach(function(x){ card.appendChild(el('div',{style:'display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--ink-soft);padding:4px 0 4px 14px;border-bottom:1px dashed var(--line)'},[el('span',{},[x.date+' \u00b7 '+x.label]),el('span',{class:'mono'},[fmt(-x.amount)])])); });
+    }
+    var BI=r.bucketItems||{};
     var scopeBks=bookings.filter(function(b){return monthKey(b.checkIn)===reportMonth && scopeMatchesProperty(reportPropertyId,b.propertyId);});
     var hasDirect=scopeBks.some(function(b){return b.channel && b.channel!=='Airbnb' && b.channel!=='Booking.com';});
     var grossLabel=hasDirect?'Total payments (Airbnb, Booking.com & direct)':'Amount paid from Airbnb/Booking.com';
@@ -3099,16 +3112,19 @@ body.role-ops .fin{display:none!important}
     card.appendChild(line(grossLabel,r.gross,100,true));
     if(dueInScope>0) card.appendChild(el('div',{style:'font-size:11px;color:var(--rust);margin:-2px 0 4px'},['Includes '+fmt(dueInScope)+' guest balance not yet collected']));
     card.appendChild(line('Management fee', -r.mgmtFee, r.mgmtPct));
-    card.appendChild(line('Maintenance expenses', -r.maintenance, r.maintenancePct));
-    card.appendChild(line('Replacement expenses', -r.replacement, r.replacementPct));
-    card.appendChild(line('Toiletries', -r.toiletries, r.toiletriesPct));
+    itemized('Maintenance expenses', -r.maintenance, r.maintenancePct, BI.maintenance);
+    itemized('Replacement expenses', -r.replacement, r.replacementPct, BI.replacement);
+    itemized('Toiletries', -r.toiletries, r.toiletriesPct, BI.toiletries);
     card.appendChild(line('Electricity (VECO)', -r.electricity, r.electricityPct));
     card.appendChild(line('Water', -r.water, r.waterPct));
     card.appendChild(line('Internet', -r.internet, r.internetPct));
     card.appendChild(line('Condo dues', -r.condoDues, r.condoDuesPct));
-    card.appendChild(line('Other expenses', -r.other, r.otherPct));
+    itemized('Other expenses', -r.other, r.otherPct, BI.other);
     card.appendChild(line('Cleaning & laundry fee', -r.cleaningLaundry, r.cleaningLaundryPct));
-    if(r.extraServices) card.appendChild(line('Extra services (cleaning, repairs, coordination)', -r.extraServices, r.extraServicesPct));
+    if(r.extraServices){ var xl=(r.extraList||[]), xsum=xl.reduce(function(a,x){return a+x.amount;},0);
+      if(xl.length && Math.abs(xsum-r.extraServices)<1){ if(xl.length===1) card.appendChild(line(xl[0].label+' \u00b7 '+xl[0].date, -r.extraServices, r.extraServicesPct));
+        else { card.appendChild(line('Extra services ('+xl.length+')', -r.extraServices, r.extraServicesPct)); xl.forEach(function(x){ card.appendChild(el('div',{style:'display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--ink-soft);padding:4px 0 4px 14px;border-bottom:1px dashed var(--line)'},[el('span',{},[x.date+' \u00b7 '+x.label]),el('span',{class:'mono'},[fmt(-x.amount)])])); }); } }
+      else card.appendChild(line('Extra services', -r.extraServices, r.extraServicesPct)); }
     if(r.staffSupervision) card.appendChild(line('Guest supervision (staff)', -r.staffSupervision, r.staffSupervisionPct));
     if(r.staffFixed) card.appendChild(line('Fixed weekly staff pay'+(r.staffFixedNames?' ('+r.staffFixedNames+')':''), -r.staffFixed, r.staffFixedPct));
     if(r.designOwner) card.appendChild(line('Room design fees (owner share, '+r.designCount+' \u00d7 \u20B1'+designRates().owner+')', r.designOwner, r.gross>0?r.designOwner/r.gross*100:0));
@@ -3196,7 +3212,7 @@ body.role-ops .fin{display:none!important}
       csv+='Condo dues,'+(-r.condoDues).toFixed(2)+','+r.condoDuesPct.toFixed(1)+'\n';
       csv+='Other expenses,'+(-r.other).toFixed(2)+','+r.otherPct.toFixed(1)+'\n';
       csv+='Cleaning & laundry fee,'+(-r.cleaningLaundry).toFixed(2)+','+r.cleaningLaundryPct.toFixed(1)+'\n';
-      if(r.extraServices) csv+='Extra services,'+(-r.extraServices).toFixed(2)+','+(r.extraServicesPct||0).toFixed(1)+'\n';
+      if(r.extraServices){ csv+='Extra services,'+(-r.extraServices).toFixed(2)+','+(r.extraServicesPct||0).toFixed(1)+'\n'; (r.extraList||[]).forEach(function(x){ csv+='"  '+x.date+' '+String(x.label).replace(/"/g,"'")+'",'+(-x.amount).toFixed(2)+',\n'; }); }
       if(r.staffSupervision) csv+='Guest supervision (staff),'+(-r.staffSupervision).toFixed(2)+','+r.staffSupervisionPct.toFixed(1)+'\n';
       if(r.staffFixed) csv+='Fixed weekly staff pay'+(r.staffFixedNames?' ('+r.staffFixedNames.replace(/,/g,' /')+')':'')+','+(-r.staffFixed).toFixed(2)+','+r.staffFixedPct.toFixed(1)+'\n';
       if(r.designOwner) csv+='Room design fees (owner share),'+r.designOwner.toFixed(2)+',\n';
