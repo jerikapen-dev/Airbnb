@@ -475,6 +475,12 @@ th{padding:8px 10px}
 .bk-st{font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px}
 .bk-st.up{background:var(--amber-l);color:var(--amber)}.bk-st.in{background:var(--accent-l);color:var(--accent)}.bk-st.done{background:var(--line-soft);color:var(--ink-soft)}
 .bk-acts{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.bk-editgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px;padding:10px 0;align-items:end}
+.bk-editgrid .field{min-width:0!important;flex:none!important;width:auto!important}
+.bk-editgrid .field input,.bk-editgrid .field select{width:100%}
+.bk-editgrid .field:has(input[placeholder^='e.g.']){grid-column:1/-1}
+.bk-editgrid>button{width:100%}
+@media (max-width:600px){ .bk-editgrid{grid-template-columns:1fr 1fr} .bk-edit{padding:10px} }
 .bk-edit{background:var(--accent-l);border:1px solid var(--accent);border-radius:12px;padding:12px}
 .qline{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12.5px;margin-top:6px;padding:6px 9px;border-radius:8px;background:#F4F7F5;cursor:pointer;color:var(--ink);flex-basis:100%;width:100%;box-sizing:border-box}
 .qadd{color:var(--accent);font-weight:500}.qedit{color:var(--accent);flex:none}
@@ -2461,7 +2467,7 @@ body.role-ops .fin{display:none!important}
         var eEtd=el('input',{type:'time',value:b.etd||''});
         var eDep=el('input',{type:'number',min:'0',step:'1',value:b.deposit||'',placeholder:'0'});
         var eOutNote=el('input',{value:b.outNote||'',placeholder:'e.g. Return \u20B13,000 deposit at 11 AM after checking the unit'});
-        var editCell=el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;padding:10px 0'},[
+        var editCell=el('div',{class:'bk-editgrid'},[
           el('div',{class:'field',style:'min-width:160px'},[el('label',{},['Property']),eProp]),
           el('div',{class:'field',style:'min-width:140px'},[el('label',{},['Guest']),eGuest]),
           el('div',{class:'field',style:'min-width:120px'},[el('label',{},['Phone']),ePhone]),
@@ -2487,7 +2493,7 @@ body.role-ops .fin{display:none!important}
             b.phone=ePhone.value.trim(); b.email=eEmail.value.trim();
             b.channel=eChannel.value; b.checkIn=eCheckIn.value; b.checkOut=eCheckOut.value;
             b.amount=Number(eAmount.value||0);
-            b.pax=ePax.value?String(Math.max(1,Math.round(Number(ePax.value)))):''; b.pets=ePets.value.trim(); b.eta=eEta.value||''; b.staffNote=eNote.value.trim().slice(0,300); b.etd=eEtd.value||''; b.deposit=eDep.value!==''?Math.abs(Number(eDep.value)||0):''; b.outNote=eOutNote.value.trim().slice(0,300);
+            b.pax=ePax.value?String(Math.max(1,Math.round(Number(ePax.value)))):''; if(ePax.value) b.paxSrc='manual'; b.pets=ePets.value.trim(); b.eta=eEta.value||''; b.staffNote=eNote.value.trim().slice(0,300); b.etd=eEtd.value||''; b.deposit=eDep.value!==''?Math.abs(Number(eDep.value)||0):''; b.outNote=eOutNote.value.trim().slice(0,300);
             if(ePaid.value!==''||eDue.value!==''){ b.amountPaid=ePaid.value===''?Math.max(0,b.amount-Number(eDue.value||0)):Number(ePaid.value); b.amountDue=eDue.value===''?Math.max(0,b.amount-b.amountPaid):Number(eDue.value); }
             else { delete b.amountPaid; delete b.amountDue; }
             save('bookings',bookings);
@@ -2503,7 +2509,7 @@ body.role-ops .fin{display:none!important}
     panel.appendChild(list);
     if(filtered.length>bkShow) panel.appendChild(el('button',{type:'button',class:'ghost',style:'width:100%;margin-top:10px',onclick:function(){ bkShow+=60; render(); }},['Show more ('+(filtered.length-bkShow)+' left)']));
   }
-  var APP_VERSION='Dec 25 \u00b7 v13';
+  var APP_VERSION='Dec 25 \u00b7 v14';
   var bkView='recent', bkShow=40, quickOpenId=null, bkSort='latest';
   function toast(t){ var x=document.createElement('div'); x.textContent=t; x.style.cssText='font-family:Inter,system-ui,sans-serif;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1C1C1A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9999;max-width:90vw;text-align:center'; document.body.appendChild(x); setTimeout(function(){x.remove();},2600); }
   function guestSummary(b){
@@ -2528,7 +2534,7 @@ body.role-ops .fin{display:none!important}
     box.appendChild(el('div',{style:'display:flex;gap:8px;margin-top:8px'},[
       el('button',{type:'button',onclick:function(){
         pushUndoSnapshot();
-        b.pax=pax?String(pax):''; b.pets=pets.value.trim(); b.eta=eta.value||''; b.etd=etd.value||''; b.staffNote=note.value.trim().slice(0,300);
+        if(String(b.pax||'')!==(pax?String(pax):'')) b.paxSrc='manual'; b.pax=pax?String(pax):''; b.pets=pets.value.trim(); b.eta=eta.value||''; b.etd=etd.value||''; b.staffNote=note.value.trim().slice(0,300);
         b.deposit=dep.value!==''?Math.max(0,Number(dep.value)):0; b.outNote=memo.value.trim().slice(0,300);
         quickOpenId=null; save('bookings',bookings).then(function(){ try{ toast('Saved \u2014 cleaners\u2019 app updates in a moment'); }catch(e){} }); (onDone||render)();
       }},['Save']),
@@ -6120,7 +6126,7 @@ body.role-ops .fin{display:none!important}
 
   function normalizeCalSync(c){
     c=c||{};
-    return {proxyUrl:c.proxyUrl||'',proxyKey:c.proxyKey||'',feeds:c.feeds||{},events:c.events||{},lastSync:c.lastSync||'',lastErrors:c.lastErrors||{},dismissed:c.dismissed||{},blocks:c.blocks||[],feedToken:c.feedToken||'',includeChannelBookings:c.includeChannelBookings||{},lastPublish:c.lastPublish||'',sheet:c.sheet||{},market:c.market||{rows:[],requests:[],lastFetch:''},changeLog:(c.changeLog||[]).filter(function(x){ return x && x.at && Date.now()-new Date(x.at).getTime()<7*86400000; }),dismissedChanges:c.dismissedChanges||{},blockBookings:c.blockBookings||{},autoAddAirbnb:c.autoAddAirbnb,autoRemoveCancelled:c.autoRemoveCancelled,cancelReview:c.cancelReview||[],monthlyBackup:c.monthlyBackup||{},todoHidden:(function(h){ var o={}; Object.keys(h||{}).forEach(function(k){ if(Date.now()-new Date(h[k]).getTime()<45*86400000) o[k]=h[k]; }); return o; })(c.todoHidden)};
+    return {proxyUrl:c.proxyUrl||'',proxyKey:c.proxyKey||'',feeds:c.feeds||{},events:c.events||{},lastSync:c.lastSync||'',lastErrors:c.lastErrors||{},dismissed:c.dismissed||{},blocks:c.blocks||[],feedToken:c.feedToken||'',includeChannelBookings:c.includeChannelBookings||{},lastPublish:c.lastPublish||'',sheet:c.sheet||{},market:c.market||{rows:[],requests:[],lastFetch:''},changeLog:(c.changeLog||[]).filter(function(x){ return x && x.at && Date.now()-new Date(x.at).getTime()<7*86400000; }),dismissedChanges:c.dismissedChanges||{},blockBookings:c.blockBookings||{},autoAddAirbnb:c.autoAddAirbnb,readMail:!!c.readMail,mailLast:c.mailLast||'',mailFound:c.mailFound||0,autoRemoveCancelled:c.autoRemoveCancelled,cancelReview:c.cancelReview||[],monthlyBackup:c.monthlyBackup||{},todoHidden:(function(h){ var o={}; Object.keys(h||{}).forEach(function(k){ if(Date.now()-new Date(h[k]).getTime()<45*86400000) o[k]=h[k]; }); return o; })(c.todoHidden)};
   }
   function saveCalSync(){ return save('calSync',calSync); }
   function randomKey(){ var a='abcdefghjkmnpqrstuvwxyz23456789',k=''; for(var i=0;i<20;i++) k+=a[Math.floor(Math.random()*a.length)]; return k; }
@@ -6204,7 +6210,7 @@ body.role-ops .fin{display:none!important}
       var nErr=Object.keys(errors).length;
       calSyncMsg=nErr?('Synced with '+nErr+' problem'+(nErr>1?'s':'')+' — see below.'):'Synced just now.';
       return saveCalSync().then(autoApplyCalChanges).then(function(n){ if(n) calSyncMsg+=' '+n+' booking'+(n>1?'s':'')+' updated for changed dates.'; var rc=autoRemoveCancelled(errors); if(rc) calSyncMsg+=' '+rc+' cancelled reservation'+(rc>1?'s':'')+' removed.'; var a=autoAddReservations(); if(a) calSyncMsg+=' '+a+' new Airbnb reservation'+(a>1?'s':'')+' added (cleaning scheduled).'; });
-    }).then(function(){ return syncSheet(true); }).then(function(){ syncBlockBookings(); return syncMarket(true); }).then(function(){ render(); return publishFeeds(); });
+    }).then(function(){ return syncSheet(true); }).then(function(){ return syncMailGuests(true); }).then(function(){ syncBlockBookings(); return syncMarket(true); }).then(function(){ render(); return publishFeeds(); });
   }
   function maybeAutoSyncCalendars(){
     if(calAutoTried || !calSync.proxyUrl) return;
@@ -6335,6 +6341,57 @@ body.role-ops .fin{display:none!important}
     calSync.cancelReview=[];
     return removeCancelled(list);
   }
+  var mailMsg='', mailBusy=false;
+  function syncMailGuests(silent){
+    if(!calSync.readMail || !calSync.proxyUrl || mailBusy) return Promise.resolve(0);
+    mailBusy=true;
+    var q=calSync.proxyUrl+(calSync.proxyUrl.indexOf('?')>-1?'&':'?')+'key='+encodeURIComponent(calSync.proxyKey)+'&mail=1&days=60';
+    return fetch(q,{redirect:'follow'}).then(function(r){return r.text();}).then(function(txt){
+      var d; try{ d=JSON.parse(txt); }catch(e){ throw new Error('Your Google script did not answer properly.'); }
+      if(!d.ok){ if(!d.version||d.version<8) throw new Error('Your Google script needs the new code (version '+SCRIPT_VERSION+') \u2014 see the steps in this box.'); throw new Error(d.error||'Unknown error'); }
+      var n=applyMailGuests(d.items||[]);
+      calSync.mailLast=new Date().toISOString(); calSync.mailFound=(d.items||[]).length;
+      mailMsg=(d.items||[]).length+' reservation email'+((d.items||[]).length===1?'':'s')+' read \u00b7 '+n+' booking'+(n===1?'':'s')+' updated';
+      return (n?save('bookings',bookings):Promise.resolve()).then(saveCalSync).then(function(){ return n; });
+    }).catch(function(err){ mailMsg='Couldn\u2019t read emails: '+err.message; return 0; }).then(function(n){ mailBusy=false; if(!silent) render(); return n; });
+  }
+  function applyMailGuests(items){
+    var n=0, PH=/^(airbnb guest|reserved|not available|booking\.com guest|guest)\b/i;
+    items.forEach(function(it){
+      if(it.cancelled) return;
+      var b=null;
+      if(it.code) b=bookings.find(function(x){ return x.icalCode===it.code || x.code===it.code || String(x.guest||'').indexOf(it.code)>-1; });
+      if(!b && it.checkIn && it.checkOut){ var ch=it.src==='airbnb'?'Airbnb':'Booking.com'; var m=bookings.filter(function(x){ return x.channel===ch && x.checkIn===it.checkIn && x.checkOut===it.checkOut; }); if(m.length===1) b=m[0]; }
+      if(!b) return;
+      var pax=(it.adults||0)+(it.kids||0); if(!pax) pax=it.guests||0;
+      var ch=false;
+      if(pax && (!b.pax || b.paxSrc==='email') && String(b.pax)!==String(pax)){ b.pax=String(pax); b.paxSrc='email'; ch=true; }
+      if(it.kids && !b.kids){ b.kids=String(it.kids); ch=true; }
+      if(it.name && PH.test(String(b.guest||'').trim())){ b.guest=it.name; ch=true; }
+      if(it.code && !b.icalCode){ b.icalCode=it.code; ch=true; }
+      if(ch) n++;
+    });
+    return n;
+  }
+  function renderMailBox(panel){
+    var bx=el('div',{style:'background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:20px'});
+    bx.appendChild(el('div',{style:'font-weight:600;font-size:14px;margin-bottom:4px'},['\uD83D\uDC65 Number of guests from Airbnb / Booking.com emails']));
+    bx.appendChild(el('div',{style:'font-size:12px;color:var(--ink-soft);line-height:1.55;margin-bottom:10px'},['Calendar links never include the number of guests. Your Google script can read the reservation emails Airbnb and Booking.com send to this Gmail, and fill in the guest count and name for matching bookings each time the calendars sync. Only the code, name, dates and guest counts are sent to the dashboard \u2014 not the email text. Counts you typed yourself are not overwritten.']));
+    var on=el('input',{type:'checkbox'}); on.checked=!!calSync.readMail;
+    on.addEventListener('change',function(){ calSync.readMail=on.checked; saveCalSync().then(function(){ if(on.checked) syncMailGuests(false); else render(); }); });
+    bx.appendChild(el('label',{style:'display:flex;gap:8px;align-items:center;font-size:13px;font-weight:500'},[on,'Read reservation emails for guest counts']));
+    if(calSync.readMail){
+      bx.appendChild(el('div',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px'},[el('button',{type:'button',class:'small',onclick:function(ev){ ev.currentTarget.textContent='Checking\u2026'; syncMailGuests(false); }},['Check emails now']),el('span',{style:'font-size:12px;color:'+(/Couldn/.test(mailMsg)?'var(--rust)':'var(--ink-soft)')},[mailMsg||(calSync.mailLast?'Last checked '+new Date(calSync.mailLast).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')])]));
+      bx.appendChild(el('details',{style:'margin-top:10px;font-size:12.5px'},[el('summary',{style:'cursor:pointer;color:var(--accent)'},['One-time setup (2 minutes)']),
+        el('ol',{style:'margin:8px 0 0;padding-left:18px;line-height:1.6;color:var(--ink-soft)'},[
+          el('li',{},['Make sure the Airbnb and Booking.com reservation emails arrive in the same Gmail that owns your Google script.']),
+          el('li',{},['Copy the new script code (version '+SCRIPT_VERSION+') from \u201cGoogle script connection\u201d below and paste it over the old code in Apps Script. Save.']),
+          el('li',{},['At the top of the script editor choose the function ',el('b',{},['allowGmail']),' and press ',el('b',{},['Run']),'. Google asks for permission \u2014 allow it.']),
+          el('li',{},['Deploy \u2192 Manage deployments \u2192 pencil \u2192 Version: New version \u2192 Deploy.']),
+          el('li',{},['Come back here and tap ',el('b',{},['Check emails now']),'.'])])]));
+    }
+    panel.appendChild(bx);
+  }
   var diagPid='', diagDate='', diagOut=null;
   function diagnoseMissing(pid,date){
     var out=[], f=(calSync.feeds||{})[pid]||{}, name=propShort(pid);
@@ -6390,7 +6447,7 @@ body.role-ops .fin{display:none!important}
     bookings.push({id:uid(),propertyId:pid,guest:guest,phone:ev.phone4?('…'+ev.phone4):'',email:'',channel:feedLabel(ev.feed),checkIn:ev.start,checkOut:ev.end,amount:0,checkedIn:false,checkedOut:false,source:'ical',icalUid:ev.uid,icalCode:ev.code||''});
   }
 
-  var SCRIPT_VERSION=7;
+  var SCRIPT_VERSION=9;
   function scriptCode(){
     return [
       "// Calendar relay for your property dashboard (version "+SCRIPT_VERSION+").",
@@ -6416,6 +6473,7 @@ body.role-ops .fin{display:none!important}
       "  if (p.key !== KEY) return out({ ok: false, error: 'Wrong key — paste the latest code from the dashboard.' });",
       "  if (p.ping) return out({ ok: true, version: VERSION });",
       "  if (p.sheet) return out(readSheet());",
+      "  if (p.mail) return out(readMail(Number(p.days) || 45));",
       "  if (p.comps) return out(readComps());",
       "  if (p.request) return out(addRequest(p.units, p.note));",
       "  if (p.payrolltest) { try { return out(sendPayrollEmail(true)); } catch (err) { return out({ ok: false, version: VERSION, error: 'Run setupPayrollEmail once in the script editor to allow emails. (' + err + ')' }); } }",
@@ -6702,6 +6760,34 @@ body.role-ops .fin{display:none!important}
       "}",
       "",
       "// ---------- Monthly backup email (sent by the dashboard once a month) ----------",
+      "// 7) Reads Airbnb / Booking.com reservation emails in this Gmail to get the number of guests.",
+      "//    Only the reservation code, guest name, dates and guest counts are sent to the dashboard \u2014 never the email text.",
+      "function allowGmail() { GmailApp.search('from:airbnb.com', 0, 1); Logger.log('Gmail reading allowed.'); }",
+      "function readMail(days) {",
+      "  try {",
+      "    var threads = GmailApp.search('(from:airbnb.com OR from:booking.com OR subject:(reservation confirmed) OR subject:(new booking) OR subject:(reservation canceled) OR subject:(cancelled booking)) newer_than:' + days + 'd', 0, 200);",
+      "    var items = [];",
+      "    threads.forEach(function (t) { t.getMessages().forEach(function (m) { var r = parseResMail(m.getSubject() || '', m.getPlainBody() || '', m.getFrom() || ''); if (r) items.push(r); }); });",
+      "    return { ok: true, version: VERSION, items: items };",
+      "  } catch (err) { return { ok: false, version: VERSION, error: 'Allow Gmail first: open the script, choose allowGmail and press Run once. (' + err + ')' }; }",
+      "}",
+      "function toYmd(s) { if (!s) return ''; var d = new Date(String(s).replace(/(\\d+)(st|nd|rd|th)/, '$1')); if (isNaN(d.getTime())) return ''; return Utilities.formatDate(d, 'Asia/Manila', 'yyyy-MM-dd'); }",
+      "function parseResMail(subj, body, from) {",
+      "  var txt = subj + '\\n' + body, code = '';\n  var src = /airbnb/i.test(from) ? 'airbnb' : /booking\\.com/i.test(from) ? 'booking' : /airbnb/i.test(txt) ? 'airbnb' : /booking\\.com/i.test(txt) ? 'booking' : '';\n  if (!src) return null;",
+      "  if (src === 'airbnb') { var a = txt.match(/\\b(HM[A-Z0-9]{8})\\b/); code = a ? a[1] : ''; }",
+      "  else { var b = txt.match(/(?:booking number|confirmation number|reservation number|booking id)[^0-9]{0,12}([0-9]{8,12})/i); code = b ? b[1] : ''; }",
+      "  var cancelled = /cancel/i.test(subj);",
+      "  function num(re) { var x = txt.match(re); return x ? Number(x[1]) : 0; }",
+      "  var adults = num(/(\\d+)\\s+adults?/i), kids = num(/(\\d+)\\s+(?:children|child|kids)/i), infants = num(/(\\d+)\\s+infants?/i);",
+      "  var guests = num(/(?:number of guests|total guests|guests|persons|people)\\s*[:\\-]?\\s*(\\d+)/i) || num(/(\\d+)\\s+guests?/i);",
+      "  var nm = (subj.match(/confirmed\\s*[-\\u2013:]\\s*(.+?)\\s+arrives/i) || [])[1] || (txt.match(/guest name\\s*[:\\-]?\\s*([^\\n]{2,60})/i) || [])[1] || '';",
+      "  var dre = '([A-Za-z]{3,9},?\\\\s+)?(\\\\d{1,2}\\\\s+[A-Za-z]{3,9}\\\\.?\\\\s+\\\\d{4}|[A-Za-z]{3,9}\\\\.?\\\\s+\\\\d{1,2},?\\\\s+\\\\d{4}|\\\\d{4}-\\\\d{2}-\\\\d{2})';",
+      "  var ci = (txt.match(new RegExp('check-?\\\\s?in[^A-Za-z0-9]{0,6}' + dre, 'i')) || [])[2] || '', co = (txt.match(new RegExp('check-?\\\\s?out[^A-Za-z0-9]{0,6}' + dre, 'i')) || [])[2] || '';",
+      "  if (!code && !(ci && co)) return null;",
+      "  if (!adults && !guests && !nm && !cancelled) return null;",
+      "  return { src: src, code: code, name: String(nm).trim().slice(0, 60), adults: adults, kids: kids, infants: infants, guests: guests, checkIn: toYmd(ci), checkOut: toYmd(co), cancelled: cancelled };",
+      "}",
+      "",
       "function backupEmail(b) {",
       "  try {",
       "    var sp = PropertiesService.getScriptProperties();",
@@ -7172,6 +7258,7 @@ body.role-ops .fin{display:none!important}
 
     renderBlocksSection(panel);
     renderSheetSection(panel);
+    renderMailBox(panel);
 
     // dates changed on the channel
     var changes=calDateChanges();
