@@ -2515,7 +2515,7 @@ body.role-ops .fin{display:none!important}
     panel.appendChild(list);
     if(filtered.length>bkShow) panel.appendChild(el('button',{type:'button',class:'ghost',style:'width:100%;margin-top:10px',onclick:function(){ bkShow+=60; render(); }},['Show more ('+(filtered.length-bkShow)+' left)']));
   }
-  var APP_VERSION='Dec 26 \u00b7 v17';
+  var APP_VERSION='Dec 26 \u00b7 v19';
   var bkView='recent', bkShow=40, quickOpenId=null, bkSort='latest';
   function toast(t){ var x=document.createElement('div'); x.textContent=t; x.style.cssText='font-family:Inter,system-ui,sans-serif;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1C1C1A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9999;max-width:90vw;text-align:center'; document.body.appendChild(x); setTimeout(function(){x.remove();},2600); }
   function guestSummary(b){
@@ -3052,7 +3052,19 @@ body.role-ops .fin{display:none!important}
       turnoverPaid:turnoverPaid, supervisionPaid:supervisionPaid, fixedStaffPaid:fixedStaffPaid, extraBilled:extraBilled, extraPaid:extraPaid, myEarnings:myEarnings};
   }
 
-  var wsEditId=null, rxEditId=null, rxAdding=false;
+  var wsEditId=null, rxEditId=null, rxAdding=false, lastDriveMsg='', driveExtra=null;
+  function shrinkProof(file){
+    return new Promise(function(res,rej){
+      var fr=new FileReader(); fr.onerror=function(){rej(new Error('read failed'));};
+      fr.onload=function(){ var img=new Image(); img.onerror=function(){rej(new Error('not an image'));};
+        img.onload=function(){ var max=1400, w=img.width, h=img.height, k=Math.min(1,max/Math.max(w,h)); var c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+          var q=0.75, out=c.toDataURL('image/jpeg',q); while(out.length>650000 && q>0.35){ q-=0.1; out=c.toDataURL('image/jpeg',q); }
+          if(out.length>900000){ c.width=Math.round(c.width*0.7); c.height=Math.round(c.height*0.7); c.getContext('2d').drawImage(img,0,0,c.width,c.height); out=c.toDataURL('image/jpeg',0.6); }
+          res(out); };
+        img.src=fr.result; };
+      fr.readAsDataURL(file);
+    });
+  }
   var EXP_CATS=['Toiletries','Cleaning','Deep cleaning','Grease trap','Aircon cleaning','Repairs','Replacement item','RPT','Staging/setup','Electricity (VECO)','Water','Internet','Condo dues','Other'];
   function renderReportExpenses(panel,scope,mk){
     var list=expenses.filter(function(e){return monthKey(e.date)===mk && scopeMatchesProperty(scope,e.propertyId);}).sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
@@ -3381,21 +3393,33 @@ body.role-ops .fin{display:none!important}
             ownerName:ownerKey, label:label, month:reportMonth, report:r, reservations:reservations,
             publishedAt:new Date().toISOString()
           };
-          if(proofUrl){ monthPayload.proofUrl=proofUrl; monthPayload.sentAt=null; }
+          if(proofUrl){ monthPayload.proofUrl=proofUrl; monthPayload.sentAt=null; if(driveExtra){ monthPayload.proofDriveUrl=driveExtra.proofDriveUrl; monthPayload.proofName=driveExtra.proofName; } }
           var parentPayload={ ownerName:ownerKey, username:userInp.value.trim(), latestMonth:reportMonth, updatedAt:new Date().toISOString() };
           Promise.all([
             fsDb.collection('ownerPortal').doc(token).set(parentPayload,{merge:true}),
             fsDb.collection('ownerPortal').doc(token).collection('months').doc(reportMonth).set(monthPayload,{merge:true})
           ]).then(function(){
-            publishStatus.textContent='Published'+(proofUrl?' with proof of payment attached.':'.')+' The owner can now view this (and all past published months) with their username and PIN.';
+            publishStatus.textContent='Published'+(proofUrl?' with proof of payment attached. '+(lastDriveMsg||''):'.')+' The owner can now view this (and all past published months) with their username and PIN.'; lastDriveMsg=''; driveExtra=null;
           }).catch(function(e){ publishStatus.textContent='Could not publish: '+(e.message||e); });
         }
         var f = proofFile.files[0];
-        if(f && fsStorage){
-          var ref = fsStorage.ref().child('proofs/'+token+'/'+Date.now()+'_'+f.name);
-          ref.put(f).then(function(snap){ return snap.ref.getDownloadURL(); }).then(doPublish).catch(function(e){ publishStatus.textContent='Could not upload proof: '+(e.message||e); });
-        } else if(f && !fsStorage){
-          publishStatus.textContent='Firebase Storage isn’t enabled yet for this project — enable it in the Firebase Console (Build → Storage → Get started) to attach proof images, then try again.';
+        if(f){
+          publishStatus.textContent='Saving the proof to your Google Drive\u2026';
+          var isImg=/^image\//.test(f.type||'');
+          var readAll=new Promise(function(res,rej){ var fr=new FileReader(); fr.onload=function(){res(fr.result);}; fr.onerror=function(){rej(new Error('Could not read the file'));}; fr.readAsDataURL(f); });
+          Promise.all([readAll, isImg?shrinkProof(f):Promise.resolve(null)]).then(function(v){
+            var full=v[0], small=v[1];
+            if(full.length>35000000) throw new Error('The file is too big (max about 25 MB).');
+            return scriptPost({saveProof:{owner:ownerKey,month:reportMonth,name:f.name,data:full}}).then(function(d){
+              lastDriveMsg='Saved in Google Drive \u2192 KAIA Owner Proofs \u2192 '+ownerKey+'.';
+              driveExtra={proofDriveUrl:d.url,proofFolderUrl:d.folderUrl,proofName:f.name};
+              doPublish(small||d.url);
+            }).catch(function(err){
+              if(!small) throw new Error('Could not save the PDF to Google Drive: '+err.message+'. Send a screenshot instead, or update your Google script to version '+SCRIPT_VERSION+'.');
+              lastDriveMsg='(Not saved to Google Drive yet: '+err.message+')';
+              driveExtra=null; doPublish(small);
+            });
+          }).catch(function(e){ publishStatus.textContent='Could not attach the proof: '+(e.message||e); });
         } else {
           doPublish(null);
         }
@@ -6530,7 +6554,7 @@ body.role-ops .fin{display:none!important}
     bookings.push({id:uid(),propertyId:pid,guest:guest,phone:ev.phone4?('…'+ev.phone4):'',email:'',channel:feedLabel(ev.feed),checkIn:ev.start,checkOut:ev.end,amount:0,checkedIn:false,checkedOut:false,source:'ical',icalUid:ev.uid,icalCode:ev.code||''});
   }
 
-  var SCRIPT_VERSION=9;
+  var SCRIPT_VERSION=10;
   function scriptCode(){
     return [
       "// Calendar relay for your property dashboard (version "+SCRIPT_VERSION+").",
@@ -6583,6 +6607,7 @@ body.role-ops .fin{display:none!important}
       "    if (body.pushSchedule) return out(savePushSchedule(body.pushSchedule));",
       "    if (body.pushNow) return out(pushNow(body.pushNow));",
       "    if (body.backupEmail) return out(backupEmail(body.backupEmail));",
+      "    if (body.saveProof) return out(saveProof(body.saveProof));",
       "    sp.setProperty('feedToken', body.token);",
       "    var n = 0;",
       "    Object.keys(body.feeds || {}).forEach(function (pid) { sp.setProperty('feed_' + pid, JSON.stringify(body.feeds[pid])); n++; });",
@@ -6870,6 +6895,19 @@ body.role-ops .fin{display:none!important}
       "  if (!adults && !guests && !nm && !cancelled) return null;",
       "  return { src: src, code: code, name: String(nm).trim().slice(0, 60), adults: adults, kids: kids, infants: infants, guests: guests, checkIn: toYmd(ci), checkOut: toYmd(co), cancelled: cancelled };",
       "}",
+      "",
+      "// 8) Saves owners' proof of payment in Google Drive: KAIA Owner Proofs / <owner> / <month> - file.",
+      "function saveProof(p) {",
+      "  var root = folderIn(DriveApp.getRootFolder(), 'KAIA Owner Proofs');",
+      "  var folder = folderIn(root, String(p.owner || 'Owner').replace(/[\\\\/:*?\"<>|]/g, ' ').slice(0, 80));",
+      "  var m = String(p.data || '').match(/^data:([^;]+);base64,(.*)$/);",
+      "  if (!m) return { ok: false, version: VERSION, error: 'No file received.' };",
+      "  var name = (p.month || '') + ' - ' + String(p.name || 'proof').replace(/[\\\\/]/g, ' ');",
+      "  var file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name));",
+      "  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}",
+      "  return { ok: true, version: VERSION, id: file.getId(), url: file.getUrl(), folderUrl: folder.getUrl() };",
+      "}",
+      "function folderIn(parent, name) { var it = parent.getFoldersByName(name); return it.hasNext() ? it.next() : parent.createFolder(name); }",
       "",
       "function backupEmail(b) {",
       "  try {",
