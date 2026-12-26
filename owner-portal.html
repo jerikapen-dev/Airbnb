@@ -265,12 +265,13 @@
     var payCard=el('div',{style:'background:var(--paper-raised);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:20px'});
     payCard.appendChild(el('div',{style:'font-weight:500;font-size:14px;margin-bottom:8px'},['Proof of payment']));
     if(data.proofUrl){
-      if(/\.pdf($|\?)/i.test(data.proofUrl)){
+      if(/\.pdf($|\?)/i.test(data.proofUrl) || /^https:\/\/drive\.google\.com/.test(data.proofUrl)){
         payCard.appendChild(el('a',{href:data.proofUrl,target:'_blank',rel:'noopener'},['View payment proof (PDF)']));
       } else {
         var img=el('img',{src:data.proofUrl,style:'max-width:100%;border-radius:6px;border:1px solid var(--line)'});
         payCard.appendChild(img);
       }
+      if(data.proofDriveUrl) payCard.appendChild(el('a',{href:data.proofDriveUrl,target:'_blank',rel:'noopener',style:'display:inline-block;margin-top:8px;font-size:13px'},['Open the original file'+(data.proofName?' ('+data.proofName+')':'')]));
       if(data.sentAt) payCard.appendChild(el('div',{style:'font-size:11px;color:var(--muted);margin-top:8px'},['Sent to you on '+new Date(data.sentAt).toLocaleDateString()]));
     } else {
       payCard.appendChild(el('div',{style:'font-size:12px;color:var(--muted)'},['Not yet uploaded by your property manager.']));
