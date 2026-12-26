@@ -287,7 +287,7 @@
       var tb=el('tbody');
       data.reservations.forEach(function(res){
         tb.appendChild(el('tr',{},[
-          el('td',{},[res.property||'']), el('td',{},[res.guest||'']),
+          el('td',{},[res.property||'']), el('td',{},[res.guest||''].concat((res.proofs||[]).map(function(u,i){ return el('a',{href:u,target:'_blank',rel:'noopener',style:'margin-left:6px;font-size:12px'},['\uD83D\uDCCE'+((res.proofs||[]).length>1?(i+1):'')]); }))),
           el('td',{class:'mono'},[res.checkIn||'']), el('td',{class:'mono'},[res.checkOut||'']),
           el('td',{class:'mono'},[String(res.nights||'')]), el('td',{class:'mono'},[res.pax?String(res.pax):'\u2014']), el('td',{},[res.channel||'']),
           el('td',{class:'mono'},[fmt(res.amount)]),

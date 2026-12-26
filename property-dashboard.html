@@ -474,7 +474,7 @@ th{padding:8px 10px}
 .bk-dates{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);margin-top:4px}
 .bk-st{font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px}
 .bk-st.up{background:var(--amber-l);color:var(--amber)}.bk-st.in{background:var(--accent-l);color:var(--accent)}.bk-st.done{background:var(--line-soft);color:var(--ink-soft)}
-.bk-acts{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.bk-acts{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:6px}
 .bk-editgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px;padding:10px 0;align-items:end}
 .bk-editgrid .field{min-width:0!important;flex:none!important;width:auto!important}
 .bk-editgrid .field input,.bk-editgrid .field select{width:100%}
@@ -2515,7 +2515,7 @@ body.role-ops .fin{display:none!important}
     panel.appendChild(list);
     if(filtered.length>bkShow) panel.appendChild(el('button',{type:'button',class:'ghost',style:'width:100%;margin-top:10px',onclick:function(){ bkShow+=60; render(); }},['Show more ('+(filtered.length-bkShow)+' left)']));
   }
-  var APP_VERSION='Dec 26 \u00b7 v19';
+  var APP_VERSION='Dec 26 \u00b7 v21';
   var bkView='recent', bkShow=40, quickOpenId=null, bkSort='latest';
   function toast(t){ var x=document.createElement('div'); x.textContent=t; x.style.cssText='font-family:Inter,system-ui,sans-serif;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1C1C1A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9999;max-width:90vw;text-align:center'; document.body.appendChild(x); setTimeout(function(){x.remove();},2600); }
   function guestSummary(b){
@@ -2568,6 +2568,8 @@ body.role-ops .fin{display:none!important}
       el('div',{class:'bk-dates'},[weekdayShort(b.checkIn)+' '+b.checkIn.slice(5)+' \u2192 '+weekdayShort(b.checkOut)+' '+b.checkOut.slice(5)+(b.checkIn.slice(0,4)!==today().slice(0,4)?' '+b.checkIn.slice(0,4):'')+' \u00b7 '+nightsOfB(b)+'n'+(b.channel?' \u00b7 '+b.channel:''),el('span',{class:'bk-st '+stc},[st]),pi.tracked&&pi.due>0?el('span',{class:'uf bad fin'},[fmt(pi.due)+' due']):null].concat(flags)),
       st!=='Completed'||b.checkOut>=addDays(today(),-3)?quickLine(b):((b.pax||b.staffNote)?el('div',{class:'qline',style:'cursor:default'},[guestSummary(b).join(' \u00b7 ')]):null),
       el('div',{class:'bk-acts'},[
+        proofLinks(b),
+        isOps()?null:el('button',{class:'small ghost',type:'button',title:'Save a screenshot of the Airbnb / Booking.com reservation to Google Drive',onclick:function(){ attachBookingProof(b); }},['\uD83D\uDCCE Add proof']),
         el('button',{class:'small ghost',type:'button',onclick:function(){ editingBookingId=b.id; quickOpenId=null; render(); }},['Edit all']),
         el('button',{class:'small ghost',type:'button',onclick:function(){ if(!confirm('Remove this booking for '+b.guest+'?')) return; pushUndoSnapshot(); bookings=bookings.filter(function(x){return x.id!==b.id;}); save('bookings',bookings); render(); }},['Remove'])])
     ]);
@@ -3053,6 +3055,28 @@ body.role-ops .fin{display:none!important}
   }
 
   var wsEditId=null, rxEditId=null, rxAdding=false, lastDriveMsg='', driveExtra=null;
+  function fileToDataUrl(f){ return new Promise(function(res,rej){ var fr=new FileReader(); fr.onload=function(){res(fr.result);}; fr.onerror=function(){rej(new Error('Could not read the file'));}; fr.readAsDataURL(f); }); }
+  function attachBookingProof(b,onDone){
+    var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*,.pdf'; inp.multiple=true;
+    inp.onchange=function(){
+      var fs=[].slice.call(inp.files||[]); if(!fs.length) return;
+      try{ toast('Saving '+fs.length+' file'+(fs.length>1?'s':'')+' to Google Drive\u2026'); }catch(e){}
+      var mk=b.checkIn.slice(0,7), unit=propShort(b.propertyId);
+      fs.reduce(function(pr,f,i){ return pr.then(function(){
+        return fileToDataUrl(f).then(function(data){
+          if(data.length>35000000) throw new Error(f.name+' is too big');
+          var nm=b.checkIn+' '+String(b.guest||'Guest').replace(/[\\\/]/g,' ').slice(0,40)+(b.icalCode?' '+b.icalCode:'')+' - '+f.name;
+          return scriptPost({saveProof:{root:'KAIA Booking Proofs',folders:[unit,mk],name:nm,data:data}});
+        }).then(function(d){ b.proofs=(b.proofs||[]).concat([{url:d.url,name:f.name,at:new Date().toISOString()}]); b.proofFolder=d.folderUrl; });
+      }); },Promise.resolve()).then(function(){ save('bookings',bookings); try{ toast('Saved in Google Drive \u2192 KAIA Booking Proofs \u2192 '+unit+' \u2192 '+mk); }catch(e){} (onDone||render)(); })
+      .catch(function(e){ if((b.proofs||[]).length) save('bookings',bookings); alert('Could not save to Google Drive: '+e.message+'\n\nMake sure your Google script is updated to version '+SCRIPT_VERSION+' (More \u2192 Calendars & blocking \u2192 Google script connection).'); (onDone||render)(); });
+    };
+    inp.click();
+  }
+  function proofLinks(b){
+    var ps=b.proofs||[]; if(!ps.length) return null;
+    return el('span',{style:'display:inline-flex;gap:6px;flex-wrap:wrap'},ps.map(function(x,i){ return el('a',{href:x.url,target:'_blank',rel:'noopener',onclick:function(ev){ev.stopPropagation();},style:'font-size:12px;color:var(--accent);text-decoration:none'},['\uD83D\uDCCE '+(ps.length>1?'proof '+(i+1):'proof')]); }));
+  }
   function shrinkProof(file){
     return new Promise(function(res,rej){
       var fr=new FileReader(); fr.onerror=function(){rej(new Error('read failed'));};
@@ -3248,12 +3272,13 @@ body.role-ops .fin{display:none!important}
                 if(pdI.value!==''){ b.amountPaid=Math.max(0,Number(pdI.value)); b.amountDue=Math.max(0,b.amount-b.amountPaid); } else { delete b.amountPaid; delete b.amountDue; }
                 b.amountCheck=false; wsEditId=null; save('bookings',bookings).then(render);
               }},['Save']),
-              el('button',{type:'button',class:'small ghost',onclick:function(){ wsEditId=null; render(); }},['Cancel'])])])])]));
+              el('button',{type:'button',class:'small ghost',onclick:function(){ wsEditId=null; render(); }},['Cancel']),
+              el('button',{type:'button',class:'small ghost',onclick:function(){ attachBookingProof(b); }},['\uD83D\uDCCE Add proof'+((b.proofs||[]).length?' ('+b.proofs.length+')':'')])])])])]));
           return;
         }
         var zero=!Number(b.amount);
         rTb.appendChild(el('tr',{class:'ws-row'+(zero?' ws-zero':''),title:'Tap to edit',onclick:function(){ wsEditId=b.id; render(); }},[
-          el('td',{},[b.guest,el('span',{class:'ws-pen'},[' \u270e'])]),
+          el('td',{},[b.guest,el('span',{class:'ws-pen'},[' \u270e']),(b.proofs||[]).length?el('span',{style:'margin-left:6px'},[proofLinks(b)]):null]),
           el('td',{class:'mono'},[b.checkIn]),
           el('td',{class:'mono'},[b.checkOut]),
           el('td',{class:'mono'},[String(nights)]),
@@ -3369,6 +3394,8 @@ body.role-ops .fin{display:none!important}
       var proofFile = el('input',{type:'file',accept:'image/*,.pdf'});
       var publishStatus = el('div',{style:'font-size:12px;color:var(--muted);margin-top:8px'});
       portalCard.appendChild(el('div',{class:'field'},[el('label',{},['Proof of payment (photo or PDF, optional)']),proofFile]));
+      var showBkProofs=el('input',{type:'checkbox'}); showBkProofs.checked=ownerAccounts[ownerKey]?ownerAccounts[ownerKey].showBkProofs!==false:true; showBkProofs.addEventListener('change',function(){ if(ownerAccounts[ownerKey]){ ownerAccounts[ownerKey].showBkProofs=showBkProofs.checked; save('ownerAccounts',ownerAccounts); } });
+      portalCard.appendChild(el('label',{style:'display:flex;gap:8px;align-items:center;font-size:12.5px;margin:-4px 0 8px'},[showBkProofs,'Show the booking screenshots (\uD83D\uDCCE) in the owner\u2019s \u201cwho stayed\u201d list']));
 
       var btnRow=el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:6px'});
       var publishBtn = el('button',{type:'button'},['Publish this report to the owner portal']);
@@ -3385,7 +3412,7 @@ body.role-ops .fin{display:none!important}
             .sort(function(a,b){return a.checkIn.localeCompare(b.checkIn);})
             .forEach(function(b){
               var nights=Math.round((new Date(b.checkOut)-new Date(b.checkIn))/86400000);
-              var pi=payInfo(b); reservations.push({property:propShort(p.id), guest:b.guest, checkIn:b.checkIn, checkOut:b.checkOut, nights:nights, pax:b.pax||'', channel:b.channel||'', amount:pi.total, paid:pi.paid, due:pi.due});
+              var pi=payInfo(b); reservations.push({property:propShort(p.id), guest:b.guest, checkIn:b.checkIn, checkOut:b.checkOut, nights:nights, pax:b.pax||'', channel:b.channel||'', amount:pi.total, paid:pi.paid, due:pi.due, proofs:(showBkProofs.checked?(b.proofs||[]).map(function(x){return x.url;}):[])});
             });
         });
         function doPublish(proofUrl){
@@ -3474,6 +3501,32 @@ body.role-ops .fin{display:none!important}
       btnRow.appendChild(emailBtn);
       portalCard.appendChild(btnRow);
       portalCard.appendChild(publishStatus);
+      // months the owner can currently see, with Unpublish
+      var pubBox=el('div',{style:'margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)'});
+      portalCard.appendChild(pubBox);
+      (function loadPublished(){
+        pubBox.innerHTML='';
+        if(!fsReady||!fsDb||!userInp.value.trim()||!pinInp.value.trim()) return;
+        var tok=ownerPortalToken(userInp.value.trim(), pinInp.value.trim());
+        pubBox.appendChild(el('div',{style:'font-size:12px;color:var(--ink-soft)'},['Checking what the owner can see\u2026']));
+        fsDb.collection('ownerPortal').doc(tok).collection('months').get().then(function(qs){
+          pubBox.innerHTML='';
+          var ms=qs.docs.map(function(d){return {id:d.id,data:d.data()||{}};}).sort(function(a,b){return String(b.id).localeCompare(String(a.id));});
+          pubBox.appendChild(el('div',{style:'font-weight:600;font-size:13px;margin-bottom:6px'},['Published months the owner can see ('+ms.length+')']));
+          if(!ms.length){ pubBox.appendChild(el('div',{style:'font-size:12.5px;color:var(--ink-soft)'},['Nothing published yet.'])); return; }
+          ms.forEach(function(m){
+            var mm=m.data.month||m.id, nm=(function(){ try{ return new Date(mm+'-01T00:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}); }catch(e){ return mm; } })();
+            pubBox.appendChild(el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:13px'},[
+              el('span',{},[nm+(m.data.proofUrl?' \u00b7 with proof':'')]),
+              el('button',{type:'button',class:'small ghost',onclick:function(ev){
+                if(!confirm('Unpublish '+nm+' for '+ownerKey+'? They will no longer see this month in their portal. You can publish it again any time.')) return;
+                var bt=ev.currentTarget; bt.disabled=true; bt.textContent='Removing\u2026';
+                fsDb.collection('ownerPortal').doc(tok).collection('months').doc(m.id).delete().then(function(){ publishStatus.textContent=nm+' unpublished \u2014 '+ownerKey+' can no longer see it.'; loadPublished(); })
+                  .catch(function(e){ bt.disabled=false; bt.textContent='Unpublish'; publishStatus.textContent='Could not unpublish: '+(e.message||e); });
+              }},['Unpublish'])]));
+          });
+        }).catch(function(e){ pubBox.innerHTML=''; pubBox.appendChild(el('div',{style:'font-size:12px;color:var(--rust)'},['Could not load published months: '+(e.message||e)])); });
+      })();
       panel.appendChild(portalCard);
     }
   }
@@ -6554,7 +6607,7 @@ body.role-ops .fin{display:none!important}
     bookings.push({id:uid(),propertyId:pid,guest:guest,phone:ev.phone4?('…'+ev.phone4):'',email:'',channel:feedLabel(ev.feed),checkIn:ev.start,checkOut:ev.end,amount:0,checkedIn:false,checkedOut:false,source:'ical',icalUid:ev.uid,icalCode:ev.code||''});
   }
 
-  var SCRIPT_VERSION=10;
+  var SCRIPT_VERSION=11;
   function scriptCode(){
     return [
       "// Calendar relay for your property dashboard (version "+SCRIPT_VERSION+").",
@@ -6896,10 +6949,11 @@ body.role-ops .fin{display:none!important}
       "  return { src: src, code: code, name: String(nm).trim().slice(0, 60), adults: adults, kids: kids, infants: infants, guests: guests, checkIn: toYmd(ci), checkOut: toYmd(co), cancelled: cancelled };",
       "}",
       "",
-      "// 8) Saves owners' proof of payment in Google Drive: KAIA Owner Proofs / <owner> / <month> - file.",
+      "// 8) Saves files in Google Drive: owner payment proofs (KAIA Owner Proofs / owner) and booking proofs (KAIA Booking Proofs / unit / month).",
       "function saveProof(p) {",
-      "  var root = folderIn(DriveApp.getRootFolder(), 'KAIA Owner Proofs');",
-      "  var folder = folderIn(root, String(p.owner || 'Owner').replace(/[\\\\/:*?\"<>|]/g, ' ').slice(0, 80));",
+      "  var folder = folderIn(DriveApp.getRootFolder(), p.root || 'KAIA Owner Proofs');",
+      "  var subs = p.folders || [p.owner || 'Owner'];",
+      "  subs.forEach(function (n) { folder = folderIn(folder, String(n || 'Other').replace(/[\\\\/:*?\"<>|]/g, ' ').slice(0, 80)); });",
       "  var m = String(p.data || '').match(/^data:([^;]+);base64,(.*)$/);",
       "  if (!m) return { ok: false, version: VERSION, error: 'No file received.' };",
       "  var name = (p.month || '') + ' - ' + String(p.name || 'proof').replace(/[\\\\/]/g, ' ');",
