@@ -489,6 +489,12 @@ th{padding:8px 10px}
 .qed-l{font-size:12px;color:var(--ink-soft);align-self:center}
 .qed-step{display:flex;align-items:center;gap:6px}.qed-step button{min-height:36px;width:40px;padding:0;font-size:18px}
 .qed-n{min-width:28px;text-align:center;font-size:17px}
+.ws-row{cursor:pointer}.ws-row:hover td{background:var(--accent-l)}
+.ws-zero td{background:#FBF5E9}
+.ws-pen{color:var(--accent);font-size:12px;margin-left:4px}
+.ws-edit{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;font-size:12px}
+.ws-edit label{display:flex;flex-direction:column;gap:3px;color:var(--ink-soft)}
+.ws-edit input,.ws-edit select{min-height:36px}
 .more-gh{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin:4px 0 8px}
 .nowtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px}
 .nowtiles button{background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;color:var(--ink-soft);font-size:12px;font-weight:500;display:flex;flex-direction:column;gap:2px;min-height:auto;cursor:pointer}
@@ -2509,7 +2515,7 @@ body.role-ops .fin{display:none!important}
     panel.appendChild(list);
     if(filtered.length>bkShow) panel.appendChild(el('button',{type:'button',class:'ghost',style:'width:100%;margin-top:10px',onclick:function(){ bkShow+=60; render(); }},['Show more ('+(filtered.length-bkShow)+' left)']));
   }
-  var APP_VERSION='Dec 25 \u00b7 v16';
+  var APP_VERSION='Dec 26 \u00b7 v17';
   var bkView='recent', bkShow=40, quickOpenId=null, bkSort='latest';
   function toast(t){ var x=document.createElement('div'); x.textContent=t; x.style.cssText='font-family:Inter,system-ui,sans-serif;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1C1C1A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9999;max-width:90vw;text-align:center'; document.body.appendChild(x); setTimeout(function(){x.remove();},2600); }
   function guestSummary(b){
@@ -3046,6 +3052,48 @@ body.role-ops .fin{display:none!important}
       turnoverPaid:turnoverPaid, supervisionPaid:supervisionPaid, fixedStaffPaid:fixedStaffPaid, extraBilled:extraBilled, extraPaid:extraPaid, myEarnings:myEarnings};
   }
 
+  var wsEditId=null, rxEditId=null, rxAdding=false;
+  var EXP_CATS=['Toiletries','Cleaning','Deep cleaning','Grease trap','Aircon cleaning','Repairs','Replacement item','RPT','Staging/setup','Electricity (VECO)','Water','Internet','Condo dues','Other'];
+  function renderReportExpenses(panel,scope,mk){
+    var list=expenses.filter(function(e){return monthKey(e.date)===mk && scopeMatchesProperty(scope,e.propertyId);}).sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+    var scopeProps=reportScopeProps(scope);
+    panel.appendChild(el('div',{style:'margin-top:28px;padding-top:16px;border-top:1px solid var(--line)'},[el('div',{class:'section-title'},['Expenses \u2014 '+mk])]));
+    panel.appendChild(el('div',{style:'font-size:12px;color:var(--muted);margin:-6px 0 12px'},['Everything you add or change here goes into Expenses and the owner statement above right away. \u201cPaid by me\u201d items are not billed to the owner.']));
+    function form(e){
+      var isNew=!e; e=e||{date:mk+'-'+(today().slice(0,7)===mk?today().slice(8):'01'),propertyId:scopeProps.length===1?scopeProps[0].id:(scopeProps[0]||{}).id,category:'Other',item:'',amount:'',ownExpense:false};
+      var uS=el('select',{style:'width:auto'},scopeProps.map(function(p){return el('option',{value:p.id},[propShort(p.id)]);})); uS.value=e.propertyId;
+      var dI=el('input',{type:'date',value:e.date,style:'width:auto'}), cS=el('select',{style:'width:auto'},EXP_CATS.map(function(c){return el('option',{value:c},[c]);})); cS.value=EXP_CATS.indexOf(e.category)>-1?e.category:'Other';
+      var iI=el('input',{value:e.item||'',placeholder:'What, e.g. Gas refill',style:'min-width:150px'}), aI=el('input',{type:'number',min:'0',step:'0.01',value:e.amount||'',placeholder:'\u20B1',style:'width:100px'});
+      var own=el('input',{type:'checkbox'}); own.checked=!!e.ownExpense;
+      return el('div',{class:'ws-edit',style:'background:var(--accent-l);border-radius:10px;padding:10px;margin-bottom:8px'},[
+        scopeProps.length>1?el('label',{},['Unit',uS]):null, el('label',{},['Date',dI]), el('label',{},['Category',cS]), el('label',{},['Item',iI]), el('label',{},['Amount',aI]),
+        el('label',{style:'flex-direction:row;align-items:center;gap:6px'},[own,'Paid by me (don\u2019t bill owner)']),
+        el('div',{style:'display:flex;gap:6px;align-items:flex-end'},[
+          el('button',{type:'button',class:'small',onclick:function(){
+            if(!aI.value){ aI.focus(); return; }
+            pushUndoSnapshot();
+            var rec={propertyId:uS.value||e.propertyId,date:dI.value||e.date,category:cS.value,item:iI.value.trim(),amount:Math.max(0,Number(aI.value)),ownExpense:own.checked};
+            if(isNew){ rec.id=uid(); rec.note=''; expenses.push(rec); } else Object.keys(rec).forEach(function(k){ e[k]=rec[k]; });
+            rxEditId=null; rxAdding=false; save('expenses',expenses).then(render);
+          }},[isNew?'Add expense':'Save']),
+          el('button',{type:'button',class:'small ghost',onclick:function(){ rxEditId=null; rxAdding=false; render(); }},['Cancel']),
+          !isNew?el('button',{type:'button',class:'small ghost',onclick:function(){ if(!confirm('Delete this expense ('+fmt(e.amount)+')?')) return; pushUndoSnapshot(); expenses=expenses.filter(function(x){return x.id!==e.id;}); rxEditId=null; save('expenses',expenses).then(render); }},['Delete']):null])]);
+    }
+    if(rxAdding) panel.appendChild(form(null));
+    else panel.appendChild(el('button',{type:'button',class:'small',style:'margin-bottom:10px',onclick:function(){ rxAdding=true; rxEditId=null; render(); }},['+ Add expense']));
+    if(!list.length){ panel.appendChild(el('div',{class:'empty'},['No expenses recorded for this month.'])); return; }
+    var tot=0, billed=0;
+    var box=el('div',{class:'bk-list'});
+    list.forEach(function(e){
+      tot+=Number(e.amount||0); if(!e.ownExpense) billed+=Number(e.amount||0);
+      if(rxEditId===e.id){ box.appendChild(form(e)); return; }
+      box.appendChild(el('div',{class:'bk-card ws-row',style:'cursor:pointer',onclick:function(){ rxEditId=e.id; rxAdding=false; render(); }},[
+        el('div',{class:'bk-top'},[el('span',{class:'bk-unit'},[propShort(e.propertyId)]),el('b',{class:'bk-guest'},[(e.item||e.category)+' ']),el('span',{class:'bk-amt mono'},[fmt(e.amount)])]),
+        el('div',{class:'bk-dates'},[niceDay(e.date)+' \u00b7 '+e.category,e.ownExpense?el('span',{class:'uf'},['Paid by me \u2014 not billed']):null,el('span',{class:'ws-pen'},['\u270e edit'])])]));
+    });
+    panel.appendChild(box);
+    panel.appendChild(el('div',{style:'font-size:12.5px;margin-top:8px'},['Total '+fmt(tot)+' \u00b7 billed to owner '+fmt(billed)]));
+  }
   function renderOwnerReport(panel){
     panel.appendChild(el('div',{class:'section-title'},['Owner report']));
     renderAllOwnersBox(panel, reportMonth);
@@ -3174,8 +3222,26 @@ body.role-ops .fin{display:none!important}
         var pi=payInfo(b);
         subtotal+=pi.total; subPaid+=pi.paid; subDue+=pi.due;
         var nights=Math.round((new Date(b.checkOut)-new Date(b.checkIn))/86400000);
-        rTb.appendChild(el('tr',{},[
-          el('td',{},[b.guest]),
+        if(wsEditId===b.id){
+          var gI=el('input',{value:b.guest||'',style:'min-width:140px'}), pxI=el('input',{type:'number',min:'0',value:b.pax||'',style:'width:60px'}), aI=el('input',{type:'number',min:'0',step:'0.01',value:b.amount||'',style:'width:100px'});
+          var pdI=el('input',{type:'number',min:'0',step:'0.01',value:pi.tracked?(b.amountPaid!==undefined&&b.amountPaid!==''?b.amountPaid:''):'',placeholder:'= total',style:'width:100px'});
+          var cS=el('select',{style:'width:auto'},['Airbnb','Booking.com','Agoda','Direct','Other'].map(function(c){return el('option',{value:c},[c]);})); cS.value=b.channel||'Airbnb';
+          rTb.appendChild(el('tr',{style:'background:var(--accent-l)'},[el('td',{colspan:'9'},[el('div',{class:'ws-edit'},[
+            el('label',{},['Guest',gI]),el('label',{},['Pax',pxI]),el('label',{},['Booked via',cS]),el('label',{},['Total payment \u20B1',aI]),el('label',{},['Paid \u20B1',pdI]),
+            el('div',{style:'display:flex;gap:6px;align-items:flex-end'},[
+              el('button',{type:'button',class:'small',onclick:function(){
+                pushUndoSnapshot();
+                b.guest=gI.value.trim()||b.guest; if(String(b.pax||'')!==String(pxI.value||'')){ b.pax=pxI.value?String(Math.max(1,Math.round(Number(pxI.value)))):''; b.paxSrc='manual'; }
+                b.channel=cS.value; b.amount=aI.value!==''?Math.max(0,Number(aI.value)):0;
+                if(pdI.value!==''){ b.amountPaid=Math.max(0,Number(pdI.value)); b.amountDue=Math.max(0,b.amount-b.amountPaid); } else { delete b.amountPaid; delete b.amountDue; }
+                b.amountCheck=false; wsEditId=null; save('bookings',bookings).then(render);
+              }},['Save']),
+              el('button',{type:'button',class:'small ghost',onclick:function(){ wsEditId=null; render(); }},['Cancel'])])])])]));
+          return;
+        }
+        var zero=!Number(b.amount);
+        rTb.appendChild(el('tr',{class:'ws-row'+(zero?' ws-zero':''),title:'Tap to edit',onclick:function(){ wsEditId=b.id; render(); }},[
+          el('td',{},[b.guest,el('span',{class:'ws-pen'},[' \u270e'])]),
           el('td',{class:'mono'},[b.checkIn]),
           el('td',{class:'mono'},[b.checkOut]),
           el('td',{class:'mono'},[String(nights)]),
@@ -3197,7 +3263,8 @@ body.role-ops .fin{display:none!important}
     });
     if(!anyReservations){
       panel.appendChild(el('div',{class:'empty'},['No reservations for this period.']));
-    }
+    } else panel.appendChild(el('div',{style:'font-size:12px;color:var(--ink-soft);margin-top:6px'},['\u270e Tap a guest to fix the name, pax or amount. It updates the booking itself and the report above. Rows in amber have no amount yet.']));
+    renderReportExpenses(panel,reportPropertyId,reportMonth);
     panel.appendChild(el('button',{class:'ghost',style:'margin-top:14px',onclick:function(){
       var csv='OWNER EARNINGS \u2014 '+label+' \u2014 '+reportMonth+'\n';
       csv+='Line,Amount,% of sales\n';
